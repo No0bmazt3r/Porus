@@ -28,26 +28,30 @@
  */
 
 import { Logo } from '@/assets/logo'
-import { AIStudioLogo } from '@/assets/ai-icons/ai-studio-logo'
-import { AIConsultantLogo } from '@/assets/ai-icons/ai-consultant-logo'
-import { ImageGeneratorLogo } from '@/assets/ai-icons/image-generator-logo'
-import { VideoGeneratorLogo } from '@/assets/ai-icons/video-generator-logo'
+import { AIStudioIcon } from '@/assets/ai-icons/ai-studio-icon'
+import { AIConsultantIcon } from '@/assets/ai-icons/ai-consultant-icon'
+import { ImageGeneratorIcon } from '@/assets/ai-icons/image-generator-icon'
+import { VideoGeneratorIcon } from '@/assets/ai-icons/video-generator-icon'
 import {
   Construction,
   LayoutDashboard,
   Bug,
-  ListTodo,
   FileX,
   HelpCircle,
   Lock,
   Package,
   ServerOff,
   UserX,
-  Users,
-  MessagesSquare,
   ShieldCheck,
+  Cog,
+  PaletteIcon,
 } from 'lucide-react'
 import { type SidebarData } from '../types'
+import { ContentPlannerIcon } from '@/assets/ai-icons/content-planner-icon'
+import { ContentLibraryIcon } from '@/assets/ai-icons/content-library-icon'
+import { AccountSettingsIcon } from '@/assets/ai-icons/account-settings-icon'
+import { BillingIcon } from '@/assets/ai-icons/billing-icon'
+import { NotificationsIcon } from '@/assets/ai-icons/notifications-icon'
 
 export const sidebarData: SidebarData = {
   // ──────────────────────────────────────────────────────────────────────────
@@ -89,45 +93,79 @@ export const sidebarData: SidebarData = {
         // Dropdown menu with sub-items
         {
           title: 'AI Studio',
-          icon: AIStudioLogo,
+          icon: AIStudioIcon,
           items: [
             {
               title: 'AI Consultant',
               url: '', // TODO: Add route
-              icon: AIConsultantLogo,
+              icon: AIConsultantIcon,
             },
             {
               title: 'Image Generator',
               url: '', // TODO: Add route
-              icon: ImageGeneratorLogo,
+              icon: ImageGeneratorIcon,
             },
             {
               title: 'Video Generator',
               url: '', // TODO: Add route
-              icon: VideoGeneratorLogo,
+              icon: VideoGeneratorIcon,
             },
           ],
         },
         {
-          title: 'Tasks',
-          url: '/tasks',
-          icon: ListTodo,
+          title: 'Content Planner',
+          url: '', // TODO: Add route
+          icon: ContentPlannerIcon,
         },
         {
-          title: 'Apps',
-          url: '/apps',
-          icon: Package,
+          title: 'Content Library',
+          url: '', // TODO: Add route
+          icon: ContentLibraryIcon,
+        },
+      ],
+    },
+
+        // ════════════════════════════════════════════════════════════════════════
+    // PAGES - Secondary/utility pages
+    // ════════════════════════════════════════════════════════════════════════
+    {
+      title: 'Account',
+      items: [
+        {
+          title: 'Settings ',
+          icon: Cog,
+          items: [
+            {
+              title: 'Account',
+              url: '/settings',
+              icon: AccountSettingsIcon,
+            },
+            {
+              title: 'Integrations',
+              url: '/settings/integrations',
+              icon: Package,
+            },
+            {
+              title: 'Billing / Upgrade',
+              url: '/settings/billing',
+              icon: BillingIcon,
+            },
+            {
+              title: 'Appearance',
+              url: '/settings/appearance',
+              icon: PaletteIcon,
+            },
+            {
+              title: 'Notifications',
+              url: '/settings/notifications',
+              icon: NotificationsIcon,
+            },
+          ],
         },
         {
-          title: 'Chats',
-          url: '/chats',
-          badge: '3', // Optional: shows notification badge
-          icon: MessagesSquare,
-        },
-        {
-          title: 'Users',
-          url: '/users',
-          icon: Users,
+          title: 'Help & Support',
+          url: '/help-center',
+          icon: HelpCircle,
         },
       ],
     },
@@ -159,20 +197,6 @@ export const sidebarData: SidebarData = {
             { title: 'Internal Server Error', url: '/errors/internal-server-error', icon: ServerOff },
             { title: 'Maintenance Error', url: '/errors/maintenance-error', icon: Construction },
           ],
-        },
-      ],
-    },
-
-    // ════════════════════════════════════════════════════════════════════════
-    // OTHER - Help, settings, etc.
-    // ════════════════════════════════════════════════════════════════════════
-    {
-      title: 'Other',
-      items: [
-        {
-          title: 'Help Center',
-          url: '/help-center',
-          icon: HelpCircle,
         },
       ],
     },

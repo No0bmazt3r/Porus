@@ -127,20 +127,20 @@ export function ProfileForm() {
     <Form {...form}>
       <form
         onSubmit={form.handleSubmit((data) => showSubmittedData(data))}
-        className='space-y-8'
+        className='space-y-6'
       >
         {/* Avatar Section */}
         <div className='flex items-center gap-6'>
           <div className='relative group'>
-            <Avatar className='h-24 w-24 cursor-pointer' onClick={handleAvatarClick}>
+            <Avatar className='h-20 w-20 cursor-pointer' onClick={handleAvatarClick}>
               <AvatarImage src={avatarPreview || '/avatars/shadcn.jpg'} alt='Profile' />
-              <AvatarFallback className='text-2xl'>SK</AvatarFallback>
+              <AvatarFallback className='text-xl'>SK</AvatarFallback>
             </Avatar>
             <div
               className='absolute inset-0 flex items-center justify-center rounded-full bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer'
               onClick={handleAvatarClick}
             >
-              <Camera className='h-6 w-6 text-white' />
+              <Camera className='h-5 w-5 text-white' />
             </div>
             <input
               ref={fileInputRef}
@@ -150,7 +150,7 @@ export function ProfileForm() {
               onChange={handleAvatarChange}
             />
           </div>
-          <div className='flex flex-col gap-2'>
+          <div className='flex flex-col gap-1'>
             <Button type='button' variant='outline' size='sm' onClick={handleAvatarClick}>
               Change photo
             </Button>
@@ -162,8 +162,6 @@ export function ProfileForm() {
             <p className='text-xs text-muted-foreground'>JPG, PNG or GIF. Max 2MB.</p>
           </div>
         </div>
-
-        <Separator />
 
         {/* Personal Information */}
         <div className='space-y-4'>

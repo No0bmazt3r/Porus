@@ -20,7 +20,7 @@
  */
 
 import { Outlet } from '@tanstack/react-router'
-import { Bell, Palette, UserCog } from 'lucide-react'
+import { Bell, Palette, UserCog, Package, CreditCard } from 'lucide-react'
 import { Separator } from '@/components/ui/separator'
 import { Header } from '@/components/layout/header'
 import { Main } from '@/components/layout/main'
@@ -35,6 +35,16 @@ const sidebarNavItems = [
     title: 'Profile',
     href: '/settings',
     icon: <UserCog size={18} />,
+  },
+  {
+    title: 'Integrations',
+    href: '/settings/integrations',
+    icon: <Package size={18} />,
+  },
+  {
+    title: 'Billing / Upgrade',
+    href: '/settings/billing',
+    icon: <CreditCard size={18} />,
   },
   {
     title: 'Appearance',
@@ -73,7 +83,7 @@ export function Settings() {
           <aside className='top-0 lg:sticky lg:w-1/5'>
             <SidebarNav items={sidebarNavItems} />
           </aside>
-          <div className='flex w-full overflow-y-hidden p-1'>
+          <div className='flex w-full flex-1 overflow-auto p-1'>
             <Outlet />
           </div>
         </div>
