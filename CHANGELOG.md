@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.10](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.9...v0.0.10) (2026-02-18)
+
+
+### Features
+
+* **content-planner:** add dynamic calendar with shadcn date/time pickers and library post selection ([9795761](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/97957617eb40cc1556435896b7d8653698c47ab9))
+
 ### [0.0.9](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.8...v0.0.9) (2026-02-18)
 
 ### [0.0.8](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.7...v0.0.8) (2026-02-18)
