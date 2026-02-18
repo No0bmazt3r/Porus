@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.7](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.6...v0.0.7) (2026-02-18)
+
+
+### Features
+
+* **ui:** update sidebar with AI Studio section and remove display settings ([8efd29b](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/8efd29bf9b3c814d3fd9014df9241e63076fd8b5))
+
 ### [0.0.6](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.5...v0.0.6) (2026-02-18)
 
 
