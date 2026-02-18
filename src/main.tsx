@@ -1,3 +1,24 @@
+/**
+ * ============================================================================
+ * APPLICATION ENTRY POINT
+ * ============================================================================
+ *
+ * This is where the React application starts. It sets up:
+ *   - React Query (data fetching/caching)
+ *   - TanStack Router (file-based routing)
+ *   - Global providers (Theme, Font, Direction)
+ *   - Error handling for API calls
+ *
+ * Provider hierarchy (outer to inner):
+ *   QueryClientProvider → FontProvider → DirectionProvider → ThemeProvider → RouterProvider
+ *
+ * To add a new global provider:
+ *   1. Create provider in `context/` folder
+ *   2. Wrap around existing providers below
+ *
+ * ============================================================================
+ */
+
 import { StrictMode } from 'react'
 import ReactDOM from 'react-dom/client'
 import { AxiosError } from 'axios'

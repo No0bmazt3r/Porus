@@ -14,14 +14,14 @@ The team switching functionality allows users to belong to multiple teams/organi
 
 | File | Purpose |
 |------|---------|
-| `src/components/layout/team-switcher.tsx` | UI component for team selection dropdown |
-| `src/components/layout/data/sidebar-data.ts` | Static team data configuration |
-| `src/components/layout/app-sidebar.tsx` | Integrates TeamSwitcher into sidebar |
+| `src/components/layout/sidebar/team-switcher.tsx` | UI component for team selection dropdown |
+| `src/components/layout/sidebar/data/sidebar-data.ts` | Static team data configuration |
+| `src/components/layout/sidebar/app-sidebar.tsx` | Integrates TeamSwitcher into sidebar |
 
 ### Current Data Structure
 
 ```typescript
-// src/components/layout/data/sidebar-data.ts
+// src/components/layout/sidebar/data/sidebar-data.ts
 teams: [
   {
     name: 'Porus AI',
@@ -207,7 +207,7 @@ export const useTeam = () => {
 ### Step 4: Update TeamSwitcher Component
 
 ```typescript
-// src/components/layout/team-switcher.tsx
+// src/components/layout/sidebar/team-switcher.tsx
 import * as React from 'react'
 import { ChevronsUpDown, Plus, Settings, Users } from 'lucide-react'
 import { useTeam } from '@/context/team-provider'

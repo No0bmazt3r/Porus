@@ -1,3 +1,23 @@
+/**
+ * ============================================================================
+ * ROOT ROUTE
+ * ============================================================================
+ *
+ * This is the root layout that wraps ALL pages in the application.
+ * It sets up:
+ *   - Navigation progress bar
+ *   - Toast notifications (Sonner)
+ *   - Dev tools (React Query & Router devtools in development)
+ *   - Global error boundaries (404, general errors)
+ *
+ * Modify this file to:
+ *   - Add global providers
+ *   - Change error handling
+ *   - Add global UI elements
+ *
+ * ============================================================================
+ */
+
 import { type QueryClient } from '@tanstack/react-query'
 import { createRootRouteWithContext, Outlet } from '@tanstack/react-router'
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools'

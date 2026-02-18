@@ -1,5 +1,26 @@
+/**
+ * ============================================================================
+ * SETTINGS PAGE LAYOUT
+ * ============================================================================
+ *
+ * Main settings page with sidebar navigation.
+ * Route: /settings/*
+ *
+ * Sub-pages:
+ *   - Profile (/settings) - User profile and account settings
+ *   - Appearance (/settings/appearance) - Theme, layout, font settings
+ *   - Notifications (/settings/notifications) - Notification preferences
+ *
+ * To add a new settings section:
+ *   1. Create folder in `features/settings/your-section/`
+ *   2. Create route in `routes/_authenticated/settings/your-section.tsx`
+ *   3. Add to sidebarNavItems array below
+ *
+ * ============================================================================
+ */
+
 import { Outlet } from '@tanstack/react-router'
-import { Bell, Palette, Wrench, UserCog } from 'lucide-react'
+import { Bell, Palette, UserCog } from 'lucide-react'
 import { Separator } from '@/components/ui/separator'
 import { Header } from '@/components/layout/header'
 import { Main } from '@/components/layout/main'
@@ -7,16 +28,13 @@ import { Search } from '@/components/search'
 import { ThemeSwitch } from '@/components/theme-switch'
 import { SidebarNav } from './components/sidebar-nav'
 
+// Settings sidebar navigation items
+// Add new settings pages here
 const sidebarNavItems = [
   {
     title: 'Profile',
     href: '/settings',
     icon: <UserCog size={18} />,
-  },
-  {
-    title: 'Account',
-    href: '/settings/account',
-    icon: <Wrench size={18} />,
   },
   {
     title: 'Appearance',

@@ -1,3 +1,23 @@
+/**
+ * ============================================================================
+ * DASHBOARD PAGE
+ * ============================================================================
+ *
+ * Main dashboard/home page of the application.
+ * Route: / (root)
+ *
+ * Components used:
+ *   - Overview: Chart showing metrics over time
+ *   - RecentSales: List of recent activities
+ *   - Analytics: Additional analytics tab
+ *
+ * To modify dashboard cards:
+ *   - Edit the CardContent sections below
+ *   - Modify data in `./components/` folder
+ *
+ * ============================================================================
+ */
+
 import { Button } from '@/components/ui/button'
 import {
   Card,

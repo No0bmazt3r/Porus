@@ -1,3 +1,22 @@
+/**
+ * ============================================================================
+ * APP SIDEBAR
+ * ============================================================================
+ *
+ * Main sidebar component that renders:
+ *   - TeamSwitcher (logo/brand) at top
+ *   - NavGroup (navigation menus) in middle
+ *   - NavUser (user profile) at bottom
+ *
+ * Configuration:
+ *   - Menu items: Edit `./data/sidebar-data.ts`
+ *   - Sidebar styling: Edit `../ui/sidebar.tsx`
+ *   - User dropdown: Edit `./nav-user.tsx`
+ *   - Logo/brand: Edit `./team-switcher.tsx`
+ *
+ * ============================================================================
+ */
+
 import { useLayout } from '@/context/layout-provider'
 import {
   Sidebar,
