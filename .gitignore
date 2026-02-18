@@ -7,20 +7,98 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
-node_modules
-dist
-dist-ssr
+# Node.js
+node_modules/
+dist/
+dist-ssr/
 *.local
-
-.env
 
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
-.idea
+.idea/
 .DS_Store
 *.suo
 *.ntvs*
 *.njsproj
 *.sln
 *.sw?
+*.bak
+*.code-workspace
+*.sublime-project
+*.sublime-workspace
+
+# Build outputs
+build/
+coverage/
+temp/
+tmp/
+out/
+.next/
+.nuxt/
+.parcel-cache/
+.vuepress/dist/
+.changeset/
+.turbo/
+.cache/
+.vite/
+.output/
+
+# Dependency caches
+.npm/
+.pnpm-store/
+.yarn-cache/
+
+# Environment variables
+.env
+.env.development.local
+.env.test.local
+.env.production.local
+.env.local
+
+# Test results
+junit/
+report.xml
+*.tap
+*.xml
+*.html
+
+# OS generated files
+.classpath
+.project
+.settings
+.factorypath
+*.seed
+*.log.*
+Thumbs.db
+ehthumbs.db
+[Dd]esktop.ini
+
+# Yarn
+.pnp.*
+.yarn/*
+!/.yarn/patches
+!/.yarn/plugins
+!/.yarn/releases
+!/.yarn/sdks
+!/.yarn/versions
+
+# pnpm
+pnpm-lock.yaml
+
+# Visual Studio Code
+.vscode/settings.json
+.vscode/tasks.json
+.vscode/launch.json
+.vscode/extensions.json
+
+# misc
+*.tgz
+.npmrc
+.yarnrc
+.yarn-integrity
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+.DS_Store
