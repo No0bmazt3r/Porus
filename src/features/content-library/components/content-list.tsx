@@ -1,0 +1,86 @@
+import { Image, Video } from 'lucide-react'
+import { Badge } from '@/components/ui/badge'
+import { cn } from '@/lib/utils'
+import { type ContentItem } from '../data/library-items'
+import { StatusBadge } from './status-badge'
+
+type PlatformBadgeProps = {
+  platform: ContentItem['platforms'][number]
+}
+
+const platformStyles: Record<ContentItem['platforms'][number], string> = {
+  Instagram: 'bg-pink-50 text-pink-600 border-pink-200 dark:bg-pink-950 dark:text-pink-400 dark:border-pink-800',
+  TikTok: 'bg-zinc-100 text-zinc-700 border-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:border-zinc-700',
+  LinkedIn: 'bg-blue-50 text-blue-600 border-blue-200 dark:bg-blue-950 dark:text-blue-400 dark:border-blue-800',
+  Twitter: 'bg-sky-50 text-sky-600 border-sky-200 dark:bg-sky-950 dark:text-sky-400 dark:border-sky-800',
+  Facebook: 'bg-indigo-50 text-indigo-600 border-indigo-200 dark:bg-indigo-950 dark:text-indigo-400 dark:border-indigo-800',
+}
+
+function PlatformBadge({ platform }: PlatformBadgeProps) {
+  return (
+    <Badge variant='outline' className={cn('text-xs font-medium', platformStyles[platform])}>
+      {platform}
+    </Badge>
+  )
+}
+
+type ContentListProps = {
+  items: ContentItem[]
+  selected: number[]
+  onToggleSelect: (id: number) => void
+}
+
+export function ContentList({ items, selected, onToggleSelect }: ContentListProps) {
+  return (
+    <div className='overflow-hidden rounded-2xl border bg-card'>
+      <div className='grid grid-cols-12 gap-4 border-b bg-muted/50 px-5 py-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground'>
+        <div className='col-span-1'></div>
+        <div className='col-span-4'>Content</div>
+        <div className='col-span-2'>Platforms</div>
+        <div className='col-span-2'>Status</div>
+        <div className='col-span-1'>Type</div>
+        <div className='col-span-1'>Size</div>
+        <div className='col-span-1'>Action</div>
+      </div>
+      {items.map(item => (
+        <div
+          key={item.id}
+          onClick={() => onToggleSelect(item.id)}
+          className={cn(
+            'grid cursor-pointer grid-cols-12 items-center gap-4 border-b px-5 py-3.5 transition-colors last:border-0',
+            selected.includes(item.id) ? 'bg-accent' : 'hover:bg-muted/30'
+          )}
+        >
+          <div className='col-span-1'>
+            <div className={cn('size-8 rounded-lg bg-gradient-to-br', item.gradient)}></div>
+          </div>
+          <div className='col-span-4'>
+            <p className='truncate text-sm font-medium'>{item.title}</p>
+            <p className='truncate text-xs text-muted-foreground'>{item.caption}</p>
+          </div>
+          <div className='col-span-2 flex flex-wrap gap-1'>
+            {item.platforms.slice(0, 2).map(p => (
+              <PlatformBadge key={p} platform={p} />
+            ))}
+          </div>
+          <div className='col-span-2'>
+            <StatusBadge status={item.status} />
+          </div>
+          <div className='col-span-1 flex items-center gap-1 text-xs capitalize text-muted-foreground'>
+            {item.type === 'video' ? <Video className='size-3' /> : <Image className='size-3' />}
+            {item.type}
+          </div>
+          <div className='col-span-1 text-xs text-muted-foreground'>{item.size}</div>
+          <div className='col-span-1'>
+            <button
+              onClick={e => e.stopPropagation()}
+              className='text-xs font-medium text-primary hover:underline'
+            >
+              Schedule
+            </button>
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+}

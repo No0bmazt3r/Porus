@@ -114,12 +114,12 @@ export const sidebarData: SidebarData = {
         },
         {
           title: 'Content Planner',
-          url: '', // TODO: Add route
+          url: '/content-planner',
           icon: ContentPlannerIcon,
         },
         {
           title: 'Content Library',
-          url: '', // TODO: Add route
+          url: '/content-library',
           icon: ContentLibraryIcon,
         },
       ],

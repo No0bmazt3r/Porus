@@ -79,11 +79,11 @@ export function Settings() {
           </p>
         </div>
         <Separator className='my-4 lg:my-6' />
-        <div className='flex flex-1 flex-col space-y-2 overflow-hidden md:space-y-2 lg:flex-row lg:space-y-0 lg:space-x-12'>
-          <aside className='top-0 lg:sticky lg:w-1/5'>
+        <div className='flex flex-1 flex-col space-y-4 overflow-hidden md:space-y-2 lg:flex-row lg:space-y-0 lg:gap-12'>
+          <aside className='top-0 shrink-0 lg:sticky lg:w-52'>
             <SidebarNav items={sidebarNavItems} />
           </aside>
-          <div className='flex w-full flex-1 overflow-auto p-1'>
+          <div className='flex w-full min-w-0 flex-1 overflow-auto p-1'>
             <Outlet />
           </div>
         </div>
