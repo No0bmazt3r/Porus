@@ -33,7 +33,7 @@ export const sidebarData: SidebarData = {
     {
       name: 'Porus AI',
       logo: Logo,
-      plan: 'Porus AI',
+      plan: 'Post Faster. Reach Further.',
     },
   ],
   navGroups: [

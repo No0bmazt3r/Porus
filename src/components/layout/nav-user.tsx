@@ -79,8 +79,8 @@ export function NavUser({ user }: NavUserProps) {
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
               <DropdownMenuGroup>
-                <DropdownMenuItem>
-                  <Sparkles />
+                <DropdownMenuItem className='bg-primary/10 text-primary focus:bg-primary/20 focus:text-primary'>
+                  <Sparkles className='text-primary' />
                   Upgrade to Pro
                 </DropdownMenuItem>
               </DropdownMenuGroup>
