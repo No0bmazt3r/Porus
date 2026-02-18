@@ -1,20 +1,18 @@
 import { Logo } from '@/assets/logo'
+import { AIStudioLogo } from '@/assets/ai-studio-logo'
+import { AIConsultantLogo } from '@/assets/ai-consultant-logo'
+import { ImageGeneratorLogo } from '@/assets/image-generator-logo'
+import { VideoGeneratorLogo } from '@/assets/video-generator-logo'
 import {
   Construction,
   LayoutDashboard,
-  Monitor,
   Bug,
   ListTodo,
   FileX,
   HelpCircle,
   Lock,
-  Bell,
   Package,
-  Palette,
   ServerOff,
-  Settings,
-  Wrench,
-  UserCog,
   UserX,
   Users,
   MessagesSquare,
@@ -44,6 +42,27 @@ export const sidebarData: SidebarData = {
           title: 'Dashboard',
           url: '/',
           icon: LayoutDashboard,
+        },
+        {
+          title: 'AI Studio',
+          icon: AIStudioLogo,
+          items: [
+            {
+              title: 'AI Consultant',
+              url: '',
+              icon: AIConsultantLogo,
+            },
+            {
+              title: 'Image Generator',
+              url: '',
+              icon: ImageGeneratorLogo,
+            },
+            {
+              title: 'Video Generator',
+              url: '',
+              icon: VideoGeneratorLogo,
+            },
+          ],
         },
         {
           title: 'Tasks',
@@ -151,37 +170,6 @@ export const sidebarData: SidebarData = {
     {
       title: 'Other',
       items: [
-        {
-          title: 'Settings',
-          icon: Settings,
-          items: [
-            {
-              title: 'Profile',
-              url: '/settings',
-              icon: UserCog,
-            },
-            {
-              title: 'Account',
-              url: '/settings/account',
-              icon: Wrench,
-            },
-            {
-              title: 'Appearance',
-              url: '/settings/appearance',
-              icon: Palette,
-            },
-            {
-              title: 'Notifications',
-              url: '/settings/notifications',
-              icon: Bell,
-            },
-            {
-              title: 'Display',
-              url: '/settings/display',
-              icon: Monitor,
-            },
-          ],
-        },
         {
           title: 'Help Center',
           url: '/help-center',
