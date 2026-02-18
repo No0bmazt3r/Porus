@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.3](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.2...v0.0.3) (2026-02-18)
+
+
+### Features
+
+* **initial release:** updated the logos, readme, and replace shadcn text ([8effa59](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/8effa597a8e1e695c4005505b18ad31f1954bee2))
+
 ### 0.0.2 (2026-02-18)
 
 
