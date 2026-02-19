@@ -1,9 +1,20 @@
 import { isSameDay, isSameMonth, format } from 'date-fns'
-import { Calendar, Clock, Image, Video, MoreHorizontal, Plus } from 'lucide-react'
+import {
+  Calendar,
+  Clock,
+  Image,
+  Video,
+  MoreHorizontal,
+  Plus,
+} from 'lucide-react'
+import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { cn } from '@/lib/utils'
-import { scheduledPosts, platformColors, type ScheduledPost } from '../data/scheduled-posts'
+import {
+  scheduledPosts,
+  platformColors,
+  type ScheduledPost,
+} from '../data/scheduled-posts'
 import { PlatformBadge } from './platform-badge'
 
 type SidePanelProps = {
@@ -12,12 +23,18 @@ type SidePanelProps = {
   onNewPost: () => void
 }
 
-export function SidePanel({ selectedDate, currentMonth, onNewPost }: SidePanelProps) {
+export function SidePanel({
+  selectedDate,
+  currentMonth,
+  onNewPost,
+}: SidePanelProps) {
   const selectedPosts = selectedDate
-    ? scheduledPosts.filter(p => isSameDay(p.date, selectedDate))
-    : scheduledPosts.filter(p => isSameMonth(p.date, currentMonth))
+    ? scheduledPosts.filter((p) => isSameDay(p.date, selectedDate))
+    : scheduledPosts.filter((p) => isSameMonth(p.date, currentMonth))
 
-  const dateLabel = selectedDate ? format(selectedDate, 'MMM d') : format(currentMonth, 'MMMM')
+  const dateLabel = selectedDate
+    ? format(selectedDate, 'MMM d')
+    : format(currentMonth, 'MMMM')
 
   return (
     <div className='flex w-72 flex-col gap-4'>
@@ -31,9 +48,7 @@ export function SidePanel({ selectedDate, currentMonth, onNewPost }: SidePanelPr
         </CardHeader>
         <CardContent className='max-h-72 space-y-2 overflow-y-auto p-3'>
           {selectedPosts.length > 0 ? (
-            selectedPosts.map(post => (
-              <PostCard key={post.id} post={post} />
-            ))
+            selectedPosts.map((post) => <PostCard key={post.id} post={post} />)
           ) : (
             <p className='py-4 text-center text-xs text-muted-foreground'>
               No posts on {dateLabel}
@@ -50,18 +65,32 @@ export function SidePanel({ selectedDate, currentMonth, onNewPost }: SidePanelPr
       {/* Quick Stats */}
       <Card>
         <CardContent className='p-4'>
-          <p className='mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground'>
+          <p className='mb-3 text-xs font-semibold tracking-wider text-muted-foreground uppercase'>
             This Month
           </p>
           <div className='space-y-2.5'>
             {[
-              { label: 'Scheduled', value: scheduledPosts.length, color: 'text-primary' },
-              { label: 'Posted', value: 3, color: 'text-green-600 dark:text-green-400' },
-              { label: 'Drafts', value: 2, color: 'text-amber-600 dark:text-amber-400' },
-            ].map(s => (
+              {
+                label: 'Scheduled',
+                value: scheduledPosts.length,
+                color: 'text-primary',
+              },
+              {
+                label: 'Posted',
+                value: 3,
+                color: 'text-green-600 dark:text-green-400',
+              },
+              {
+                label: 'Drafts',
+                value: 2,
+                color: 'text-amber-600 dark:text-amber-400',
+              },
+            ].map((s) => (
               <div key={s.label} className='flex items-center justify-between'>
                 <span className='text-sm text-muted-foreground'>{s.label}</span>
-                <span className={cn('text-sm font-bold', s.color)}>{s.value}</span>
+                <span className={cn('text-sm font-bold', s.color)}>
+                  {s.value}
+                </span>
               </div>
             ))}
           </div>
@@ -83,7 +112,11 @@ function PostCard({ post }: { post: ScheduledPost }) {
         <div className='min-w-0 flex-1'>
           <div className='mb-1 flex items-center gap-1.5'>
             <span className='text-muted-foreground'>
-              {post.type === 'video' ? <Video className='size-3.5' /> : <Image className='size-3.5' />}
+              {post.type === 'video' ? (
+                <Video className='size-3.5' />
+              ) : (
+                <Image className='size-3.5' />
+              )}
             </span>
             <p className='truncate text-sm font-medium'>{post.title}</p>
           </div>

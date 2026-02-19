@@ -7,7 +7,10 @@ interface LogoProps extends React.ImgHTMLAttributes<HTMLImageElement> {
 
 export function Logo({ className, ...props }: LogoProps) {
   const { resolvedTheme } = useTheme()
-  const logoSrc = resolvedTheme === 'dark' ? '/images/favicon_light.png' : '/images/favicon.png'
+  const logoSrc =
+    resolvedTheme === 'dark'
+      ? '/images/favicon_light.png'
+      : '/images/favicon.png'
 
   return (
     <img

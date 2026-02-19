@@ -1,8 +1,8 @@
 import { useRef, useState } from 'react'
 import { z } from 'zod'
 import { useFieldArray, useForm } from 'react-hook-form'
-import { zodResolver } from '@hookform/resolvers/zod'
 import { CaretSortIcon, CheckIcon } from '@radix-ui/react-icons'
+import { zodResolver } from '@hookform/resolvers/zod'
 import { Camera, X } from 'lucide-react'
 import { showSubmittedData } from '@/lib/show-submitted-data'
 import { cn } from '@/lib/utils'
@@ -131,13 +131,19 @@ export function ProfileForm() {
       >
         {/* Avatar Section */}
         <div className='flex items-center gap-6'>
-          <div className='relative group'>
-            <Avatar className='h-20 w-20 cursor-pointer' onClick={handleAvatarClick}>
-              <AvatarImage src={avatarPreview || '/avatars/shadcn.jpg'} alt='Profile' />
+          <div className='group relative'>
+            <Avatar
+              className='h-20 w-20 cursor-pointer'
+              onClick={handleAvatarClick}
+            >
+              <AvatarImage
+                src={avatarPreview || '/avatars/shadcn.jpg'}
+                alt='Profile'
+              />
               <AvatarFallback className='text-xl'>SK</AvatarFallback>
             </Avatar>
             <div
-              className='absolute inset-0 flex items-center justify-center rounded-full bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer'
+              className='absolute inset-0 flex cursor-pointer items-center justify-center rounded-full bg-black/50 opacity-0 transition-opacity group-hover:opacity-100'
               onClick={handleAvatarClick}
             >
               <Camera className='h-5 w-5 text-white' />
@@ -151,15 +157,27 @@ export function ProfileForm() {
             />
           </div>
           <div className='flex flex-col gap-1'>
-            <Button type='button' variant='outline' size='sm' onClick={handleAvatarClick}>
+            <Button
+              type='button'
+              variant='outline'
+              size='sm'
+              onClick={handleAvatarClick}
+            >
               Change photo
             </Button>
             {avatarPreview && (
-              <Button type='button' variant='ghost' size='sm' onClick={handleRemoveAvatar}>
+              <Button
+                type='button'
+                variant='ghost'
+                size='sm'
+                onClick={handleRemoveAvatar}
+              >
                 Remove
               </Button>
             )}
-            <p className='text-xs text-muted-foreground'>JPG, PNG or GIF. Max 2MB.</p>
+            <p className='text-xs text-muted-foreground'>
+              JPG, PNG or GIF. Max 2MB.
+            </p>
           </div>
         </div>
 
@@ -201,7 +219,11 @@ export function ProfileForm() {
               <FormItem>
                 <FormLabel>Email</FormLabel>
                 <FormControl>
-                  <Input type='email' placeholder='you@example.com' {...field} />
+                  <Input
+                    type='email'
+                    placeholder='you@example.com'
+                    {...field}
+                  />
                 </FormControl>
                 <FormDescription>
                   This email will be used for account notifications.
@@ -245,7 +267,10 @@ export function ProfileForm() {
               render={({ field }) => (
                 <FormItem className='flex flex-col'>
                   <FormLabel>Date of Birth</FormLabel>
-                  <DatePicker selected={field.value} onSelect={field.onChange} />
+                  <DatePicker
+                    selected={field.value}
+                    onSelect={field.onChange}
+                  />
                   <FormMessage />
                 </FormItem>
               )}

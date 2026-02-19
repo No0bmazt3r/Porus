@@ -31,7 +31,9 @@ export function ProfileDropdown() {
         <DropdownMenuContent className='w-56' align='end' forceMount>
           <DropdownMenuLabel className='font-normal'>
             <div className='flex flex-col gap-1.5'>
-              <p className='text-sm leading-none font-medium'>Sharvin Kanesan</p>
+              <p className='text-sm leading-none font-medium'>
+                Sharvin Kanesan
+              </p>
               <p className='text-xs leading-none text-muted-foreground'>
                 sharvinkanesan6@gmail.com
               </p>

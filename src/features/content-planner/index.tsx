@@ -7,8 +7,8 @@ import { Main } from '@/components/layout/main'
 import { Search } from '@/components/search'
 import { ThemeSwitch } from '@/components/theme-switch'
 import { CalendarGrid } from './components/calendar-grid'
-import { SidePanel } from './components/side-panel'
 import { NewPostDialog } from './components/new-post-dialog'
+import { SidePanel } from './components/side-panel'
 
 export function ContentPlanner() {
   const [view, setView] = useState<'month' | 'week'>('month')
@@ -29,13 +29,18 @@ export function ContentPlanner() {
         {/* Page Header */}
         <div className='flex items-center justify-between'>
           <div>
-            <h1 className='text-2xl font-bold tracking-tight'>Content Planner</h1>
+            <h1 className='text-2xl font-bold tracking-tight'>
+              Content Planner
+            </h1>
             <p className='text-sm text-muted-foreground'>
               Plan and schedule your social media posts
             </p>
           </div>
           <div className='flex items-center gap-3'>
-            <Tabs value={view} onValueChange={(v) => setView(v as 'month' | 'week')}>
+            <Tabs
+              value={view}
+              onValueChange={(v) => setView(v as 'month' | 'week')}
+            >
               <TabsList>
                 <TabsTrigger value='month'>Month</TabsTrigger>
                 <TabsTrigger value='week'>Week</TabsTrigger>

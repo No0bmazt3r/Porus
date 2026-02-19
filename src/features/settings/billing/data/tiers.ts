@@ -28,11 +28,7 @@ export const tiers: Tier[] = [
       'Image Generator (10 images/month)',
       'Content Library (500MB storage)',
     ],
-    locked: [
-      'Video Generator',
-      'Advanced Reports',
-      'Priority Support',
-    ],
+    locked: ['Video Generator', 'Advanced Reports', 'Priority Support'],
   },
   {
     id: 'pro',
@@ -78,14 +74,39 @@ export const tiers: Tier[] = [
 
 export const featureComparison = [
   { feature: 'Social Accounts', free: '3', pro: '10', enterprise: 'Unlimited' },
-  { feature: 'Scheduled Posts/mo', free: '10', pro: 'Unlimited', enterprise: 'Unlimited' },
-  { feature: 'Analytics Window', free: '7 days', pro: '90 days', enterprise: 'Custom' },
-  { feature: 'AI Consultant Queries', free: '5/mo', pro: 'Unlimited', enterprise: 'Unlimited' },
-  { feature: 'Image Generator', free: '10/mo', pro: 'Unlimited', enterprise: 'Unlimited' },
+  {
+    feature: 'Scheduled Posts/mo',
+    free: '10',
+    pro: 'Unlimited',
+    enterprise: 'Unlimited',
+  },
+  {
+    feature: 'Analytics Window',
+    free: '7 days',
+    pro: '90 days',
+    enterprise: 'Custom',
+  },
+  {
+    feature: 'AI Consultant Queries',
+    free: '5/mo',
+    pro: 'Unlimited',
+    enterprise: 'Unlimited',
+  },
+  {
+    feature: 'Image Generator',
+    free: '10/mo',
+    pro: 'Unlimited',
+    enterprise: 'Unlimited',
+  },
   { feature: 'Video Generator', free: '✗', pro: '✓', enterprise: '✓' },
   { feature: 'PDF/CSV Reports', free: '✗', pro: '✓', enterprise: '✓' },
   { feature: 'Storage', free: '500MB', pro: '10GB', enterprise: 'Unlimited' },
-  { feature: 'Support', free: 'Community', pro: 'Priority Email', enterprise: '24/7 Dedicated' },
+  {
+    feature: 'Support',
+    free: 'Community',
+    pro: 'Priority Email',
+    enterprise: '24/7 Dedicated',
+  },
   { feature: 'Uptime SLA', free: '—', pro: '99%', enterprise: '99.9%' },
   { feature: 'SSO / Audit Logs', free: '✗', pro: '✗', enterprise: '✓' },
   { feature: 'Custom API Access', free: '✗', pro: '✗', enterprise: '✓' },

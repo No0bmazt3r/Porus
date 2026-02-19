@@ -1,23 +1,45 @@
 import { useState } from 'react'
-import { Zap, History, Star, Clock, Grid3x3, LayoutGrid, Rows3, List, Trash2 } from 'lucide-react'
+import {
+  Zap,
+  History,
+  Star,
+  Clock,
+  Grid3x3,
+  LayoutGrid,
+  Rows3,
+  List,
+  Trash2,
+} from 'lucide-react'
+import { cn } from '@/lib/utils'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { ScrollArea } from '@/components/ui/scroll-area'
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Header } from '@/components/layout/header'
 import { Main } from '@/components/layout/main'
 import { Search } from '@/components/search'
 import { ThemeSwitch } from '@/components/theme-switch'
-import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { ScrollArea } from '@/components/ui/scroll-area'
-import { PromptBox } from './components/prompt-box'
 import { ImageGrid } from './components/image-grid'
+import { PromptBox } from './components/prompt-box'
 import { sampleImages, type GeneratedImage } from './data/images-data'
-import { cn } from '@/lib/utils'
 
 const recentPrompts = [
-  { id: 1, text: 'Minimal product promo for skincare brand', time: '2 hours ago' },
-  { id: 2, text: 'Abstract gradient background for tech startup', time: '3 hours ago' },
-  { id: 3, text: 'Cozy coffee shop aesthetic for Instagram', time: '5 hours ago' },
+  {
+    id: 1,
+    text: 'Minimal product promo for skincare brand',
+    time: '2 hours ago',
+  },
+  {
+    id: 2,
+    text: 'Abstract gradient background for tech startup',
+    time: '3 hours ago',
+  },
+  {
+    id: 3,
+    text: 'Cozy coffee shop aesthetic for Instagram',
+    time: '5 hours ago',
+  },
   { id: 4, text: 'Modern fitness motivation post', time: 'Yesterday' },
 ]
 
@@ -37,8 +59,8 @@ export function ImageGenerator() {
   const [selected, setSelected] = useState<number[]>([])
 
   const toggleSelect = (id: number) => {
-    setSelected(prev =>
-      prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]
+    setSelected((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
     )
   }
 
@@ -59,9 +81,11 @@ export function ImageGenerator() {
 
     // Simulate generation
     setTimeout(() => {
-      setImages(prev =>
-        prev.map(img =>
-          img.id === newImage.id ? { ...img, status: 'completed' as const } : img
+      setImages((prev) =>
+        prev.map((img) =>
+          img.id === newImage.id
+            ? { ...img, status: 'completed' as const }
+            : img
         )
       )
       setIsGenerating(false)
@@ -69,7 +93,7 @@ export function ImageGenerator() {
   }
 
   const handleDeleteSelected = () => {
-    setImages(prev => prev.filter(img => !selected.includes(img.id)))
+    setImages((prev) => prev.filter((img) => !selected.includes(img.id)))
     setSelected([])
   }
 
@@ -93,7 +117,9 @@ export function ImageGenerator() {
             {/* Page Header */}
             <div className='mb-6'>
               <div className='flex items-center gap-2'>
-                <h1 className='text-2xl font-bold tracking-tight'>Image Generator</h1>
+                <h1 className='text-2xl font-bold tracking-tight'>
+                  Image Generator
+                </h1>
                 <Badge variant='secondary' className='gap-1'>
                   <Zap className='size-3' />
                   48 credits left
@@ -105,18 +131,33 @@ export function ImageGenerator() {
             </div>
 
             {/* Prompt Box */}
-            <PromptBox onGenerate={handleGenerate} isGenerating={isGenerating} />
+            <PromptBox
+              onGenerate={handleGenerate}
+              isGenerating={isGenerating}
+            />
 
             {/* Results Header */}
             <div className='mt-6'>
               <div className='mb-4 flex items-center justify-between'>
                 <div className='flex items-center gap-3'>
                   <h2 className='text-lg font-semibold'>Generated Images</h2>
-                  <Tabs value={filter} onValueChange={(v) => setFilter(v as typeof filter)}>
+                  <Tabs
+                    value={filter}
+                    onValueChange={(v) => setFilter(v as typeof filter)}
+                  >
                     <TabsList className='h-8'>
-                      <TabsTrigger value='all' className='h-6 px-2 text-xs'>All</TabsTrigger>
-                      <TabsTrigger value='favorites' className='h-6 px-2 text-xs'>Favorites</TabsTrigger>
-                      <TabsTrigger value='recent' className='h-6 px-2 text-xs'>Recent</TabsTrigger>
+                      <TabsTrigger value='all' className='h-6 px-2 text-xs'>
+                        All
+                      </TabsTrigger>
+                      <TabsTrigger
+                        value='favorites'
+                        className='h-6 px-2 text-xs'
+                      >
+                        Favorites
+                      </TabsTrigger>
+                      <TabsTrigger value='recent' className='h-6 px-2 text-xs'>
+                        Recent
+                      </TabsTrigger>
                     </TabsList>
                   </Tabs>
                 </div>
@@ -124,10 +165,12 @@ export function ImageGenerator() {
                   {/* Batch Actions */}
                   {selected.length > 0 && (
                     <div className='flex items-center gap-2 rounded-lg border border-destructive/20 bg-destructive/5 px-2 py-1'>
-                      <span className='text-xs font-medium text-destructive'>{selected.length} selected</span>
-                      <Button 
-                        variant='ghost' 
-                        size='sm' 
+                      <span className='text-xs font-medium text-destructive'>
+                        {selected.length} selected
+                      </span>
+                      <Button
+                        variant='ghost'
+                        size='sm'
                         onClick={handleDeleteSelected}
                         className='h-7 gap-1 p-1 px-2 text-xs text-destructive hover:bg-destructive/10'
                       >
@@ -136,13 +179,18 @@ export function ImageGenerator() {
                     </div>
                   )}
 
-                  <span className='text-sm text-muted-foreground'>{images.length} images</span>
+                  <span className='text-sm text-muted-foreground'>
+                    {images.length} images
+                  </span>
                   <div className='flex rounded-md border'>
                     <Button
                       variant='ghost'
                       size='icon'
                       title='Grid View'
-                      className={cn('size-8 rounded-none rounded-l-md', view === 'grid' && 'bg-muted')}
+                      className={cn(
+                        'size-8 rounded-none rounded-l-md',
+                        view === 'grid' && 'bg-muted'
+                      )}
                       onClick={() => setView('grid')}
                     >
                       <Grid3x3 className='size-4' />
@@ -151,7 +199,10 @@ export function ImageGenerator() {
                       variant='ghost'
                       size='icon'
                       title='Large View'
-                      className={cn('size-8 rounded-none', view === 'large' && 'bg-muted')}
+                      className={cn(
+                        'size-8 rounded-none',
+                        view === 'large' && 'bg-muted'
+                      )}
                       onClick={() => setView('large')}
                     >
                       <LayoutGrid className='size-4' />
@@ -160,7 +211,10 @@ export function ImageGenerator() {
                       variant='ghost'
                       size='icon'
                       title='List View'
-                      className={cn('size-8 rounded-none', view === 'list' && 'bg-muted')}
+                      className={cn(
+                        'size-8 rounded-none',
+                        view === 'list' && 'bg-muted'
+                      )}
                       onClick={() => setView('list')}
                     >
                       <Rows3 className='size-4' />
@@ -169,7 +223,10 @@ export function ImageGenerator() {
                       variant='ghost'
                       size='icon'
                       title='Table View'
-                      className={cn('size-8 rounded-none rounded-r-md', view === 'table' && 'bg-muted')}
+                      className={cn(
+                        'size-8 rounded-none rounded-r-md',
+                        view === 'table' && 'bg-muted'
+                      )}
                       onClick={() => setView('table')}
                     >
                       <List className='size-4' />
@@ -177,9 +234,9 @@ export function ImageGenerator() {
                   </div>
                 </div>
               </div>
-              <ImageGrid 
-                images={images} 
-                view={view} 
+              <ImageGrid
+                images={images}
+                view={view}
                 selected={selected}
                 onToggleSelect={toggleSelect}
               />
@@ -191,17 +248,21 @@ export function ImageGenerator() {
             {/* Stats */}
             <Card className='mb-4'>
               <CardHeader className='pb-2'>
-                <CardTitle className='text-sm font-medium'>Usage Stats</CardTitle>
+                <CardTitle className='text-sm font-medium'>
+                  Usage Stats
+                </CardTitle>
               </CardHeader>
               <CardContent>
                 <div className='grid grid-cols-3 gap-2'>
-                  {stats.map(stat => (
+                  {stats.map((stat) => (
                     <div key={stat.label} className='text-center'>
                       <div className='mx-auto mb-1 flex size-8 items-center justify-center rounded-lg bg-primary/10'>
                         <stat.icon className='size-4 text-primary' />
                       </div>
                       <p className='text-lg font-bold'>{stat.value}</p>
-                      <p className='text-[10px] text-muted-foreground'>{stat.label}</p>
+                      <p className='text-[10px] text-muted-foreground'>
+                        {stat.label}
+                      </p>
                     </div>
                   ))}
                 </div>
@@ -219,7 +280,7 @@ export function ImageGenerator() {
               <CardContent className='p-0'>
                 <ScrollArea className='h-64'>
                   <div className='space-y-1 px-4 pb-4'>
-                    {recentPrompts.map(prompt => (
+                    {recentPrompts.map((prompt) => (
                       <button
                         key={prompt.id}
                         className='w-full rounded-lg p-2 text-left transition-colors hover:bg-muted'

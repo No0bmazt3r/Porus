@@ -1,9 +1,13 @@
 import { useState } from 'react'
 import { Sparkles, Wand2, Settings2, Info } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { Textarea } from '@/components/ui/textarea'
 import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from '@/components/ui/collapsible'
 import { Label } from '@/components/ui/label'
 import {
   Select,
@@ -12,11 +16,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from '@/components/ui/collapsible'
+import { Textarea } from '@/components/ui/textarea'
 import {
   Tooltip,
   TooltipContent,
@@ -31,9 +31,21 @@ type PromptBoxProps = {
 }
 
 const models = [
-  { id: 'stable-diffusion-xl', name: 'Stable Diffusion XL', description: 'High quality, versatile' },
-  { id: 'dall-e-3', name: 'DALL-E 3', description: 'Best for creative concepts' },
-  { id: 'midjourney-v5', name: 'Midjourney V5', description: 'Artistic & aesthetic' },
+  {
+    id: 'stable-diffusion-xl',
+    name: 'Stable Diffusion XL',
+    description: 'High quality, versatile',
+  },
+  {
+    id: 'dall-e-3',
+    name: 'DALL-E 3',
+    description: 'Best for creative concepts',
+  },
+  {
+    id: 'midjourney-v5',
+    name: 'Midjourney V5',
+    description: 'Artistic & aesthetic',
+  },
 ]
 
 export function PromptBox({ onGenerate, isGenerating }: PromptBoxProps) {
@@ -69,7 +81,7 @@ export function PromptBox({ onGenerate, isGenerating }: PromptBoxProps) {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                {models.map(m => (
+                {models.map((m) => (
                   <SelectItem key={m.id} value={m.id}>
                     <div className='flex flex-col'>
                       <span>{m.name}</span>
@@ -81,7 +93,7 @@ export function PromptBox({ onGenerate, isGenerating }: PromptBoxProps) {
           </div>
           <Textarea
             value={prompt}
-            onChange={e => setPrompt(e.target.value)}
+            onChange={(e) => setPrompt(e.target.value)}
             placeholder='e.g. Minimal product promo for skincare brand with soft lighting and pastel colors...'
             className='min-h-24 resize-none'
           />
@@ -125,7 +137,11 @@ export function PromptBox({ onGenerate, isGenerating }: PromptBoxProps) {
               </div>
 
               <CollapsibleTrigger asChild>
-                <Button variant='ghost' size='sm' className='h-8 gap-1 px-2 text-xs'>
+                <Button
+                  variant='ghost'
+                  size='sm'
+                  className='h-8 gap-1 px-2 text-xs'
+                >
                   <Settings2 className='size-3.5' />
                   Advanced
                 </Button>
@@ -156,7 +172,9 @@ export function PromptBox({ onGenerate, isGenerating }: PromptBoxProps) {
                             <Info className='size-3 text-muted-foreground' />
                           </TooltipTrigger>
                           <TooltipContent>
-                            <p className='text-xs'>Higher quality uses more credits</p>
+                            <p className='text-xs'>
+                              Higher quality uses more credits
+                            </p>
                           </TooltipContent>
                         </Tooltip>
                       </TooltipProvider>
@@ -168,7 +186,9 @@ export function PromptBox({ onGenerate, isGenerating }: PromptBoxProps) {
                       <SelectContent>
                         <SelectItem value='standard'>Standard</SelectItem>
                         <SelectItem value='high'>High (2x credits)</SelectItem>
-                        <SelectItem value='ultra'>Ultra (4x credits)</SelectItem>
+                        <SelectItem value='ultra'>
+                          Ultra (4x credits)
+                        </SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
@@ -193,9 +213,11 @@ export function PromptBox({ onGenerate, isGenerating }: PromptBoxProps) {
 
         {/* Suggestions */}
         <div className='mt-4 border-t pt-4'>
-          <p className='mb-2 text-xs font-medium text-muted-foreground'>Try these prompts:</p>
+          <p className='mb-2 text-xs font-medium text-muted-foreground'>
+            Try these prompts:
+          </p>
           <div className='flex flex-wrap gap-2'>
-            {promptSuggestions.map(suggestion => (
+            {promptSuggestions.map((suggestion) => (
               <Badge
                 key={suggestion.id}
                 variant='outline'

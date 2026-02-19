@@ -18,7 +18,9 @@ export function PaymentMethod() {
             CARD
           </div>
           <div>
-            <p className='text-sm italic text-muted-foreground'>No payment method added</p>
+            <p className='text-sm text-muted-foreground italic'>
+              No payment method added
+            </p>
             <p className='mt-0.5 text-xs text-muted-foreground'>
               Required to upgrade your plan
             </p>

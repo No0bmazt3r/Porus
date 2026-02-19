@@ -1,8 +1,18 @@
-import { Lock, Video, Sparkles, Zap, Clock, Layers, Play, Wand2, Settings2, Download } from 'lucide-react'
+import {
+  Lock,
+  Video,
+  Sparkles,
+  Zap,
+  Clock,
+  Layers,
+  Play,
+  Wand2,
+  Settings2,
+  Download,
+} from 'lucide-react'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
-import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
 import {
   Select,
@@ -11,6 +21,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { Textarea } from '@/components/ui/textarea'
 import { Header } from '@/components/layout/header'
 import { Main } from '@/components/layout/main'
 import { Search } from '@/components/search'
@@ -40,10 +51,30 @@ const proFeatures = [
 ]
 
 const sampleVideos = [
-  { id: 1, title: 'Product Showcase', duration: '0:15', gradient: 'from-violet-400 to-purple-500' },
-  { id: 2, title: 'Brand Intro', duration: '0:30', gradient: 'from-blue-400 to-cyan-500' },
-  { id: 3, title: 'Testimonial Reel', duration: '0:20', gradient: 'from-pink-400 to-rose-500' },
-  { id: 4, title: 'Tutorial Clip', duration: '0:45', gradient: 'from-amber-400 to-orange-500' },
+  {
+    id: 1,
+    title: 'Product Showcase',
+    duration: '0:15',
+    gradient: 'from-violet-400 to-purple-500',
+  },
+  {
+    id: 2,
+    title: 'Brand Intro',
+    duration: '0:30',
+    gradient: 'from-blue-400 to-cyan-500',
+  },
+  {
+    id: 3,
+    title: 'Testimonial Reel',
+    duration: '0:20',
+    gradient: 'from-pink-400 to-rose-500',
+  },
+  {
+    id: 4,
+    title: 'Tutorial Clip',
+    duration: '0:45',
+    gradient: 'from-amber-400 to-orange-500',
+  },
 ]
 
 export function VideoGenerator() {
@@ -60,8 +91,13 @@ export function VideoGenerator() {
         {/* Page Header */}
         <div className='mb-6'>
           <div className='flex items-center gap-2'>
-            <h1 className='text-2xl font-bold tracking-tight'>Video Generator</h1>
-            <Badge variant='secondary' className='gap-1 bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-400'>
+            <h1 className='text-2xl font-bold tracking-tight'>
+              Video Generator
+            </h1>
+            <Badge
+              variant='secondary'
+              className='gap-1 bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-400'
+            >
               <Lock className='size-3' />
               Pro
             </Badge>
@@ -74,21 +110,23 @@ export function VideoGenerator() {
         {/* Main Content - Locked Interface Preview */}
         <div className='relative'>
           {/* Actual Video Generator Interface (blurred) */}
-          <div className='pointer-events-none select-none space-y-6 blur-[2px] opacity-60'>
+          <div className='pointer-events-none space-y-6 opacity-60 blur-[2px] select-none'>
             {/* Prompt Section */}
             <Card>
               <CardContent className='p-4'>
                 <div className='space-y-4'>
                   <div className='flex items-center gap-2'>
                     <Wand2 className='size-4 text-primary' />
-                    <span className='text-sm font-medium'>Describe your video</span>
+                    <span className='text-sm font-medium'>
+                      Describe your video
+                    </span>
                   </div>
                   <Textarea
                     placeholder='e.g. A smooth product reveal animation with glowing particles and modern typography...'
                     className='min-h-24 resize-none'
                     disabled
                   />
-                  
+
                   {/* Options Row */}
                   <div className='grid grid-cols-4 gap-4'>
                     <div className='space-y-2'>
@@ -142,22 +180,30 @@ export function VideoGenerator() {
                 <p className='text-sm text-muted-foreground'>4 videos</p>
               </div>
               <div className='grid grid-cols-2 gap-4 md:grid-cols-4'>
-                {sampleVideos.map(video => (
+                {sampleVideos.map((video) => (
                   <Card key={video.id} className='group overflow-hidden'>
-                    <div className={`relative aspect-video bg-gradient-to-br ${video.gradient}`}>
+                    <div
+                      className={`relative aspect-video bg-gradient-to-br ${video.gradient}`}
+                    >
                       <div className='absolute inset-0 flex items-center justify-center'>
                         <div className='flex size-12 items-center justify-center rounded-full bg-black/40 text-white'>
                           <Play className='size-5 fill-current' />
                         </div>
                       </div>
-                      <div className='absolute bottom-2 right-2 rounded bg-black/60 px-1.5 py-0.5 text-xs text-white'>
+                      <div className='absolute right-2 bottom-2 rounded bg-black/60 px-1.5 py-0.5 text-xs text-white'>
                         {video.duration}
                       </div>
                     </div>
                     <CardContent className='p-3'>
-                      <p className='truncate text-sm font-medium'>{video.title}</p>
+                      <p className='truncate text-sm font-medium'>
+                        {video.title}
+                      </p>
                       <div className='mt-2 flex gap-2'>
-                        <Button size='sm' variant='outline' className='h-7 flex-1 gap-1 text-xs'>
+                        <Button
+                          size='sm'
+                          variant='outline'
+                          className='h-7 flex-1 gap-1 text-xs'
+                        >
                           <Download className='size-3' />
                           Download
                         </Button>
@@ -180,9 +226,12 @@ export function VideoGenerator() {
                 <Lock className='size-9 text-white' />
               </div>
 
-              <h2 className='mb-2 text-2xl font-bold'>Video Generation is a Pro Feature</h2>
+              <h2 className='mb-2 text-2xl font-bold'>
+                Video Generation is a Pro Feature
+              </h2>
               <p className='mb-6 max-w-md text-sm text-muted-foreground'>
-                Upgrade to Pro to unlock AI video generation and create stunning video content for your social media platforms.
+                Upgrade to Pro to unlock AI video generation and create stunning
+                video content for your social media platforms.
               </p>
 
               <div className='flex gap-3'>
@@ -202,14 +251,19 @@ export function VideoGenerator() {
         <div className='mt-8'>
           <h3 className='mb-4 text-lg font-semibold'>What you get with Pro</h3>
           <div className='grid gap-4 sm:grid-cols-2 lg:grid-cols-4'>
-            {proFeatures.map(feature => (
-              <Card key={feature.title} className='transition-shadow hover:shadow-md'>
+            {proFeatures.map((feature) => (
+              <Card
+                key={feature.title}
+                className='transition-shadow hover:shadow-md'
+              >
                 <CardContent className='flex flex-col items-center p-4 text-center'>
                   <div className='mb-3 flex size-12 items-center justify-center rounded-xl bg-primary/10'>
                     <feature.icon className='size-6 text-primary' />
                   </div>
                   <h4 className='font-medium'>{feature.title}</h4>
-                  <p className='mt-1 text-xs text-muted-foreground'>{feature.description}</p>
+                  <p className='mt-1 text-xs text-muted-foreground'>
+                    {feature.description}
+                  </p>
                 </CardContent>
               </Card>
             ))}
@@ -220,7 +274,9 @@ export function VideoGenerator() {
         <Card className='mt-8 overflow-hidden bg-gradient-to-r from-violet-600 to-purple-600'>
           <CardContent className='flex items-center justify-between p-6'>
             <div className='text-white'>
-              <h3 className='text-lg font-bold'>Ready to create amazing videos?</h3>
+              <h3 className='text-lg font-bold'>
+                Ready to create amazing videos?
+              </h3>
               <p className='mt-1 text-sm text-white/80'>
                 Start your Pro trial today — 7 days free, cancel anytime.
               </p>

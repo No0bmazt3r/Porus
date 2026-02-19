@@ -53,13 +53,15 @@ export function SettingsIntegrations() {
   }
 
   return (
-    <div className='flex flex-1 flex-col w-full'>
+    <div className='flex w-full flex-1 flex-col'>
       <div className='flex-none'>
         <h3 className='text-lg font-medium'>Integrations</h3>
-        <p className='text-sm text-muted-foreground'>Connect your favorite tools and services.</p>
+        <p className='text-sm text-muted-foreground'>
+          Connect your favorite tools and services.
+        </p>
       </div>
       <Separator className='my-4 flex-none' />
-      <div className='flex items-end justify-between sm:items-center flex-none'>
+      <div className='flex flex-none items-end justify-between sm:items-center'>
         <div className='flex flex-col gap-4 sm:flex-row'>
           <Input
             placeholder='Filter apps...'
@@ -101,17 +103,12 @@ export function SettingsIntegrations() {
           </SelectContent>
         </Select>
       </div>
-      <Separator className='my-4 shadow-sm flex-none' />
+      <Separator className='my-4 flex-none shadow-sm' />
       <ul className='grid gap-4 overflow-auto pb-8 md:grid-cols-2 lg:grid-cols-3'>
         {filteredApps.map((app) => (
-          <li
-            key={app.name}
-            className='rounded-lg border p-4 hover:shadow-md'
-          >
+          <li key={app.name} className='rounded-lg border p-4 hover:shadow-md'>
             <div className='mb-8 flex items-center justify-between'>
-              <div
-                className='flex size-10 items-center justify-center rounded-lg bg-muted p-2'
-              >
+              <div className='flex size-10 items-center justify-center rounded-lg bg-muted p-2'>
                 {app.logo}
               </div>
               <Button

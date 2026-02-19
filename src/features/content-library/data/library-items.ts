@@ -13,7 +13,8 @@ export const libraryItems: ContentItem[] = [
   {
     id: 1,
     title: 'Summer Collection Launch',
-    caption: 'Introducing our hottest summer styles. Shop now! 🌞 #Fashion #Summer',
+    caption:
+      'Introducing our hottest summer styles. Shop now! 🌞 #Fashion #Summer',
     platforms: ['Instagram', 'Facebook'],
     status: 'Scheduled',
     type: 'image',

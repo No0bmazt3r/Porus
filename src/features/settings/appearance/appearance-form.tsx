@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form'
 import { ChevronDownIcon } from '@radix-ui/react-icons'
 import { Root as Radio, Item } from '@radix-ui/react-radio-group'
 import { zodResolver } from '@hookform/resolvers/zod'
+import { fonts } from '@/config/fonts'
 import { CircleCheck, RotateCcw } from 'lucide-react'
 import { IconDir } from '@/assets/custom/icon-dir'
 import { IconLayoutCompact } from '@/assets/custom/icon-layout-compact'
@@ -15,11 +16,10 @@ import { IconSidebarSidebar } from '@/assets/custom/icon-sidebar-sidebar'
 import { IconThemeDark } from '@/assets/custom/icon-theme-dark'
 import { IconThemeLight } from '@/assets/custom/icon-theme-light'
 import { IconThemeSystem } from '@/assets/custom/icon-theme-system'
-import { fonts } from '@/config/fonts'
 import { cn } from '@/lib/utils'
 import { useDirection } from '@/context/direction-provider'
-import { type Collapsible, useLayout } from '@/context/layout-provider'
 import { useFont } from '@/context/font-provider'
+import { type Collapsible, useLayout } from '@/context/layout-provider'
 import { useTheme } from '@/context/theme-provider'
 import { Button, buttonVariants } from '@/components/ui/button'
 import {
@@ -31,8 +31,8 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/form'
-import { useSidebar } from '@/components/ui/sidebar'
 import { Separator } from '@/components/ui/separator'
+import { useSidebar } from '@/components/ui/sidebar'
 
 const appearanceFormSchema = z.object({
   font: z.enum(fonts),

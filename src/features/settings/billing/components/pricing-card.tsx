@@ -1,9 +1,9 @@
 import { Check, X } from 'lucide-react'
+import { Logo } from '@/assets/logo'
+import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
-import { Logo } from '@/assets/logo'
-import { cn } from '@/lib/utils'
 import { type Tier } from '../data/tiers'
 
 type PricingCardProps = {
@@ -12,7 +12,12 @@ type PricingCardProps = {
 }
 
 export function PricingCard({ tier, billing }: PricingCardProps) {
-  const price = tier.id === 'enterprise' ? 'Custom' : billing === 'monthly' ? tier.price.monthly : tier.price.yearly
+  const price =
+    tier.id === 'enterprise'
+      ? 'Custom'
+      : billing === 'monthly'
+        ? tier.price.monthly
+        : tier.price.yearly
   const period = tier.id === 'enterprise' ? '' : '/ monthly'
 
   return (
@@ -43,7 +48,9 @@ export function PricingCard({ tier, billing }: PricingCardProps) {
       {/* Price */}
       <div className='mb-6 text-center'>
         <span className='text-4xl font-bold'>{price}</span>
-        {period && <span className='ml-1 text-sm text-muted-foreground'>{period}</span>}
+        {period && (
+          <span className='ml-1 text-sm text-muted-foreground'>{period}</span>
+        )}
       </div>
 
       {/* CTA Button */}
@@ -52,14 +59,18 @@ export function PricingCard({ tier, billing }: PricingCardProps) {
         className='mb-6 w-full'
         disabled={tier.isCurrent}
       >
-        {tier.isCurrent ? 'Current Plan' : tier.id === 'enterprise' ? 'Contact Sales' : 'Get started'}
+        {tier.isCurrent
+          ? 'Current Plan'
+          : tier.id === 'enterprise'
+            ? 'Contact Sales'
+            : 'Get started'}
       </Button>
 
       <Separator className='mb-4' />
 
       {/* Overview */}
       <div className='mb-4'>
-        <p className='mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground'>
+        <p className='mb-2 text-xs font-semibold tracking-wider text-muted-foreground uppercase'>
           Overview
         </p>
         <p className='text-sm'>{tier.overview}</p>
@@ -69,7 +80,7 @@ export function PricingCard({ tier, billing }: PricingCardProps) {
 
       {/* Highlights */}
       <div>
-        <p className='mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground'>
+        <p className='mb-3 text-xs font-semibold tracking-wider text-muted-foreground uppercase'>
           Highlights
         </p>
         <ul className='space-y-2'>
@@ -80,7 +91,10 @@ export function PricingCard({ tier, billing }: PricingCardProps) {
             </li>
           ))}
           {tier.locked.map((feature, i) => (
-            <li key={`locked-${i}`} className='flex items-center gap-2 text-sm text-muted-foreground'>
+            <li
+              key={`locked-${i}`}
+              className='flex items-center gap-2 text-sm text-muted-foreground'
+            >
               <X className='size-4 shrink-0' />
               <span>{feature}</span>
             </li>

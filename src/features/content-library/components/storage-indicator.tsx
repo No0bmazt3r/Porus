@@ -13,7 +13,8 @@ export function StorageIndicator() {
           <div className='mb-2 flex items-center justify-between'>
             <p className='text-sm font-medium'>Storage Used</p>
             <p className='text-sm text-muted-foreground'>
-              {used} MB <span className='text-muted-foreground/60'>/ {total} MB</span>
+              {used} MB{' '}
+              <span className='text-muted-foreground/60'>/ {total} MB</span>
             </p>
           </div>
           <Progress value={percentage} className='h-2' />

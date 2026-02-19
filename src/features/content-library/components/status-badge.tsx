@@ -1,5 +1,5 @@
-import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
+import { Badge } from '@/components/ui/badge'
 import { type ContentItem } from '../data/library-items'
 
 type StatusBadgeProps = {
@@ -14,7 +14,10 @@ const statusStyles: Record<ContentItem['status'], string> = {
 
 export function StatusBadge({ status }: StatusBadgeProps) {
   return (
-    <Badge variant='secondary' className={cn('text-xs font-medium', statusStyles[status])}>
+    <Badge
+      variant='secondary'
+      className={cn('text-xs font-medium', statusStyles[status])}
+    >
       {status}
     </Badge>
   )

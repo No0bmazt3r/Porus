@@ -1,17 +1,17 @@
 import { useState } from 'react'
 import { Separator } from '@/components/ui/separator'
+import { BillingHistory } from './components/billing-history'
 import { CurrentPlanBanner } from './components/current-plan-banner'
-import { PricingTiers } from './components/pricing-tiers'
+import { EnterpriseCta } from './components/enterprise-cta'
 import { FeatureComparison } from './components/feature-comparison'
 import { PaymentMethod } from './components/payment-method'
-import { BillingHistory } from './components/billing-history'
-import { EnterpriseCta } from './components/enterprise-cta'
+import { PricingTiers } from './components/pricing-tiers'
 
 export function SettingsBilling() {
   const [billing, setBilling] = useState<'monthly' | 'yearly'>('monthly')
 
   return (
-    <div className='flex flex-1 flex-col w-full'>
+    <div className='flex w-full flex-1 flex-col'>
       <div className='flex-none'>
         <h3 className='text-lg font-medium'>Billing / Upgrade</h3>
         <p className='text-sm text-muted-foreground'>

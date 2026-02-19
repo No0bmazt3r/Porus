@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { format } from 'date-fns'
 import { CalendarIcon, Image, Video, Check } from 'lucide-react'
+import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Calendar } from '@/components/ui/calendar'
 import {
@@ -15,6 +16,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover'
+import { ScrollArea } from '@/components/ui/scroll-area'
 import {
   Select,
   SelectContent,
@@ -23,9 +25,10 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
-import { ScrollArea } from '@/components/ui/scroll-area'
-import { cn } from '@/lib/utils'
-import { libraryItems, type ContentItem } from '@/features/content-library/data/library-items'
+import {
+  libraryItems,
+  type ContentItem,
+} from '@/features/content-library/data/library-items'
 
 type NewPostDialogProps = {
   open: boolean
@@ -34,19 +37,40 @@ type NewPostDialogProps = {
 }
 
 const timeSlots = [
-  '06:00 AM', '07:00 AM', '08:00 AM', '09:00 AM', '10:00 AM', '11:00 AM',
-  '12:00 PM', '01:00 PM', '02:00 PM', '03:00 PM', '04:00 PM', '05:00 PM',
-  '06:00 PM', '07:00 PM', '08:00 PM', '09:00 PM',
+  '06:00 AM',
+  '07:00 AM',
+  '08:00 AM',
+  '09:00 AM',
+  '10:00 AM',
+  '11:00 AM',
+  '12:00 PM',
+  '01:00 PM',
+  '02:00 PM',
+  '03:00 PM',
+  '04:00 PM',
+  '05:00 PM',
+  '06:00 PM',
+  '07:00 PM',
+  '08:00 PM',
+  '09:00 PM',
 ]
 
-export function NewPostDialog({ open, onOpenChange, initialDate }: NewPostDialogProps) {
-  const [selectedDate, setSelectedDate] = useState<Date | undefined>(initialDate ?? new Date())
+export function NewPostDialog({
+  open,
+  onOpenChange,
+  initialDate,
+}: NewPostDialogProps) {
+  const [selectedDate, setSelectedDate] = useState<Date | undefined>(
+    initialDate ?? new Date()
+  )
   const [selectedTime, setSelectedTime] = useState<string>('09:00 AM')
   const [selectedPlatform, setSelectedPlatform] = useState<string>('Instagram')
-  const [selectedLibraryItem, setSelectedLibraryItem] = useState<number | null>(null)
+  const [selectedLibraryItem, setSelectedLibraryItem] = useState<number | null>(
+    null
+  )
   const [caption, setCaption] = useState('')
 
-  const draftItems = libraryItems.filter(item => item.status === 'Draft')
+  const draftItems = libraryItems.filter((item) => item.status === 'Draft')
 
   const handleSchedule = () => {
     // Schedule logic here
@@ -66,7 +90,7 @@ export function NewPostDialog({ open, onOpenChange, initialDate }: NewPostDialog
             <ScrollArea className='h-40 rounded-lg border'>
               <div className='space-y-1 p-2'>
                 {draftItems.length > 0 ? (
-                  draftItems.map(item => (
+                  draftItems.map((item) => (
                     <LibraryItemOption
                       key={item.id}
                       item={item}
@@ -89,7 +113,10 @@ export function NewPostDialog({ open, onOpenChange, initialDate }: NewPostDialog
           {/* Platform */}
           <div className='space-y-2'>
             <Label>Platform</Label>
-            <Select value={selectedPlatform} onValueChange={setSelectedPlatform}>
+            <Select
+              value={selectedPlatform}
+              onValueChange={setSelectedPlatform}
+            >
               <SelectTrigger>
                 <SelectValue />
               </SelectTrigger>
@@ -117,7 +144,9 @@ export function NewPostDialog({ open, onOpenChange, initialDate }: NewPostDialog
                     )}
                   >
                     <CalendarIcon className='mr-2 size-4' />
-                    {selectedDate ? format(selectedDate, 'MMM d, yyyy') : 'Pick a date'}
+                    {selectedDate
+                      ? format(selectedDate, 'MMM d, yyyy')
+                      : 'Pick a date'}
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent className='w-auto p-0' align='start'>
@@ -137,7 +166,7 @@ export function NewPostDialog({ open, onOpenChange, initialDate }: NewPostDialog
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {timeSlots.map(time => (
+                  {timeSlots.map((time) => (
                     <SelectItem key={time} value={time}>
                       {time}
                     </SelectItem>
@@ -154,13 +183,17 @@ export function NewPostDialog({ open, onOpenChange, initialDate }: NewPostDialog
               rows={3}
               placeholder='Write your caption here...'
               value={caption}
-              onChange={e => setCaption(e.target.value)}
+              onChange={(e) => setCaption(e.target.value)}
             />
           </div>
         </div>
 
         <div className='mt-4 flex gap-3'>
-          <Button variant='outline' className='flex-1' onClick={() => onOpenChange(false)}>
+          <Button
+            variant='outline'
+            className='flex-1'
+            onClick={() => onOpenChange(false)}
+          >
             Cancel
           </Button>
           <Button className='flex-1' onClick={handleSchedule}>
@@ -178,18 +211,33 @@ type LibraryItemOptionProps = {
   onSelect: () => void
 }
 
-function LibraryItemOption({ item, selected, onSelect }: LibraryItemOptionProps) {
+function LibraryItemOption({
+  item,
+  selected,
+  onSelect,
+}: LibraryItemOptionProps) {
   return (
     <div
       onClick={onSelect}
       className={cn(
         'flex cursor-pointer items-center gap-3 rounded-lg border p-2.5 transition-colors',
-        selected ? 'border-primary bg-primary/5' : 'border-transparent hover:bg-muted/50'
+        selected
+          ? 'border-primary bg-primary/5'
+          : 'border-transparent hover:bg-muted/50'
       )}
     >
-      <div className={cn('size-10 shrink-0 rounded-lg bg-gradient-to-br', item.gradient)}>
+      <div
+        className={cn(
+          'size-10 shrink-0 rounded-lg bg-gradient-to-br',
+          item.gradient
+        )}
+      >
         <div className='flex size-full items-center justify-center text-white/80'>
-          {item.type === 'video' ? <Video className='size-4' /> : <Image className='size-4' />}
+          {item.type === 'video' ? (
+            <Video className='size-4' />
+          ) : (
+            <Image className='size-4' />
+          )}
         </div>
       </div>
       <div className='min-w-0 flex-1'>

@@ -19,7 +19,8 @@ function TabsList({
   className,
   ...props
 }: React.ComponentProps<typeof TabsPrimitive.List>) {
-  const [indicatorStyle, setIndicatorStyle] = React.useState<React.CSSProperties>({})
+  const [indicatorStyle, setIndicatorStyle] =
+    React.useState<React.CSSProperties>({})
   const listRef = React.useRef<HTMLDivElement>(null)
 
   React.useEffect(() => {
@@ -27,7 +28,9 @@ function TabsList({
     if (!list) return
 
     const updateIndicator = () => {
-      const activeTab = list.querySelector('[data-state="active"]') as HTMLElement | null
+      const activeTab = list.querySelector(
+        '[data-state="active"]'
+      ) as HTMLElement | null
       if (activeTab) {
         setIndicatorStyle({
           left: activeTab.offsetLeft,
@@ -40,7 +43,11 @@ function TabsList({
 
     // Observe for changes in active state
     const observer = new MutationObserver(updateIndicator)
-    observer.observe(list, { attributes: true, subtree: true, attributeFilter: ['data-state'] })
+    observer.observe(list, {
+      attributes: true,
+      subtree: true,
+      attributeFilter: ['data-state'],
+    })
 
     return () => observer.disconnect()
   }, [])
@@ -89,7 +96,7 @@ function TabsContent({
     <TabsPrimitive.Content
       data-slot='tabs-content'
       className={cn(
-        'flex-1 outline-none data-[state=active]:animate-in data-[state=active]:fade-in-0 data-[state=active]:slide-in-from-bottom-2 data-[state=active]:duration-300',
+        'flex-1 outline-none data-[state=active]:animate-in data-[state=active]:duration-300 data-[state=active]:fade-in-0 data-[state=active]:slide-in-from-bottom-2',
         className
       )}
       {...props}

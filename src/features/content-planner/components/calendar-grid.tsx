@@ -12,10 +12,14 @@ import {
   isToday,
 } from 'date-fns'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { cn } from '@/lib/utils'
-import { scheduledPosts, platformColors, type ScheduledPost } from '../data/scheduled-posts'
+import {
+  scheduledPosts,
+  platformColors,
+  type ScheduledPost,
+} from '../data/scheduled-posts'
 
 type CalendarGridProps = {
   currentMonth: Date
@@ -24,9 +28,14 @@ type CalendarGridProps = {
   onSelectDate: (date: Date) => void
 }
 
-export function CalendarGrid({ currentMonth, onMonthChange, selectedDate, onSelectDate }: CalendarGridProps) {
+export function CalendarGrid({
+  currentMonth,
+  onMonthChange,
+  selectedDate,
+  onSelectDate,
+}: CalendarGridProps) {
   const getDayPosts = (date: Date): ScheduledPost[] =>
-    scheduledPosts.filter(p => isSameDay(p.date, date))
+    scheduledPosts.filter((p) => isSameDay(p.date, date))
 
   // Build calendar grid - always start on Monday
   const monthStart = startOfMonth(currentMonth)
@@ -47,7 +56,9 @@ export function CalendarGrid({ currentMonth, onMonthChange, selectedDate, onSele
     <Card className='flex-1 overflow-hidden'>
       {/* Month Nav */}
       <CardHeader className='flex-row items-center justify-between space-y-0 border-b'>
-        <CardTitle className='text-lg'>{format(currentMonth, 'MMMM yyyy')}</CardTitle>
+        <CardTitle className='text-lg'>
+          {format(currentMonth, 'MMMM yyyy')}
+        </CardTitle>
         <div className='flex gap-1'>
           <Button
             variant='outline'
@@ -79,8 +90,11 @@ export function CalendarGrid({ currentMonth, onMonthChange, selectedDate, onSele
       <CardContent className='p-0'>
         {/* Day Headers */}
         <div className='grid grid-cols-7 border-b'>
-          {dayHeaders.map(d => (
-            <div key={d} className='py-2.5 text-center text-xs font-semibold uppercase tracking-wider text-muted-foreground'>
+          {dayHeaders.map((d) => (
+            <div
+              key={d}
+              className='py-2.5 text-center text-xs font-semibold tracking-wider text-muted-foreground uppercase'
+            >
               {d}
             </div>
           ))}
@@ -98,7 +112,7 @@ export function CalendarGrid({ currentMonth, onMonthChange, selectedDate, onSele
                 key={i}
                 onClick={() => onSelectDate(date)}
                 className={cn(
-                  'min-h-[90px] cursor-pointer border-b border-r p-2 transition-colors last:border-r-0',
+                  'min-h-[90px] cursor-pointer border-r border-b p-2 transition-colors last:border-r-0',
                   !isCurrentMonth && 'bg-muted/30 text-muted-foreground',
                   isCurrentMonth && 'hover:bg-accent/50',
                   isSelected && 'bg-accent'
@@ -109,13 +123,16 @@ export function CalendarGrid({ currentMonth, onMonthChange, selectedDate, onSele
                     'mb-1 flex size-7 items-center justify-center rounded-full text-sm font-medium transition-colors',
                     isTodayDate && 'bg-primary text-primary-foreground',
                     isSelected && !isTodayDate && 'bg-primary/20 text-primary',
-                    !isTodayDate && !isSelected && isCurrentMonth && 'text-foreground'
+                    !isTodayDate &&
+                      !isSelected &&
+                      isCurrentMonth &&
+                      'text-foreground'
                   )}
                 >
                   {format(date, 'd')}
                 </div>
                 <div className='space-y-0.5'>
-                  {posts.slice(0, 2).map(p => (
+                  {posts.slice(0, 2).map((p) => (
                     <div
                       key={p.id}
                       className={cn(
@@ -127,7 +144,9 @@ export function CalendarGrid({ currentMonth, onMonthChange, selectedDate, onSele
                     </div>
                   ))}
                   {posts.length > 2 && (
-                    <div className='pl-1 text-xs font-medium text-primary'>+{posts.length - 2} more</div>
+                    <div className='pl-1 text-xs font-medium text-primary'>
+                      +{posts.length - 2} more
+                    </div>
                   )}
                 </div>
               </div>

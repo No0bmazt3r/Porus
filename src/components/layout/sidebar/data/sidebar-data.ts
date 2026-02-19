@@ -26,12 +26,6 @@
  *
  * ============================================================================
  */
-
-import { Logo } from '@/assets/logo'
-import { AIStudioIcon } from '@/assets/ai-icons/ai-studio-icon'
-import { AIConsultantIcon } from '@/assets/ai-icons/ai-consultant-icon'
-import { ImageGeneratorIcon } from '@/assets/ai-icons/image-generator-icon'
-import { VideoGeneratorIcon } from '@/assets/ai-icons/video-generator-icon'
 import {
   Construction,
   LayoutDashboard,
@@ -46,12 +40,17 @@ import {
   Cog,
   PaletteIcon,
 } from 'lucide-react'
-import { type SidebarData } from '../types'
-import { ContentPlannerIcon } from '@/assets/ai-icons/content-planner-icon'
-import { ContentLibraryIcon } from '@/assets/ai-icons/content-library-icon'
 import { AccountSettingsIcon } from '@/assets/ai-icons/account-settings-icon'
+import { AIConsultantIcon } from '@/assets/ai-icons/ai-consultant-icon'
+import { AIStudioIcon } from '@/assets/ai-icons/ai-studio-icon'
 import { BillingIcon } from '@/assets/ai-icons/billing-icon'
+import { ContentLibraryIcon } from '@/assets/ai-icons/content-library-icon'
+import { ContentPlannerIcon } from '@/assets/ai-icons/content-planner-icon'
+import { ImageGeneratorIcon } from '@/assets/ai-icons/image-generator-icon'
 import { NotificationsIcon } from '@/assets/ai-icons/notifications-icon'
+import { VideoGeneratorIcon } from '@/assets/ai-icons/video-generator-icon'
+import { Logo } from '@/assets/logo'
+import { type SidebarData } from '../types'
 
 export const sidebarData: SidebarData = {
   // ──────────────────────────────────────────────────────────────────────────
@@ -125,7 +124,7 @@ export const sidebarData: SidebarData = {
       ],
     },
 
-        // ════════════════════════════════════════════════════════════════════════
+    // ════════════════════════════════════════════════════════════════════════
     // PAGES - Secondary/utility pages
     // ════════════════════════════════════════════════════════════════════════
     {
@@ -194,8 +193,16 @@ export const sidebarData: SidebarData = {
             { title: 'Unauthorized', url: '/errors/unauthorized', icon: Lock },
             { title: 'Forbidden', url: '/errors/forbidden', icon: UserX },
             { title: 'Not Found', url: '/errors/not-found', icon: FileX },
-            { title: 'Internal Server Error', url: '/errors/internal-server-error', icon: ServerOff },
-            { title: 'Maintenance Error', url: '/errors/maintenance-error', icon: Construction },
+            {
+              title: 'Internal Server Error',
+              url: '/errors/internal-server-error',
+              icon: ServerOff,
+            },
+            {
+              title: 'Maintenance Error',
+              url: '/errors/maintenance-error',
+              icon: Construction,
+            },
           ],
         },
       ],

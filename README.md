@@ -11,6 +11,7 @@ I've been creating dashboard UIs at work and for my personal projects. I always 
 ## 📚 Documentation
 
 **New to the codebase?** Check out the **[Project Structure Guide](docs/STRUCTURE.md)** for a complete overview of:
+
 - File organization and architecture
 - How to add new pages and features
 - Common editing tasks

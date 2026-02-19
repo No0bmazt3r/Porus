@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Upload } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+import { Button } from '@/components/ui/button'
 
 export function UploadZone() {
   const [dragging, setDragging] = useState(false)
@@ -27,7 +27,9 @@ export function UploadZone() {
       <div
         className={cn(
           'mb-3 flex size-14 items-center justify-center rounded-2xl transition-colors',
-          dragging ? 'bg-primary/10 text-primary' : 'bg-muted text-muted-foreground'
+          dragging
+            ? 'bg-primary/10 text-primary'
+            : 'bg-muted text-muted-foreground'
         )}
       >
         <Upload className='size-6' />

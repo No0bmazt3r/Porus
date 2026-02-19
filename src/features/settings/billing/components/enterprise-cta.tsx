@@ -13,7 +13,8 @@ export function EnterpriseCta() {
           <div>
             <p className='text-lg font-semibold'>Need a custom plan?</p>
             <p className='mt-0.5 text-sm opacity-70'>
-              Get dedicated support, custom integrations, and enterprise-grade SLAs tailored to your team.
+              Get dedicated support, custom integrations, and enterprise-grade
+              SLAs tailored to your team.
             </p>
           </div>
         </div>

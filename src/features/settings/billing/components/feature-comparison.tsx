@@ -1,3 +1,4 @@
+import { cn } from '@/lib/utils'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import {
   Table,
@@ -7,7 +8,6 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
-import { cn } from '@/lib/utils'
 import { featureComparison } from '../data/tiers'
 
 export function FeatureComparison() {
@@ -22,7 +22,9 @@ export function FeatureComparison() {
             <TableRow className='bg-muted/50'>
               <TableHead className='w-1/2'>Feature</TableHead>
               <TableHead className='text-center'>Free</TableHead>
-              <TableHead className='text-center font-semibold text-primary'>Pro</TableHead>
+              <TableHead className='text-center font-semibold text-primary'>
+                Pro
+              </TableHead>
               <TableHead className='text-center'>Enterprise</TableHead>
             </TableRow>
           </TableHeader>
@@ -30,8 +32,12 @@ export function FeatureComparison() {
             {featureComparison.map((row, i) => (
               <TableRow key={i}>
                 <TableCell className='font-medium'>{row.feature}</TableCell>
-                <TableCell className='text-center text-muted-foreground'>{row.free}</TableCell>
-                <TableCell className={cn('text-center font-medium text-primary')}>
+                <TableCell className='text-center text-muted-foreground'>
+                  {row.free}
+                </TableCell>
+                <TableCell
+                  className={cn('text-center font-medium text-primary')}
+                >
                   {row.pro}
                 </TableCell>
                 <TableCell className='text-center'>{row.enterprise}</TableCell>

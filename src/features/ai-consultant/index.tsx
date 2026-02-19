@@ -1,10 +1,20 @@
 import { useState } from 'react'
-import { Send, Paperclip, Bot, Sparkles, Loader2, Plus, FileText, Upload, X } from 'lucide-react'
+import {
+  Send,
+  Paperclip,
+  Bot,
+  Sparkles,
+  Loader2,
+  Plus,
+  FileText,
+  Upload,
+  X,
+} from 'lucide-react'
+import { cn } from '@/lib/utils'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
-import { Textarea } from '@/components/ui/textarea'
 import { ScrollArea } from '@/components/ui/scroll-area'
-import { Badge } from '@/components/ui/badge'
 import {
   Select,
   SelectContent,
@@ -12,11 +22,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { Textarea } from '@/components/ui/textarea'
 import { Header } from '@/components/layout/header'
 import { Main } from '@/components/layout/main'
 import { Search } from '@/components/search'
 import { ThemeSwitch } from '@/components/theme-switch'
-import { cn } from '@/lib/utils'
 
 type Message = {
   id: number
@@ -38,8 +48,16 @@ const aiModels = [
 ]
 
 const chatModes = [
-  { id: 'consultant', label: 'Consultant', description: 'Brand strategy assistant' },
-  { id: 'copywriter', label: 'Copywriter', description: 'Writes engaging copy' },
+  {
+    id: 'consultant',
+    label: 'Consultant',
+    description: 'Brand strategy assistant',
+  },
+  {
+    id: 'copywriter',
+    label: 'Copywriter',
+    description: 'Writes engaging copy',
+  },
   { id: 'analyst', label: 'Analyst', description: 'Breaks down analytics' },
   { id: 'coach', label: 'Coach', description: 'Motivational, supportive' },
 ]
@@ -55,7 +73,8 @@ const initialMessages: Message[] = [
   {
     id: 1,
     role: 'assistant',
-    content: 'Hello! I\'m your AI consultant. How can I help you with your brand strategy today?',
+    content:
+      "Hello! I'm your AI consultant. How can I help you with your brand strategy today?",
   },
 ]
 
@@ -76,7 +95,7 @@ export function AIConsultant() {
       content: input.trim(),
     }
 
-    setMessages(prev => [...prev, userMessage])
+    setMessages((prev) => [...prev, userMessage])
     setInput('')
     setIsTyping(true)
 
@@ -85,9 +104,10 @@ export function AIConsultant() {
       const aiMessage: Message = {
         id: Date.now() + 1,
         role: 'assistant',
-        content: 'Based on your question, here are my recommendations:\n\n• Focus on consistent visual branding\n• Post regularly on your key platforms\n• Engage with your audience daily\n\nWould you like me to elaborate on any of these?',
+        content:
+          'Based on your question, here are my recommendations:\n\n• Focus on consistent visual branding\n• Post regularly on your key platforms\n• Engage with your audience daily\n\nWould you like me to elaborate on any of these?',
       }
-      setMessages(prev => [...prev, aiMessage])
+      setMessages((prev) => [...prev, aiMessage])
       setIsTyping(false)
     }, 1500)
   }
@@ -106,11 +126,11 @@ export function AIConsultant() {
       name: `document-${files.length + 1}.pdf`,
       size: '2.4 MB',
     }
-    setFiles(prev => [...prev, newFile])
+    setFiles((prev) => [...prev, newFile])
   }
 
   const removeFile = (id: number) => {
-    setFiles(prev => prev.filter(f => f.id !== id))
+    setFiles((prev) => prev.filter((f) => f.id !== id))
   }
 
   return (
@@ -133,16 +153,22 @@ export function AIConsultant() {
                   <Bot className='size-5 text-white' />
                 </div>
                 <div>
-                  <h1 className='font-semibold'>AI {chatModes.find(m => m.id === chatMode)?.label}</h1>
-                  <p className='text-xs text-muted-foreground'>{chatModes.find(m => m.id === chatMode)?.description}</p>
+                  <h1 className='font-semibold'>
+                    AI {chatModes.find((m) => m.id === chatMode)?.label}
+                  </h1>
+                  <p className='text-xs text-muted-foreground'>
+                    {chatModes.find((m) => m.id === chatMode)?.description}
+                  </p>
                 </div>
                 <Select value={chatMode} onValueChange={setChatMode}>
-                  <SelectTrigger className='w-36 ml-4'>
+                  <SelectTrigger className='ml-4 w-36'>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {chatModes.map(mode => (
-                      <SelectItem key={mode.id} value={mode.id}>{mode.label}</SelectItem>
+                    {chatModes.map((mode) => (
+                      <SelectItem key={mode.id} value={mode.id}>
+                        {mode.label}
+                      </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
@@ -152,12 +178,15 @@ export function AIConsultant() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {aiModels.map(m => (
+                  {aiModels.map((m) => (
                     <SelectItem key={m.id} value={m.id}>
                       <div className='flex items-center gap-2'>
                         {m.name}
                         {m.badge && (
-                          <Badge variant='secondary' className='text-[10px] px-1 py-0'>
+                          <Badge
+                            variant='secondary'
+                            className='px-1 py-0 text-[10px]'
+                          >
                             {m.badge}
                           </Badge>
                         )}
@@ -171,7 +200,7 @@ export function AIConsultant() {
             {/* Messages */}
             <ScrollArea className='flex-1 p-4'>
               <div className='space-y-4'>
-                {messages.map(msg => (
+                {messages.map((msg) => (
                   <div
                     key={msg.id}
                     className={cn(
@@ -213,23 +242,27 @@ export function AIConsultant() {
             {/* Input Area */}
             <div className='border-t p-4'>
               <div className='flex gap-2'>
-                <Button variant='outline' size='icon' onClick={handleFileUpload}>
+                <Button
+                  variant='outline'
+                  size='icon'
+                  onClick={handleFileUpload}
+                >
                   <Paperclip className='size-4' />
                 </Button>
                 <div className='relative flex-1'>
                   <Textarea
                     value={input}
-                    onChange={e => setInput(e.target.value)}
+                    onChange={(e) => setInput(e.target.value)}
                     onKeyDown={handleKeyDown}
                     placeholder='Ask about brand strategy, content ideas...'
-                    className='min-h-11 max-h-32 resize-none pr-12'
+                    className='max-h-32 min-h-11 resize-none pr-12'
                     rows={1}
                   />
                   <Button
                     onClick={handleSend}
                     size='icon'
                     disabled={!input.trim() || isTyping}
-                    className='absolute bottom-1.5 right-1.5 size-8'
+                    className='absolute right-1.5 bottom-1.5 size-8'
                   >
                     <Send className='size-4' />
                   </Button>
@@ -256,14 +289,16 @@ export function AIConsultant() {
               {files.length === 0 ? (
                 <div className='flex flex-col items-center justify-center py-8 text-center'>
                   <FileText className='mb-2 size-8 text-muted-foreground/50' />
-                  <p className='text-sm text-muted-foreground'>No files uploaded</p>
+                  <p className='text-sm text-muted-foreground'>
+                    No files uploaded
+                  </p>
                   <p className='mt-1 text-xs text-muted-foreground/70'>
                     Upload docs to give AI more context
                   </p>
                 </div>
               ) : (
                 <div className='space-y-2'>
-                  {files.map(file => (
+                  {files.map((file) => (
                     <div
                       key={file.id}
                       className='flex items-center gap-2 rounded-lg bg-muted/50 p-2'
@@ -271,7 +306,9 @@ export function AIConsultant() {
                       <FileText className='size-4 text-red-500' />
                       <div className='min-w-0 flex-1'>
                         <p className='truncate text-sm'>{file.name}</p>
-                        <p className='text-xs text-muted-foreground'>{file.size}</p>
+                        <p className='text-xs text-muted-foreground'>
+                          {file.size}
+                        </p>
                       </div>
                       <Button
                         variant='ghost'

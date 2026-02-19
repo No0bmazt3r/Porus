@@ -1,7 +1,7 @@
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
-import { PricingCard } from './pricing-card'
 import { tiers } from '../data/tiers'
+import { PricingCard } from './pricing-card'
 
 type PricingTiersProps = {
   billing: 'monthly' | 'yearly'
@@ -24,7 +24,9 @@ export function PricingTiers({ billing, onBillingChange }: PricingTiersProps) {
           <Switch
             id='billing-switch'
             checked={billing === 'yearly'}
-            onCheckedChange={(checked) => onBillingChange(checked ? 'yearly' : 'monthly')}
+            onCheckedChange={(checked) =>
+              onBillingChange(checked ? 'yearly' : 'monthly')
+            }
           />
         </div>
       </div>
