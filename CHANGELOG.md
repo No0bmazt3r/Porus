@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.13](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.12...v0.0.13) (2026-02-19)
+
+
+### Bug Fixes
+
+* **lint:** resolve eslint errors in image-grid.tsx ([74b6a1a](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/74b6a1a0ea7732908ed82aa09b9a1bfd12167d2a))
+
 ### [0.0.12](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.11...v0.0.12) (2026-02-19)
 
 ### [0.0.11](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.10...v0.0.11) (2026-02-19)
