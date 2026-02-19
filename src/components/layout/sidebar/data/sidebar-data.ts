@@ -97,17 +97,17 @@ export const sidebarData: SidebarData = {
           items: [
             {
               title: 'AI Consultant',
-              url: '', // TODO: Add route
+              url: '/ai-consultant',
               icon: AIConsultantIcon,
             },
             {
               title: 'Image Generator',
-              url: '', // TODO: Add route
+              url: '/image-generator',
               icon: ImageGeneratorIcon,
             },
             {
               title: 'Video Generator',
-              url: '', // TODO: Add route
+              url: '/video-generator',
               icon: VideoGeneratorIcon,
             },
           ],

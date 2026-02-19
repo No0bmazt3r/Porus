@@ -89,7 +89,7 @@ export function Dashboard() {
                 </CardHeader>
                 <CardContent>
                   <div className='text-2xl font-bold'>$45,231.89</div>
-                  <p className='text-xs text-muted-foreground'>
+                  <p className='text-xs text-green-600 dark:text-green-400'>
                     +20.1% from last month
                   </p>
                 </CardContent>
@@ -116,7 +116,7 @@ export function Dashboard() {
                 </CardHeader>
                 <CardContent>
                   <div className='text-2xl font-bold'>+2350</div>
-                  <p className='text-xs text-muted-foreground'>
+                  <p className='text-xs text-green-600 dark:text-green-400'>
                     +180.1% from last month
                   </p>
                 </CardContent>
@@ -140,7 +140,7 @@ export function Dashboard() {
                 </CardHeader>
                 <CardContent>
                   <div className='text-2xl font-bold'>+12,234</div>
-                  <p className='text-xs text-muted-foreground'>
+                  <p className='text-xs text-green-600 dark:text-green-400'>
                     +19% from last month
                   </p>
                 </CardContent>
@@ -169,7 +169,7 @@ export function Dashboard() {
                 </CardHeader>
                 <CardContent>
                   <div className='text-2xl font-bold'>+573</div>
-                  <p className='text-xs text-muted-foreground'>
+                  <p className='text-xs text-green-600 dark:text-green-400'>
                     +201 since last hour
                   </p>
                 </CardContent>

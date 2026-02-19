@@ -39,7 +39,9 @@ export function Analytics() {
           </CardHeader>
           <CardContent>
             <div className='text-2xl font-bold'>1,248</div>
-            <p className='text-xs text-muted-foreground'>+12.4% vs last week</p>
+            <p className='text-xs text-green-600 dark:text-green-400'>
+              +12.4% vs last week
+            </p>
           </CardContent>
         </Card>
         <Card>
@@ -63,7 +65,9 @@ export function Analytics() {
           </CardHeader>
           <CardContent>
             <div className='text-2xl font-bold'>832</div>
-            <p className='text-xs text-muted-foreground'>+5.8% vs last week</p>
+            <p className='text-xs text-green-600 dark:text-green-400'>
+              +5.8% vs last week
+            </p>
           </CardContent>
         </Card>
         <Card>
@@ -84,7 +88,9 @@ export function Analytics() {
           </CardHeader>
           <CardContent>
             <div className='text-2xl font-bold'>42%</div>
-            <p className='text-xs text-muted-foreground'>-3.2% vs last week</p>
+            <p className='text-xs text-red-600 dark:text-red-400'>
+              -3.2% vs last week
+            </p>
           </CardContent>
         </Card>
         <Card>
@@ -106,7 +112,9 @@ export function Analytics() {
           </CardHeader>
           <CardContent>
             <div className='text-2xl font-bold'>3m 24s</div>
-            <p className='text-xs text-muted-foreground'>+18s vs last week</p>
+            <p className='text-xs text-green-600 dark:text-green-400'>
+              +18s vs last week
+            </p>
           </CardContent>
         </Card>
       </div>

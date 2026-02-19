@@ -28,22 +28,38 @@ type ContentGridProps = {
   items: ContentItem[]
   selected: number[]
   onToggleSelect: (id: number) => void
+  view?: 'grid' | 'large' | 'list'
 }
 
-export function ContentGrid({ items, selected, onToggleSelect }: ContentGridProps) {
+export function ContentGrid({ 
+  items, 
+  selected, 
+  onToggleSelect,
+  view = 'grid'
+}: ContentGridProps) {
   return (
-    <div className='grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4'>
+    <div className={cn(
+      'grid gap-4',
+      view === 'grid' ? 'grid-cols-2 md:grid-cols-3 xl:grid-cols-4' : 
+      view === 'large' ? 'grid-cols-1 md:grid-cols-2' : 
+      'grid-cols-1'
+    )}>
       {items.map(item => (
         <div
           key={item.id}
           onClick={() => onToggleSelect(item.id)}
           className={cn(
-            'cursor-pointer overflow-hidden rounded-2xl border-2 bg-card transition-all hover:-translate-y-0.5 hover:shadow-md',
-            selected.includes(item.id) ? 'border-primary shadow-md' : 'border-border'
+            'group cursor-pointer overflow-hidden rounded-2xl border-2 bg-card transition-all hover:-translate-y-0.5 hover:shadow-md',
+            selected.includes(item.id) ? 'border-primary shadow-md' : 'border-border',
+            view === 'list' && 'flex h-32 md:h-40'
           )}
         >
           {/* Thumbnail */}
-          <div className={cn('relative h-36 bg-gradient-to-br', item.gradient)}>
+          <div className={cn(
+            'relative bg-gradient-to-br transition-all',
+            item.gradient,
+            view === 'list' ? 'w-48 md:w-64 shrink-0 h-full' : 'h-36 md:h-44'
+          )}>
             {item.type === 'video' && (
               <div className='absolute inset-0 flex items-center justify-center'>
                 <div className='flex size-10 items-center justify-center rounded-full bg-black/40 text-white'>
@@ -77,15 +93,26 @@ export function ContentGrid({ items, selected, onToggleSelect }: ContentGridProp
           </div>
 
           {/* Info */}
-          <div className='p-3'>
+          <div className={cn(
+            'p-3 flex flex-col',
+            view === 'list' ? 'justify-center flex-1 min-w-0' : ''
+          )}>
             <p className='truncate text-sm font-semibold'>{item.title}</p>
-            <p className='mt-0.5 line-clamp-2 text-xs text-muted-foreground'>{item.caption}</p>
+            <p className={cn(
+              'mt-0.5 text-xs text-muted-foreground',
+              view === 'list' ? 'line-clamp-2' : 'line-clamp-2'
+            )}>{item.caption}</p>
+            
             <div className='mt-2 flex flex-wrap gap-1'>
               {item.platforms.map(p => (
                 <PlatformBadge key={p} platform={p} />
               ))}
             </div>
-            <div className='mt-2.5 flex items-center justify-between'>
+            
+            <div className={cn(
+              'mt-auto pt-2 flex items-center justify-between',
+              view === 'list' && 'mt-2'
+            )}>
               <span className='text-xs text-muted-foreground'>{item.size}</span>
               <button
                 onClick={e => {

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Filter, Upload, LayoutGrid, List, Trash2 } from 'lucide-react'
+import { Filter, Upload, LayoutGrid, List, Trash2, Grid3x3, Rows3 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import {
@@ -21,9 +21,10 @@ import { StorageIndicator } from './components/storage-indicator'
 
 type StatusFilter = 'All' | ContentItem['status']
 type PlatformFilter = 'All' | ContentItem['platforms'][number]
+type ViewMode = 'grid' | 'large' | 'list' | 'table'
 
 export function ContentLibrary() {
-  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid')
+  const [viewMode, setViewMode] = useState<ViewMode>('grid')
   const [filterStatus, setFilterStatus] = useState<StatusFilter>('All')
   const [filterPlatform, setFilterPlatform] = useState<PlatformFilter>('All')
   const [selected, setSelected] = useState<number[]>([])
@@ -116,12 +117,18 @@ export function ContentLibrary() {
               )}
 
               {/* View Toggle */}
-              <Tabs value={viewMode} onValueChange={(v) => setViewMode(v as 'grid' | 'list')}>
+              <Tabs value={viewMode} onValueChange={(v) => setViewMode(v as ViewMode)}>
                 <TabsList>
-                  <TabsTrigger value='grid' className='px-2'>
+                  <TabsTrigger value='grid' title='Grid View' className='px-2'>
+                    <Grid3x3 className='size-4' />
+                  </TabsTrigger>
+                  <TabsTrigger value='large' title='Large View' className='px-2'>
                     <LayoutGrid className='size-4' />
                   </TabsTrigger>
-                  <TabsTrigger value='list' className='px-2'>
+                  <TabsTrigger value='list' title='List View' className='px-2'>
+                    <Rows3 className='size-4' />
+                  </TabsTrigger>
+                  <TabsTrigger value='table' title='Table View' className='px-2'>
                     <List className='size-4' />
                   </TabsTrigger>
                 </TabsList>
@@ -130,10 +137,15 @@ export function ContentLibrary() {
           </div>
 
           {/* Content Grid/List */}
-          {viewMode === 'grid' ? (
-            <ContentGrid items={filtered} selected={selected} onToggleSelect={toggleSelect} />
-          ) : (
+          {viewMode === 'table' ? (
             <ContentList items={filtered} selected={selected} onToggleSelect={toggleSelect} />
+          ) : (
+            <ContentGrid 
+              items={filtered} 
+              selected={selected} 
+              onToggleSelect={toggleSelect} 
+              view={viewMode}
+            />
           )}
 
           {/* Storage Indicator */}
