@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.11](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.10...v0.0.11) (2026-02-19)
+
+
+### Features
+
+* **ai studio:** updated AI Studio with three pages ([a246241](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/a2462418ea006da0138cca5bf9a794374ad1127c))
+
 ### [0.0.10](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.9...v0.0.10) (2026-02-18)
 
 
