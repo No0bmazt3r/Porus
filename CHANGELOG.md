@@ -2,6 +2,43 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.28](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.27...v0.0.28) (2026-02-20)
+
+### [0.0.27](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.26...v0.0.27) (2026-02-20)
+
+
+### Features
+
+* **dashboard:** add notifications component to dashboard ([237cb52](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/237cb521bdbe7a59e2ab5b83e3f6ad36ffcafadb))
+
+### [0.0.26](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.25...v0.0.26) (2026-02-20)
+
+
+### Features
+
+* **dashboard:** add performance chart, reports section, and top posts component ([a0291fb](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/a0291fba65cc41285bbb8cf462cd23823c4ae62a))
+
+### [0.0.25](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.24...v0.0.25) (2026-02-20)
+
+
+### Features
+
+* **dashboard:** add AI suggestions, connected platforms, top stats, and upcoming posts components ([76ac766](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/76ac7665df09804368143946f99c77b68bc4186e))
+
+### [0.0.24](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.23...v0.0.24) (2026-02-20)
+
+
+### Features
+
+* **search:** remove unused search imports from various components ([095d235](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/095d2358c2d655285ba79fec871218c3de6e1bcc))
+
+### [0.0.23](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.22...v0.0.23) (2026-02-20)
+
+
+### Features
+
+* **ai-studio:** update feature names and remove search component from various headers ([f211cf1](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/f211cf12b6caf7b0b26a96338f7d0263a87c7c6b))
+
 ### [0.0.22](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.21...v0.0.22) (2026-02-20)
 
 

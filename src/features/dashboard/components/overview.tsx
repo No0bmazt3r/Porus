@@ -1,82 +1,52 @@
-import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis } from 'recharts'
-
-const data = [
-  {
-    name: 'Jan',
-    total: Math.floor(Math.random() * 5000) + 1000,
-  },
-  {
-    name: 'Feb',
-    total: Math.floor(Math.random() * 5000) + 1000,
-  },
-  {
-    name: 'Mar',
-    total: Math.floor(Math.random() * 5000) + 1000,
-  },
-  {
-    name: 'Apr',
-    total: Math.floor(Math.random() * 5000) + 1000,
-  },
-  {
-    name: 'May',
-    total: Math.floor(Math.random() * 5000) + 1000,
-  },
-  {
-    name: 'Jun',
-    total: Math.floor(Math.random() * 5000) + 1000,
-  },
-  {
-    name: 'Jul',
-    total: Math.floor(Math.random() * 5000) + 1000,
-  },
-  {
-    name: 'Aug',
-    total: Math.floor(Math.random() * 5000) + 1000,
-  },
-  {
-    name: 'Sep',
-    total: Math.floor(Math.random() * 5000) + 1000,
-  },
-  {
-    name: 'Oct',
-    total: Math.floor(Math.random() * 5000) + 1000,
-  },
-  {
-    name: 'Nov',
-    total: Math.floor(Math.random() * 5000) + 1000,
-  },
-  {
-    name: 'Dec',
-    total: Math.floor(Math.random() * 5000) + 1000,
-  },
-]
+import { useState } from 'react'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { STATS } from '../constants'
+import { AISuggestion } from './ai-suggestion'
+import { ConnectedPlatforms } from './connected-platforms'
+import { TopStats } from './top-stats'
+import { UpcomingPosts } from './upcoming-posts'
 
 export function Overview() {
+  const [range, setRange] = useState<'7days' | 'monthly'>('7days')
+
   return (
-    <ResponsiveContainer width='100%' height={350}>
-      <BarChart data={data}>
-        <XAxis
-          dataKey='name'
-          stroke='#888888'
-          fontSize={12}
-          tickLine={false}
-          axisLine={false}
-        />
-        <YAxis
-          direction='ltr'
-          stroke='#888888'
-          fontSize={12}
-          tickLine={false}
-          axisLine={false}
-          tickFormatter={(value) => `$${value}`}
-        />
-        <Bar
-          dataKey='total'
-          fill='currentColor'
-          radius={[4, 4, 0, 0]}
-          className='fill-primary'
-        />
-      </BarChart>
-    </ResponsiveContainer>
+    <div className='space-y-6'>
+      <div className='flex items-center justify-between'>
+        <h2 className='text-lg font-bold tracking-tight'>Overview</h2>
+        <Select
+          value={range}
+          onValueChange={(value: '7days' | 'monthly') => setRange(value)}
+        >
+          <SelectTrigger className='w-[160px]'>
+            <SelectValue placeholder='Select range' />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value='7days'>Last 7 days</SelectItem>
+            <SelectItem value='monthly'>Monthly</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+
+      {/* Top Stats */}
+      <TopStats data={STATS[range]} />
+
+      {/* Connected Platforms */}
+      <ConnectedPlatforms />
+
+      {/* Bottom Grid */}
+      <div className='grid gap-6 lg:grid-cols-2'>
+        {/* Next Scheduled Posts */}
+        <UpcomingPosts />
+
+        {/* AI Suggestion */}
+        <AISuggestion />
+      </div>
+    </div>
   )
 }
