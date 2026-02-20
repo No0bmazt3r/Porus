@@ -6,7 +6,7 @@ interface AvatarManagerProps {
   avatarPreview: string | null
   handleAvatarClick: () => void
   handleRemoveAvatar: () => void
-  fileInputRef: React.RefObject<HTMLInputElement>
+  fileInputRef: React.RefObject<HTMLInputElement | null>
   handleAvatarChange: (event: React.ChangeEvent<HTMLInputElement>) => void
 }
 
