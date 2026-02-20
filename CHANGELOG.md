@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.27](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.26...v0.0.27) (2026-02-20)
+
+
+### Features
+
+* **dashboard:** add notifications component to dashboard ([237cb52](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/237cb521bdbe7a59e2ab5b83e3f6ad36ffcafadb))
+
 ### [0.0.26](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.25...v0.0.26) (2026-02-20)
 
 
