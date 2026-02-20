@@ -1,44 +1,89 @@
-import { MoreVertical } from 'lucide-react'
+import { Archive, Edit2, MessageSquare, MoreHorizontal, Pin, Plus, Trash2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { RECENT_CHATS } from '../constants'
 
 export function RecentChats() {
   return (
-    <div className='hidden h-full w-72 shrink-0 flex-col overflow-hidden lg:flex'>
-      <div className='flex items-center justify-between px-4 py-3'>
-        <h2 className='font-semibold'>Recent Chats</h2>
-        <Button variant='ghost' size='icon' className='size-8'>
-          <MoreVertical className='size-4' />
-        </Button>
+    <div className='hidden h-full w-64 shrink-0 flex-col border-r bg-muted/5 lg:flex'>
+      <div className='flex flex-col gap-1 p-4'>
+        <button className='flex w-full items-center gap-2.5 rounded-lg bg-muted px-3 py-2 text-[13px] font-medium transition-colors hover:bg-muted/80'>
+          <Plus className='size-4' />
+          New Chat
+        </button>
       </div>
 
-      <ScrollArea className='flex-1 p-2'>
+      <div className='px-5 py-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground/50'>
+        Recent
+      </div>
+
+      <ScrollArea className='flex-1 px-3'>
         <div className='space-y-1'>
           {RECENT_CHATS.map((chat) => (
-            <button
+            <div
               key={chat.id}
               className={cn(
-                'flex w-full flex-col gap-1 rounded-lg px-3 py-2 text-left transition-colors hover:bg-muted/50',
-                chat.id === 1 && 'bg-muted'
+                'group flex w-full items-center gap-2 rounded-lg px-2 py-1.5 transition-colors hover:bg-muted/50',
+                chat.id === 1 ? 'bg-muted/80' : ''
               )}
             >
-              <div className='flex items-center justify-between gap-2'>
-                <span className='truncate text-sm font-semibold'>
+              <button className='flex flex-1 items-center gap-2.5 overflow-hidden text-left text-[13px]'>
+                <MessageSquare className='size-4 shrink-0 opacity-50 group-hover:opacity-100' />
+                <span className={cn(
+                  'truncate flex-1',
+                  chat.id === 1 ? 'text-foreground font-medium' : 'text-muted-foreground group-hover:text-foreground'
+                )}>
                   {chat.title}
                 </span>
-                <span className='shrink-0 text-[10px] text-muted-foreground'>
-                  {chat.date}
-                </span>
-              </div>
-              <p className='line-clamp-2 text-xs text-muted-foreground'>
-                {chat.lastMessage}
-              </p>
-            </button>
+              </button>
+
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    variant='ghost'
+                    size='icon'
+                    className='size-7 opacity-0 group-hover:opacity-100 hover:bg-muted'
+                  >
+                    <MoreHorizontal className='size-4' />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align='start' className='w-40'>
+                  <DropdownMenuItem className='gap-2 text-xs'>
+                    <Pin className='size-3.5' />
+                    Pin chat
+                  </DropdownMenuItem>
+                  <DropdownMenuItem className='gap-2 text-xs'>
+                    <Edit2 className='size-3.5' />
+                    Rename
+                  </DropdownMenuItem>
+                  <DropdownMenuItem className='gap-2 text-xs'>
+                    <Archive className='size-3.5' />
+                    Archive
+                  </DropdownMenuItem>
+                  <DropdownMenuItem className='gap-2 text-xs text-destructive focus:text-destructive'>
+                    <Trash2 className='size-3.5' />
+                    Delete
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
           ))}
         </div>
       </ScrollArea>
+
+      <div className='mt-auto border-t p-4'>
+        <button className='flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] font-medium text-muted-foreground transition-colors hover:bg-muted/50 hover:text-foreground'>
+          <svg className='size-4' fill='none' stroke='currentColor' viewBox='0 0 24 24'><path strokeLinecap='round' strokeLinejoin='round' strokeWidth='2' d='M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z'/><path strokeLinecap='round' strokeLinejoin='round' strokeWidth='2' d='M15 12a3 3 0 11-6 0 3 3 0 016 0z'/></svg>
+          Settings
+        </button>
+      </div>
     </div>
   )
 }

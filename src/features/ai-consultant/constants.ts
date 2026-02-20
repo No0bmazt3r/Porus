@@ -29,50 +29,43 @@ export const USER = {
   initials: 'SK',
 }
 
-export const INITIAL_MESSAGES: Message[] = [
-  {
-    id: 1,
-    role: 'assistant',
-    content:
-      "Hello! I'm your AI consultant. How can I help you with your brand strategy today?",
-  },
-]
+export const INITIAL_MESSAGES: Message[] = []
 
 export const RECENT_CHATS: RecentChat[] = [
   {
     id: 1,
-    title: 'Brand Strategy Q&A',
+    title: 'Brand Strategy Audit',
     date: '05/05/24',
-    lastMessage: "Hello! I'm your AI consultant. Brand strategy Q&A. Won't know about...",
+    lastMessage: 'The core value proposition needs to be more distinct...',
   },
   {
     id: 2,
-    title: 'Content Ideas 05/24',
+    title: 'Content Pillar Roadmap',
     date: '05/05/24',
-    lastMessage: 'How can your brand leverage content ideas 05/24. Content Ideas...',
+    lastMessage: 'We should focus on these three primary pillars...',
   },
   {
     id: 3,
-    title: 'Market Entry Strategy',
+    title: 'Market Entry Analysis',
     date: '05/06/24',
-    lastMessage: 'Let’s analyze the competitive landscape for your new product...',
+    lastMessage: 'Competitor pricing suggests a gap in the mid-tier...',
   },
   {
     id: 4,
-    title: 'Customer Persona Audit',
+    title: 'Customer Persona Profile',
     date: '05/06/24',
-    lastMessage: 'Based on your data, your primary audience segment is...',
+    lastMessage: 'Targeting Gen Z requires a more authentic voice...',
   },
   {
     id: 5,
-    title: 'Pricing Optimization',
+    title: 'Pricing Strategy Review',
     date: '05/07/24',
-    lastMessage: 'I suggest a tiered subscription model to maximize LTV...',
+    lastMessage: 'Consider a freemium model to increase user acquisition...',
   },
   {
     id: 6,
-    title: 'SEO & Growth Roadmap',
+    title: 'Growth Growth Tactics',
     date: '05/07/24',
-    lastMessage: 'We should focus on long-tail keywords related to...',
+    lastMessage: 'Referral loops will be key to organic expansion...',
   },
 ]

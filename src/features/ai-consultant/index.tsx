@@ -4,70 +4,61 @@ import { Header } from '@/components/layout/header'
 import { Main } from '@/components/layout/main'
 import { Search } from '@/components/search'
 import { ThemeSwitch } from '@/components/theme-switch'
-import { ChatHeader } from './components/chat-header'
 import { ChatInput } from './components/chat-input'
+import { ConsultantHeader } from './components/consultant-header'
 import { MessageList } from './components/message-list'
 import { RecentChats } from './components/recent-chats'
-import { UploadsSidebar } from './components/uploads-sidebar'
-import { useChat, useFileUpload } from './hooks/use-chat'
-// import { WelcomeScreen } from './components/welcome-screen' // Removed
+import { WelcomeScreen } from './components/welcome-screen'
+import { useChat } from './hooks/use-chat'
 
 export function AIConsultant() {
   const [model, setModel] = useState('gpt-4o')
-  const [chatMode, setChatMode] = useState('consultant')
   const { messages, input, setInput, isTyping, handleSend, handleKeyDown } =
     useChat()
-  const { files, handleFileUpload, removeFile } = useFileUpload()
 
-  // const handleQuestionClick = (question: string) => { // Removed
-  //   setInput(question)
-  // }
+  // Consider it "empty" if there are no messages
+  const isEmpty = messages.length === 0
 
-  // const handleActionClick = (actionId: string) => { // Removed
-  //   // Implement logic for different actions if needed
-  //   console.log(`Action clicked: ${actionId}`)
-  // }
+  const handleQuestionClick = (question: string) => {
+    setInput(question)
+  }
 
   return (
     <>
       <Header>
-        <Search />
         <div className='ms-auto flex items-center space-x-4'>
+          <Search />
           <ThemeSwitch />
         </div>
       </Header>
 
-      <Main fixed>
-        <div className='flex h-full flex-grow gap-4'>
+      <Main fixed className='p-0'>
+        <ConsultantHeader />
+        
+        {/* Unified Floating Container */}
+        <div className='mx-4 mb-4 flex h-full flex-grow overflow-hidden rounded-2xl border bg-background shadow-sm min-h-0'>
           <RecentChats />
 
           {/* Main Chat Area */}
-          <Card className='flex flex-1 flex-col overflow-hidden shadow-none'>
-            <ChatHeader
-              chatMode={chatMode}
-              setChatMode={setChatMode}
-              model={model}
-              setModel={setModel}
-            />
+          <div className='flex flex-1 flex-col min-h-0 overflow-hidden'>
+            {isEmpty ? (
+              <WelcomeScreen onQuestionClick={handleQuestionClick} />
+            ) : (
+              <MessageList messages={messages} isTyping={isTyping} />
+            )}
 
-            {/* Always render MessageList now */}
-            <MessageList messages={messages} isTyping={isTyping} />
-
-            <ChatInput
-              input={input}
-              setInput={setInput}
-              handleSend={handleSend}
-              handleKeyDown={handleKeyDown}
-              handleFileUpload={handleFileUpload}
-              isTyping={isTyping}
-            />
-          </Card>
-
-          <UploadsSidebar
-            files={files}
-            handleFileUpload={handleFileUpload}
-            removeFile={removeFile}
-          />
+            <div className='mt-auto'>
+              <ChatInput
+                input={input}
+                setInput={setInput}
+                handleSend={handleSend}
+                handleKeyDown={handleKeyDown}
+                isTyping={isTyping}
+                model={model}
+                setModel={setModel}
+              />
+            </div>
+          </div>
         </div>
       </Main>
     </>

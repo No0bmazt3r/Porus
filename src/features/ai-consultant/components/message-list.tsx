@@ -3,7 +3,6 @@ import { Loader2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Message } from '../types'
-import { USER } from '../constants'
 
 interface MessageListProps {
   messages: Message[]
@@ -20,31 +19,31 @@ export function MessageList({ messages, isTyping }: MessageListProps) {
 
   return (
     <ScrollArea className='flex-1 p-4 min-h-0'>
-      <div className='space-y-4'>
+      <div className='mx-auto max-w-[900px] flex flex-col gap-6 py-4'>
         {messages.map((msg) => (
           <div
             key={msg.id}
             className={cn(
-              'flex gap-3',
-              msg.role === 'user' && 'flex-row-reverse'
+              'flex gap-3 w-full',
+              msg.role === 'user' ? 'flex-row-reverse justify-start' : 'justify-start'
             )}
           >
             <div
               className={cn(
-                'flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold',
+                'flex size-7.5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold',
                 msg.role === 'user'
-                  ? 'bg-primary text-primary-foreground'
-                  : 'bg-gradient-to-br from-violet-500 to-purple-600 text-white'
+                  ? 'bg-muted text-primary'
+                  : 'bg-violet-950/30 text-violet-400 border border-violet-500/20'
               )}
             >
-              {msg.role === 'user' ? USER.initials : 'AI'}
+              {msg.role === 'user' ? 'U' : 'AI'}
             </div>
             <div
               className={cn(
-                'max-w-[70%] rounded-2xl px-4 py-2.5 text-sm',
+                'max-w-[80%] rounded-[14px] px-4 py-2.5 text-[13px] leading-relaxed shadow-sm',
                 msg.role === 'user'
-                  ? 'rounded-br-md bg-primary text-primary-foreground'
-                  : 'rounded-bl-md bg-muted'
+                  ? 'bg-muted text-foreground rounded-tr-none'
+                  : 'bg-muted/60 text-foreground rounded-tl-none border border-border'
               )}
             >
               <p className='whitespace-pre-wrap'>{msg.content}</p>
@@ -53,8 +52,8 @@ export function MessageList({ messages, isTyping }: MessageListProps) {
         ))}
         {isTyping && (
           <div className='flex items-center gap-2 text-muted-foreground'>
-            <Loader2 className='size-4 animate-spin' />
-            <span className='text-sm'>AI is thinking...</span>
+            <Loader2 className='size-3 animate-spin text-violet-500' />
+            <span className='text-[11px] italic'>Thinking...</span>
           </div>
         )}
         <div ref={bottomRef} />

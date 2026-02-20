@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Message, UploadedFile } from '../types'
+import { Message } from '../types'
 import { INITIAL_MESSAGES } from '../constants'
 
 export function useChat() {
@@ -52,29 +52,5 @@ Would you like me to elaborate on any of these?`,
     isTyping,
     handleSend,
     handleKeyDown,
-  }
-}
-
-export function useFileUpload() {
-  const [files, setFiles] = useState<UploadedFile[]>([])
-
-  const handleFileUpload = () => {
-    // Simulate file upload
-    const newFile: UploadedFile = {
-      id: Date.now(),
-      name: `document-${files.length + 1}.pdf`,
-      size: '2.4 MB',
-    }
-    setFiles((prev) => [...prev, newFile])
-  }
-
-  const removeFile = (id: number) => {
-    setFiles((prev) => prev.filter((f) => f.id !== id))
-  }
-
-  return {
-    files,
-    handleFileUpload,
-    removeFile,
   }
 }
