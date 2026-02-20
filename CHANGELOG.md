@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.29](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.28...v0.0.29) (2026-02-20)
+
+
+### Bug Fixes
+
+* **types:** specify icon type as LucideIcon in TopStatsProps ([0b99978](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/0b999782e4b565b444789a8b63ccd1ee4a6afcfc))
+
 ### [0.0.28](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.27...v0.0.28) (2026-02-20)
 
 ### [0.0.27](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.26...v0.0.27) (2026-02-20)
