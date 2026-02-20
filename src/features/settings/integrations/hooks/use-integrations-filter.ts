@@ -1,0 +1,49 @@
+import { ChangeEvent, useState } from 'react'
+import { App, AppType } from '../types'
+
+interface UseIntegrationsFilterProps {
+  initialApps: App[]
+}
+
+export function useIntegrationsFilter({ initialApps }: UseIntegrationsFilterProps) {
+  const [sort, setSort] = useState<'asc' | 'desc'>('asc')
+  const [appType, setAppType] = useState<AppType>('all')
+  const [searchTerm, setSearchTerm] = useState('')
+
+  const filteredApps = initialApps
+    .sort((a, b) =>
+      sort === 'asc'
+        ? a.name.localeCompare(b.name)
+        : b.name.localeCompare(a.name)
+    )
+    .filter((app) =>
+      appType === 'connected'
+        ? app.connected
+        : appType === 'notConnected'
+          ? !app.connected
+          : true
+    )
+    .filter((app) => app.name.toLowerCase().includes(searchTerm.toLowerCase()))
+
+  const handleSearch = (e: ChangeEvent<HTMLInputElement>) => {
+    setSearchTerm(e.target.value)
+  }
+
+  const handleTypeChange = (value: AppType) => {
+    setAppType(value)
+  }
+
+  const handleSortChange = (sortValue: 'asc' | 'desc') => {
+    setSort(sortValue)
+  }
+
+  return {
+    sort,
+    appType,
+    searchTerm,
+    filteredApps,
+    handleSearch,
+    handleTypeChange,
+    handleSortChange,
+  }
+}
