@@ -24,7 +24,6 @@ import {
 import { Textarea } from '@/components/ui/textarea'
 import { Header } from '@/components/layout/header'
 import { Main } from '@/components/layout/main'
-import { Search } from '@/components/search'
 import { ThemeSwitch } from '@/components/theme-switch'
 
 const proFeatures = [
@@ -90,9 +89,7 @@ export function VideoGenerator() {
         {/* Page Header */}
         <div className='mb-6'>
           <div className='flex items-center gap-2'>
-            <h1 className='text-2xl font-bold tracking-tight'>
-              Porus Motion
-            </h1>
+            <h1 className='text-2xl font-bold tracking-tight'>Porus Motion</h1>
             <Badge
               variant='secondary'
               className='gap-1 bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-400'
@@ -229,8 +226,8 @@ export function VideoGenerator() {
                 Porus Motion is a Pro Feature
               </h2>
               <p className='mb-6 max-w-md text-sm text-muted-foreground'>
-                Upgrade to Pro to unlock Porus Motion and create stunning
-                video content for your social media platforms.
+                Upgrade to Pro to unlock Porus Motion and create stunning video
+                content for your social media platforms.
               </p>
 
               <div className='flex gap-3'>

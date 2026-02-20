@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { History } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import { Header } from '@/components/layout/header'
 import { Main } from '@/components/layout/main'
 import { ThemeSwitch } from '@/components/theme-switch'
-import { Button } from '@/components/ui/button'
 import { ChatInput } from './components/chat-input'
 import { ConsultantHeader } from './components/consultant-header'
 import { MessageList } from './components/message-list'
@@ -29,13 +29,16 @@ export function AIConsultant() {
 
       <Main fixed className='p-0'>
         <ConsultantHeader />
-        
+
         {/* Container Wrapper */}
         <div className='relative mx-4 mb-4 flex h-full min-h-0 flex-grow bg-muted/5'>
-          
           {/* Cutout Utilities - Revealed by the container's rounded corner */}
-          <div className='absolute right-0 top-0 z-10 flex items-center gap-1.5 p-3'>
-            <Button variant='ghost' size='icon' className='size-9 rounded-full text-muted-foreground/60 hover:text-foreground hover:bg-muted/50 transition-colors'>
+          <div className='absolute top-0 right-0 z-10 flex items-center gap-1.5 p-3'>
+            <Button
+              variant='ghost'
+              size='icon'
+              className='size-9 rounded-full text-muted-foreground/60 transition-colors hover:bg-muted/50 hover:text-foreground'
+            >
               <History className='size-5' />
             </Button>
             <ThemeSwitch />

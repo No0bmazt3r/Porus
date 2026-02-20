@@ -24,7 +24,7 @@ export function ChatInput({
   setModel,
 }: ChatInputProps) {
   return (
-    <div className='flex flex-col items-center bg-background pb-6 pt-2'>
+    <div className='flex flex-col items-center bg-background pt-2 pb-6'>
       <div className='w-full max-w-[800px] px-4'>
         <p className='mb-4 text-center text-[11px] font-medium tracking-wide text-muted-foreground/50'>
           Make sure you agree to our{' '}
@@ -43,7 +43,7 @@ export function ChatInput({
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
             placeholder='Type your message here...'
-            className='min-h-[60px] w-full resize-none border-0 bg-transparent px-5 pt-4 shadow-none focus-visible:ring-0 text-[14px] leading-relaxed'
+            className='min-h-[60px] w-full resize-none border-0 bg-transparent px-5 pt-4 text-[14px] leading-relaxed shadow-none focus-visible:ring-0'
             rows={1}
           />
 
