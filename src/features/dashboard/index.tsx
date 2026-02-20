@@ -30,6 +30,7 @@ import { Header } from '@/components/layout/header'
 import { Main } from '@/components/layout/main'
 import { ThemeSwitch } from '@/components/theme-switch'
 import { Analytics } from './components/analytics'
+import { DashboardNotifications } from './components/notifications'
 import { Overview } from './components/overview'
 import { Reports } from './components/reports'
 import { RecentSales } from './components/recent-sales'
@@ -74,10 +75,8 @@ export function Dashboard() {
           <TabsContent value='reports' className='space-y-4 pt-2'>
             <Reports />
           </TabsContent>
-          <TabsContent value='notifications' className='space-y-4'>
-            <div className='flex h-[50vh] items-center justify-center rounded-md border border-dashed'>
-              <p className='text-muted-foreground'>Notifications page</p>
-            </div>
+          <TabsContent value='notifications' className='space-y-4 pt-2'>
+            <DashboardNotifications />
           </TabsContent>
         </Tabs>
       </Main>
