@@ -1,0 +1,17 @@
+export type ScheduledPost = {
+  id: number
+  title: string
+  time: string
+  platform: 'Instagram' | 'TikTok' | 'LinkedIn' | 'Twitter' | 'Facebook'
+  date: Date
+  type: 'image' | 'video'
+  libraryItemId?: number
+}
+
+export const platformColors: Record<ScheduledPost['platform'], string> = {
+  Instagram: 'border-l-pink-500',
+  TikTok: 'border-l-zinc-500',
+  LinkedIn: 'border-l-blue-500',
+  Twitter: 'border-l-sky-500',
+  Facebook: 'border-l-indigo-500',
+}

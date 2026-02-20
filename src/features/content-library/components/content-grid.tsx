@@ -1,7 +1,7 @@
 import { Image, Video, Check } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
-import { type ContentItem } from '../data/library-items'
+import { type ContentItem } from '../types'
 import { StatusBadge } from './status-badge'
 
 type PlatformBadgeProps = {
