@@ -31,6 +31,7 @@ import { Main } from '@/components/layout/main'
 import { ThemeSwitch } from '@/components/theme-switch'
 import { Analytics } from './components/analytics'
 import { Overview } from './components/overview'
+import { Reports } from './components/reports'
 import { RecentSales } from './components/recent-sales'
 
 export function Dashboard() {
@@ -70,10 +71,8 @@ export function Dashboard() {
           <TabsContent value='analytics' className='space-y-4'>
             <Analytics />
           </TabsContent>
-          <TabsContent value='reports' className='space-y-4'>
-            <div className='flex h-[50vh] items-center justify-center rounded-md border border-dashed'>
-              <p className='text-muted-foreground'>Reports page</p>
-            </div>
+          <TabsContent value='reports' className='space-y-4 pt-2'>
+            <Reports />
           </TabsContent>
           <TabsContent value='notifications' className='space-y-4'>
             <div className='flex h-[50vh] items-center justify-center rounded-md border border-dashed'>

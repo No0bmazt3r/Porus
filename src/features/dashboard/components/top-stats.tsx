@@ -1,11 +1,20 @@
 import { TrendingUp } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { STATS } from '../constants'
 
-export function TopStats() {
+interface TopStatsProps {
+  data: {
+    title: string
+    value: string
+    description: string
+    icon: any
+    trend?: string
+  }[]
+}
+
+export function TopStats({ data }: TopStatsProps) {
   return (
     <div className='grid gap-4 sm:grid-cols-2 lg:grid-cols-4'>
-      {STATS.map((stat) => (
+      {data.map((stat) => (
         <Card
           key={stat.title}
           className='transition-all duration-300 hover:-translate-y-1 hover:shadow-lg'
