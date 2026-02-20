@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.26](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.25...v0.0.26) (2026-02-20)
+
+
+### Features
+
+* **dashboard:** add performance chart, reports section, and top posts component ([a0291fb](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/a0291fba65cc41285bbb8cf462cd23823c4ae62a))
+
 ### [0.0.25](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.24...v0.0.25) (2026-02-20)
 
 
