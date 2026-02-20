@@ -9,6 +9,7 @@ import { ChatInput } from './components/chat-input'
 import { MessageList } from './components/message-list'
 import { UploadsSidebar } from './components/uploads-sidebar'
 import { useChat, useFileUpload } from './hooks/use-chat'
+// import { WelcomeScreen } from './components/welcome-screen' // Removed
 
 export function AIConsultant() {
   const [model, setModel] = useState('gpt-4o')
@@ -16,6 +17,15 @@ export function AIConsultant() {
   const { messages, input, setInput, isTyping, handleSend, handleKeyDown } =
     useChat()
   const { files, handleFileUpload, removeFile } = useFileUpload()
+
+  // const handleQuestionClick = (question: string) => { // Removed
+  //   setInput(question)
+  // }
+
+  // const handleActionClick = (actionId: string) => { // Removed
+  //   // Implement logic for different actions if needed
+  //   console.log(`Action clicked: ${actionId}`)
+  // }
 
   return (
     <>
@@ -27,9 +37,9 @@ export function AIConsultant() {
       </Header>
 
       <Main fixed>
-        <div className='flex h-[calc(100vh-5rem)] gap-4'>
+        <div className='flex h-full flex-grow gap-4'>
           {/* Main Chat Area */}
-          <Card className='flex flex-1 flex-col overflow-hidden border-b-0 rounded-b-none shadow-none pb-0'>
+          <Card className='flex flex-1 flex-col overflow-hidden shadow-none'>
             <ChatHeader
               chatMode={chatMode}
               setChatMode={setChatMode}
@@ -37,6 +47,7 @@ export function AIConsultant() {
               setModel={setModel}
             />
 
+            {/* Always render MessageList now */}
             <MessageList messages={messages} isTyping={isTyping} />
 
             <ChatInput

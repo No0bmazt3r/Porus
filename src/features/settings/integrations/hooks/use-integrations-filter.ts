@@ -1,5 +1,5 @@
 import { ChangeEvent, useState } from 'react'
-import { App, AppType } from '../types'
+import { App, AppType } from '../types/index'
 
 interface UseIntegrationsFilterProps {
   initialApps: App[]

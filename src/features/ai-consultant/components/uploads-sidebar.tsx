@@ -16,7 +16,7 @@ export function UploadsSidebar({
   removeFile,
 }: UploadsSidebarProps) {
   return (
-    <Card className='hidden w-72 shrink-0 flex-col border-b-0 rounded-b-none shadow-none pb-0 lg:flex'>
+    <Card className='hidden h-full w-72 shrink-0 flex-col overflow-hidden shadow-none lg:flex'>
       <div className='flex items-center justify-between border-b px-4 py-3'>
         <h2 className='font-semibold'>Uploads</h2>
         <Button size='sm' onClick={handleFileUpload}>

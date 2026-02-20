@@ -25,10 +25,8 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
-import {
-  libraryItems,
-  type ContentItem,
-} from '@/features/content-library/data/library-items'
+import { libraryItems } from '@/features/content-library/data/library-items'
+import { ContentItem } from '@/features/content-library/types/index' // Corrected import
 
 type NewPostDialogProps = {
   open: boolean
@@ -112,7 +110,7 @@ export function NewPostDialog({
 
           {/* Platform */}
           <div className='space-y-2'>
-            <Label>Platform</Label>
+            <Label>Select Platform</Label>
             <Select
               value={selectedPlatform}
               onValueChange={setSelectedPlatform}

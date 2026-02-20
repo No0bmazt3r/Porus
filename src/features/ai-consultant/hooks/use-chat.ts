@@ -1,6 +1,10 @@
 import { useState } from 'react'
 import { Message, UploadedFile } from '../types'
-import { INITIAL_MESSAGES } from '../constants'
+import { GRADIENTS, INITIAL_MESSAGES } from '../constants'
+
+function getRandomGradient(): string {
+  return GRADIENTS[Math.floor(Math.random() * GRADIENTS.length)]
+}
 
 export function useChat() {
   const [messages, setMessages] = useState<Message[]>(INITIAL_MESSAGES)

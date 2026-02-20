@@ -1,5 +1,5 @@
 import { Button } from '@/components/ui/button'
-import { App } from '../types'
+import { App } from '../types/index'
 
 interface AppListProps {
   apps: App[]

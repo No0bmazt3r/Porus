@@ -9,7 +9,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { AppType, appText } from '../types'
+import { AppType, appText } from '../types/index'
 
 interface IntegrationsToolbarProps {
   searchTerm: string
