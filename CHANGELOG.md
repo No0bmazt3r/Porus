@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.20](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.19...v0.0.20) (2026-02-20)
+
+
+### Features
+
+* **ai-consultant:** add ConsultantHeader, ModelSelector, and WelcomeScreen components ([57d69b9](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/57d69b943ecf2db4152dea526503699401c3c406))
+
 ### [0.0.19](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.18...v0.0.19) (2026-02-20)
 
 
