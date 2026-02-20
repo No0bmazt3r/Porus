@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.25](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.24...v0.0.25) (2026-02-20)
+
+
+### Features
+
+* **dashboard:** add AI suggestions, connected platforms, top stats, and upcoming posts components ([76ac766](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/76ac7665df09804368143946f99c77b68bc4186e))
+
 ### [0.0.24](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.23...v0.0.24) (2026-02-20)
 
 
