@@ -7,6 +7,7 @@ import { ThemeSwitch } from '@/components/theme-switch'
 import { ChatHeader } from './components/chat-header'
 import { ChatInput } from './components/chat-input'
 import { MessageList } from './components/message-list'
+import { RecentChats } from './components/recent-chats'
 import { UploadsSidebar } from './components/uploads-sidebar'
 import { useChat, useFileUpload } from './hooks/use-chat'
 // import { WelcomeScreen } from './components/welcome-screen' // Removed
@@ -38,6 +39,8 @@ export function AIConsultant() {
 
       <Main fixed>
         <div className='flex h-full flex-grow gap-4'>
+          <RecentChats />
+
           {/* Main Chat Area */}
           <Card className='flex flex-1 flex-col overflow-hidden shadow-none'>
             <ChatHeader

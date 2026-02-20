@@ -21,3 +21,10 @@ export type ChatMode = {
   label: string
   description: string
 }
+
+export type RecentChat = {
+  id: number
+  title: string
+  date: string
+  lastMessage: string
+}

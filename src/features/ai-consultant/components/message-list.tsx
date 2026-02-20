@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { Loader2 } from 'lucide-react'
-import { cn } from '@/lib/utils' // Corrected syntax
+import { cn } from '@/lib/utils'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Message } from '../types'
 import { USER } from '../constants'
@@ -11,13 +11,12 @@ interface MessageListProps {
 }
 
 export function MessageList({ messages, isTyping }: MessageListProps) {
-  const scrollAreaRef = useRef<HTMLDivElement>(null)
+  const bottomRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    // We cannot directly scroll to a DOM element when ScrollArea does not forward the ref to the Viewport.
-    // The auto-scroll functionality might need to be re-evaluated based on the ScrollArea's API.
-    // For now, removing the direct scroll manipulation to fix the 500 error.
-  }, [messages])
+    // Scroll to the bottom when messages or isTyping changes
+    bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
+  }, [messages, isTyping])
 
   return (
     <ScrollArea className='flex-1 p-4 min-h-0'>
@@ -58,6 +57,7 @@ export function MessageList({ messages, isTyping }: MessageListProps) {
             <span className='text-sm'>AI is thinking...</span>
           </div>
         )}
+        <div ref={bottomRef} />
       </div>
     </ScrollArea>
   )
