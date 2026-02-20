@@ -15,8 +15,9 @@ import {
   IconDiscord,
   IconWhatsapp,
 } from '@/assets/brand-icons'
+import { type App } from '../types/index'
 
-export const apps = [
+export const apps: App[] = [
   {
     name: 'Telegram',
     logo: <IconTelegram />,

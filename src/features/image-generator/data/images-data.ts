@@ -1,17 +1,4 @@
-export type GeneratedImage = {
-  id: number
-  prompt: string
-  imageUrl: string
-  gradient: string
-  createdAt: Date
-  status: 'generating' | 'completed' | 'failed'
-}
-
-export type PromptSuggestion = {
-  id: number
-  text: string
-  category: string
-}
+import { type GeneratedImage, type PromptSuggestion } from '../types'
 
 export const sampleImages: GeneratedImage[] = [
   {

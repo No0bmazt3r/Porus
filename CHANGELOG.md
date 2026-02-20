@@ -2,6 +2,31 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.21](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.20...v0.0.21) (2026-02-20)
+
+### [0.0.20](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.19...v0.0.20) (2026-02-20)
+
+
+### Features
+
+* **ai-consultant:** add ConsultantHeader, ModelSelector, and WelcomeScreen components ([57d69b9](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/57d69b943ecf2db4152dea526503699401c3c406))
+
+### [0.0.19](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.18...v0.0.19) (2026-02-20)
+
+
+### Features
+
+* **ai-consultant:** add recent chats sidebar and fix runtime errors ([32bce07](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/32bce0767fd844a789fb83224e2145848b2a92a3))
+
+### [0.0.18](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.17...v0.0.18) (2026-02-20)
+
+
+### Features
+
+* add image generator types and settings components ([f4ac55d](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/f4ac55ddb7036e626b6b06572ae7eaf8d00e7231))
+* implement AI consultant page with chat functionality and file uploads ([3fe3aaf](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/3fe3aafb402255fb49cc6c254fcb4cf03a8d5936))
+* refactor content library and planner components to use centralized types and improve structure ([d272409](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/d27240982b727902fae6ec17cd7be1e3d494b6d0))
+
 ### [0.0.17](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.16...v0.0.17) (2026-02-19)
 
 ### [0.0.16](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.15...v0.0.16) (2026-02-19)

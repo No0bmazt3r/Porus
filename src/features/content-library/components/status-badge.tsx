@@ -1,6 +1,6 @@
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
-import { type ContentItem } from '../data/library-items'
+import { type ContentItem } from '../types'
 
 type StatusBadgeProps = {
   status: ContentItem['status']
