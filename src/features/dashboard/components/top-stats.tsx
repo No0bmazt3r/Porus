@@ -1,4 +1,4 @@
-import { TrendingUp } from 'lucide-react'
+import { type LucideIcon, TrendingUp } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 
 interface TopStatsProps {
@@ -6,7 +6,7 @@ interface TopStatsProps {
     title: string
     value: string
     description: string
-    icon: any
+    icon: LucideIcon
     trend?: string
   }[]
 }
