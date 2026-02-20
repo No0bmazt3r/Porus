@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.24](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.23...v0.0.24) (2026-02-20)
+
+
+### Features
+
+* **search:** remove unused search imports from various components ([095d235](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/095d2358c2d655285ba79fec871218c3de6e1bcc))
+
 ### [0.0.23](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.22...v0.0.23) (2026-02-20)
 
 
