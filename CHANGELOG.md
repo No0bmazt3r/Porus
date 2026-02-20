@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.23](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.22...v0.0.23) (2026-02-20)
+
+
+### Features
+
+* **ai-studio:** update feature names and remove search component from various headers ([f211cf1](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/f211cf12b6caf7b0b26a96338f7d0263a87c7c6b))
+
 ### [0.0.22](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.21...v0.0.22) (2026-02-20)
 
 
