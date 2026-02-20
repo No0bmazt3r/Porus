@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.22](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.21...v0.0.22) (2026-02-20)
+
+
+### Features
+
+* **tanstack:** add @tanstack/react-table and @faker-js/faker dependencies; update imports ([33be05e](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/33be05e4e47d2cbeac370c5ed8e46a773ecdef4a))
+
 ### [0.0.21](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.20...v0.0.21) (2026-02-20)
 
 ### [0.0.20](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.19...v0.0.20) (2026-02-20)
