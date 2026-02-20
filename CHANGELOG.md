@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.19](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.18...v0.0.19) (2026-02-20)
+
+
+### Features
+
+* **ai-consultant:** add recent chats sidebar and fix runtime errors ([32bce07](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/32bce0767fd844a789fb83224e2145848b2a92a3))
+
 ### [0.0.18](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.17...v0.0.18) (2026-02-20)
 
 
