@@ -43,11 +43,11 @@ export function ConnectedPlatforms() {
           </Button>
         </div>
       </CardHeader>
-    <CardContent className='px-5 pt-0'>
+      <CardContent className='px-5 pt-0'>
         <div className='relative [mask-image:linear-gradient(to_right,black_calc(100%-40px),transparent)]'>
           <div
             ref={scrollContainerRef}
-            className='flex gap-4 overflow-x-auto pl-6 pr-10 pt-2 pb-6 no-scrollbar'
+            className='no-scrollbar flex gap-4 overflow-x-auto pt-2 pr-10 pb-6 pl-6'
             style={{ scrollSnapType: 'x mandatory' }}
           >
             {PLATFORMS.map((p) => (
@@ -65,13 +65,13 @@ export function ConnectedPlatforms() {
                   <p.icon className='size-full' />
                 </div>
                 <div className='flex flex-1 flex-col gap-1'>
-                  <span className='text-sm font-bold leading-none'>
+                  <span className='text-sm leading-none font-bold'>
                     {p.name}
                   </span>
                   <div className='flex items-center gap-2'>
                     <div
                       className={cn(
-                        'text-[10px] font-bold uppercase tracking-wider',
+                        'text-[10px] font-bold tracking-wider uppercase',
                         p.connected
                           ? 'text-green-600'
                           : p.error

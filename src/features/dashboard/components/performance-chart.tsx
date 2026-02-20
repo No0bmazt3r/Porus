@@ -1,9 +1,17 @@
 import { useState } from 'react'
-import { Area, AreaChart, ResponsiveContainer, XAxis, YAxis, CartesianGrid, Tooltip } from 'recharts'
 import { Heart, Users, TrendingUp, Layout } from 'lucide-react'
+import {
+  Area,
+  AreaChart,
+  ResponsiveContainer,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+} from 'recharts'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent, CardHeader } from '@/components/ui/card'
 import {
   Select,
   SelectContent,
@@ -23,23 +31,53 @@ const data = [
 ]
 
 const metrics = [
-  { id: 'all', label: 'All', icon: Layout, color: 'bg-slate-600', stroke: '#475569', fill: 'colorAll' },
-  { id: 'engagement', label: 'Engagement', icon: TrendingUp, color: 'bg-indigo-600', stroke: '#4f46e5', fill: 'colorEng' },
-  { id: 'likes', label: 'Likes', icon: Heart, color: 'bg-rose-500', stroke: '#f43f5e', fill: 'colorLikes' },
-  { id: 'followers', label: 'Followers', icon: Users, color: 'bg-emerald-500', stroke: '#10b981', fill: 'colorFollowers' },
+  {
+    id: 'all',
+    label: 'All',
+    icon: Layout,
+    color: 'bg-slate-600',
+    stroke: '#475569',
+    fill: 'colorAll',
+  },
+  {
+    id: 'engagement',
+    label: 'Engagement',
+    icon: TrendingUp,
+    color: 'bg-indigo-600',
+    stroke: '#4f46e5',
+    fill: 'colorEng',
+  },
+  {
+    id: 'likes',
+    label: 'Likes',
+    icon: Heart,
+    color: 'bg-rose-500',
+    stroke: '#f43f5e',
+    fill: 'colorLikes',
+  },
+  {
+    id: 'followers',
+    label: 'Followers',
+    icon: Users,
+    color: 'bg-emerald-500',
+    stroke: '#10b981',
+    fill: 'colorFollowers',
+  },
 ]
 
 export function PerformanceChart() {
   const [activeMetric, setActiveMetric] = useState('all')
 
-  const currentMetric = metrics.find(m => m.id === activeMetric) || metrics[1]
+  const currentMetric = metrics.find((m) => m.id === activeMetric) || metrics[1]
 
   return (
     <Card className='shadow-none'>
-      <CardHeader className='flex flex-col gap-4 space-y-0 sm:flex-row sm:items-center sm:justify-between pb-8'>
+      <CardHeader className='flex flex-col gap-4 space-y-0 pb-8 sm:flex-row sm:items-center sm:justify-between'>
         <div className='flex flex-wrap items-center gap-4'>
           <div className='flex items-center gap-2'>
-            <span className='text-xs font-medium text-muted-foreground uppercase tracking-wider'>Platform:</span>
+            <span className='text-xs font-medium tracking-wider text-muted-foreground uppercase'>
+              Platform:
+            </span>
             <Select defaultValue='all'>
               <SelectTrigger className='h-8 w-[140px] text-xs'>
                 <SelectValue placeholder='Select platform' />
@@ -54,7 +92,9 @@ export function PerformanceChart() {
             </Select>
           </div>
           <div className='flex items-center gap-2'>
-            <span className='text-xs font-medium text-muted-foreground uppercase tracking-wider'>Range:</span>
+            <span className='text-xs font-medium tracking-wider text-muted-foreground uppercase'>
+              Range:
+            </span>
             <Select defaultValue='7days'>
               <SelectTrigger className='h-8 w-[140px] text-xs'>
                 <SelectValue placeholder='Select range' />
@@ -77,7 +117,9 @@ export function PerformanceChart() {
               size='sm'
               className={cn(
                 'h-9 gap-2 rounded-lg px-4 font-bold transition-all',
-                activeMetric === m.id ? m.color + ' hover:opacity-90 text-white' : 'text-muted-foreground'
+                activeMetric === m.id
+                  ? m.color + ' text-white hover:opacity-90'
+                  : 'text-muted-foreground'
               )}
               onClick={() => setActiveMetric(m.id)}
             >
@@ -89,39 +131,46 @@ export function PerformanceChart() {
 
         <div className='h-[350px] w-full'>
           <ResponsiveContainer width='100%' height='100%'>
-            <AreaChart data={data} margin={{ top: 5, right: 5, left: 0, bottom: 5 }}>
+            <AreaChart
+              data={data}
+              margin={{ top: 5, right: 5, left: 0, bottom: 5 }}
+            >
               <defs>
                 <linearGradient id='colorEng' x1='0' y1='0' x2='0' y2='1'>
-                  <stop offset='5%' stopColor='#4f46e5' stopOpacity={0.1}/>
-                  <stop offset='95%' stopColor='#4f46e5' stopOpacity={0}/>
+                  <stop offset='5%' stopColor='#4f46e5' stopOpacity={0.1} />
+                  <stop offset='95%' stopColor='#4f46e5' stopOpacity={0} />
                 </linearGradient>
                 <linearGradient id='colorLikes' x1='0' y1='0' x2='0' y2='1'>
-                  <stop offset='5%' stopColor='#f43f5e' stopOpacity={0.1}/>
-                  <stop offset='95%' stopColor='#f43f5e' stopOpacity={0}/>
+                  <stop offset='5%' stopColor='#f43f5e' stopOpacity={0.1} />
+                  <stop offset='95%' stopColor='#f43f5e' stopOpacity={0} />
                 </linearGradient>
                 <linearGradient id='colorFollowers' x1='0' y1='0' x2='0' y2='1'>
-                  <stop offset='5%' stopColor='#10b981' stopOpacity={0.1}/>
-                  <stop offset='95%' stopColor='#10b981' stopOpacity={0}/>
+                  <stop offset='5%' stopColor='#10b981' stopOpacity={0.1} />
+                  <stop offset='95%' stopColor='#10b981' stopOpacity={0} />
                 </linearGradient>
               </defs>
-              <CartesianGrid strokeDasharray='3 3' vertical={false} stroke='#f0f0f0' />
-              <XAxis 
-                dataKey='name' 
-                axisLine={false} 
-                tickLine={false} 
+              <CartesianGrid
+                strokeDasharray='3 3'
+                vertical={false}
+                stroke='#f0f0f0'
+              />
+              <XAxis
+                dataKey='name'
+                axisLine={false}
+                tickLine={false}
                 tick={{ fontSize: 12, fill: '#94a3b8' }}
                 dy={10}
               />
-              <YAxis 
-                axisLine={false} 
-                tickLine={false} 
+              <YAxis
+                axisLine={false}
+                tickLine={false}
                 tick={{ fontSize: 12, fill: '#94a3b8' }}
               />
-              <Tooltip 
-                contentStyle={{ 
-                  borderRadius: '12px', 
-                  border: 'none', 
-                  boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)' 
+              <Tooltip
+                contentStyle={{
+                  borderRadius: '12px',
+                  border: 'none',
+                  boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)',
                 }}
               />
               {activeMetric === 'all' ? (
@@ -135,7 +184,12 @@ export function PerformanceChart() {
                     fill='url(#colorEng)'
                     isAnimationActive={true}
                     animationDuration={800}
-                    dot={{ r: 4, fill: '#4f46e5', strokeWidth: 2, stroke: '#fff' }}
+                    dot={{
+                      r: 4,
+                      fill: '#4f46e5',
+                      strokeWidth: 2,
+                      stroke: '#fff',
+                    }}
                     activeDot={{ r: 6, strokeWidth: 0 }}
                   />
                   <Area
@@ -147,7 +201,12 @@ export function PerformanceChart() {
                     fill='url(#colorLikes)'
                     isAnimationActive={true}
                     animationDuration={800}
-                    dot={{ r: 4, fill: '#f43f5e', strokeWidth: 2, stroke: '#fff' }}
+                    dot={{
+                      r: 4,
+                      fill: '#f43f5e',
+                      strokeWidth: 2,
+                      stroke: '#fff',
+                    }}
                     activeDot={{ r: 6, strokeWidth: 0 }}
                   />
                   <Area
@@ -159,7 +218,12 @@ export function PerformanceChart() {
                     fill='url(#colorFollowers)'
                     isAnimationActive={true}
                     animationDuration={800}
-                    dot={{ r: 4, fill: '#10b981', strokeWidth: 2, stroke: '#fff' }}
+                    dot={{
+                      r: 4,
+                      fill: '#10b981',
+                      strokeWidth: 2,
+                      stroke: '#fff',
+                    }}
                     activeDot={{ r: 6, strokeWidth: 0 }}
                   />
                 </>
@@ -174,7 +238,12 @@ export function PerformanceChart() {
                   fill={`url(#${currentMetric.fill})`}
                   isAnimationActive={true}
                   animationDuration={800}
-                  dot={{ r: 4, fill: currentMetric.stroke, strokeWidth: 2, stroke: '#fff' }}
+                  dot={{
+                    r: 4,
+                    fill: currentMetric.stroke,
+                    strokeWidth: 2,
+                    stroke: '#fff',
+                  }}
                   activeDot={{ r: 6, strokeWidth: 0 }}
                 />
               )}

@@ -8,23 +8,16 @@
  *
  * Components used:
  *   - Overview: Chart showing metrics over time
- *   - RecentSales: List of recent activities
  *   - Analytics: Additional analytics tab
+ *   - Reports: Performance reports and AI summaries
+ *   - DashboardNotifications: Notification center
  *
  * To modify dashboard cards:
- *   - Edit the CardContent sections below
  *   - Modify data in `./components/` folder
  *
  * ============================================================================
  */
 import { Button } from '@/components/ui/button'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Header } from '@/components/layout/header'
 import { Main } from '@/components/layout/main'
@@ -33,7 +26,6 @@ import { Analytics } from './components/analytics'
 import { DashboardNotifications } from './components/notifications'
 import { Overview } from './components/overview'
 import { Reports } from './components/reports'
-import { RecentSales } from './components/recent-sales'
 
 export function Dashboard() {
   return (

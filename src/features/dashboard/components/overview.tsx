@@ -1,8 +1,4 @@
 import { useState } from 'react'
-import { AISuggestion } from './ai-suggestion'
-import { ConnectedPlatforms } from './connected-platforms'
-import { TopStats } from './top-stats'
-import { UpcomingPosts } from './upcoming-posts'
 import {
   Select,
   SelectContent,
@@ -11,6 +7,10 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { STATS } from '../constants'
+import { AISuggestion } from './ai-suggestion'
+import { ConnectedPlatforms } from './connected-platforms'
+import { TopStats } from './top-stats'
+import { UpcomingPosts } from './upcoming-posts'
 
 export function Overview() {
   const [range, setRange] = useState<'7days' | 'monthly'>('7days')

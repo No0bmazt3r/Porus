@@ -1,4 +1,10 @@
-import { Calendar, Download, FileText, LineChart, Sparkles, TrendingUp } from 'lucide-react'
+import {
+  Calendar,
+  Download,
+  FileText,
+  Sparkles,
+  TrendingUp,
+} from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import {
@@ -72,33 +78,39 @@ export function Reports() {
       </div>
 
       {/* Generate New Report Section */}
-      <Card className='shadow-none border-slate-200'>
+      <Card className='border-slate-200 shadow-none'>
         <CardHeader className='pb-4'>
-          <CardTitle className='text-[15px] font-bold text-slate-900'>Generate New Report</CardTitle>
+          <CardTitle className='text-[15px] font-bold text-slate-900'>
+            Generate New Report
+          </CardTitle>
         </CardHeader>
         <CardContent className='pt-0'>
-          <div className='grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-4'>
+          <div className='grid grid-cols-1 gap-x-12 gap-y-4 md:grid-cols-2'>
             <div className='space-y-2'>
-              <label className='text-[10px] font-bold uppercase tracking-widest text-slate-400'>
+              <label className='text-[10px] font-bold tracking-widest text-slate-400 uppercase'>
                 Report Type
               </label>
               <Select defaultValue='performance'>
-                <SelectTrigger className='h-10 rounded-xl border-slate-200 bg-white text-slate-900 font-medium'>
+                <SelectTrigger className='h-10 rounded-xl border-slate-200 bg-white font-medium text-slate-900'>
                   <SelectValue placeholder='Select type' />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value='performance'>Performance Summary</SelectItem>
-                  <SelectItem value='engagement'>Engagement Analysis</SelectItem>
+                  <SelectItem value='performance'>
+                    Performance Summary
+                  </SelectItem>
+                  <SelectItem value='engagement'>
+                    Engagement Analysis
+                  </SelectItem>
                   <SelectItem value='growth'>Growth Tracking</SelectItem>
                 </SelectContent>
               </Select>
             </div>
             <div className='space-y-2'>
-              <label className='text-[10px] font-bold uppercase tracking-widest text-slate-400'>
+              <label className='text-[10px] font-bold tracking-widest text-slate-400 uppercase'>
                 Time Period
               </label>
               <Select defaultValue='7days'>
-                <SelectTrigger className='h-10 rounded-xl border-slate-200 bg-white text-slate-900 font-medium'>
+                <SelectTrigger className='h-10 rounded-xl border-slate-200 bg-white font-medium text-slate-900'>
                   <SelectValue placeholder='Select period' />
                 </SelectTrigger>
                 <SelectContent>
@@ -109,12 +121,15 @@ export function Reports() {
                 </SelectContent>
               </Select>
             </div>
-            <Button className='h-11 rounded-xl bg-[#8b5cf6] text-white font-bold shadow-sm hover:bg-[#7c3aed] transition-colors'>
-              <Download className='size-4 mr-2' />
+            <Button className='h-11 rounded-xl bg-[#8b5cf6] font-bold text-white shadow-sm transition-colors hover:bg-[#7c3aed]'>
+              <Download className='mr-2 size-4' />
               Download PDF
             </Button>
-            <Button variant='outline' className='h-11 rounded-xl border-slate-200 text-slate-900 font-bold hover:bg-slate-50 transition-colors'>
-              <FileText className='size-4 mr-2' />
+            <Button
+              variant='outline'
+              className='h-11 rounded-xl border-slate-200 font-bold text-slate-900 transition-colors hover:bg-slate-50'
+            >
+              <FileText className='mr-2 size-4' />
               Export CSV
             </Button>
           </div>
@@ -126,38 +141,56 @@ export function Reports() {
         <CardHeader className='pb-2'>
           <div className='flex items-center gap-2 text-violet-600 dark:text-violet-400'>
             <Sparkles className='size-5 fill-current opacity-20' />
-            <CardTitle className='text-base font-bold'>AI-Generated Summary</CardTitle>
+            <CardTitle className='text-base font-bold'>
+              AI-Generated Summary
+            </CardTitle>
           </div>
         </CardHeader>
         <CardContent className='space-y-6'>
           <div className='rounded-xl border border-violet-500/10 bg-background/50 p-6'>
             <p className='text-sm leading-relaxed text-muted-foreground'>
-              This month, your engagement increased by <span className='font-bold text-foreground'>12%</span> compared to last month.
+              This month, your engagement increased by{' '}
+              <span className='font-bold text-foreground'>12%</span> compared to
+              last month.
             </p>
             <p className='mt-2 text-sm leading-relaxed text-muted-foreground'>
-              Your best post type was <span className='font-bold text-violet-600 dark:text-violet-400 underline decoration-violet-500/30 underline-offset-4'>product showcase content</span>, with an average engagement rate of 8.3%.
+              Your best post type was{' '}
+              <span className='font-bold text-violet-600 underline decoration-violet-500/30 underline-offset-4 dark:text-violet-400'>
+                product showcase content
+              </span>
+              , with an average engagement rate of 8.3%.
             </p>
           </div>
 
           <div className='grid gap-4 sm:grid-cols-3'>
-            <div className='rounded-xl border bg-background/50 p-4 space-y-1'>
-              <p className='text-[10px] font-bold uppercase tracking-wider text-muted-foreground'>Top Platform</p>
+            <div className='space-y-1 rounded-xl border bg-background/50 p-4'>
+              <p className='text-[10px] font-bold tracking-wider text-muted-foreground uppercase'>
+                Top Platform
+              </p>
               <p className='font-bold'>Instagram</p>
               <p className='text-xs font-bold text-green-600'>+18% growth</p>
             </div>
-            <div className='rounded-xl border bg-background/50 p-4 space-y-1'>
-              <p className='text-[10px] font-bold uppercase tracking-wider text-muted-foreground'>Best Day</p>
+            <div className='space-y-1 rounded-xl border bg-background/50 p-4'>
+              <p className='text-[10px] font-bold tracking-wider text-muted-foreground uppercase'>
+                Best Day
+              </p>
               <p className='font-bold'>Friday</p>
-              <p className='text-xs font-bold text-green-600'>23% higher engagement</p>
+              <p className='text-xs font-bold text-green-600'>
+                23% higher engagement
+              </p>
             </div>
-            <div className='rounded-xl border bg-background/50 p-4 space-y-1'>
-              <p className='text-[10px] font-bold uppercase tracking-wider text-muted-foreground'>Peak Time</p>
+            <div className='space-y-1 rounded-xl border bg-background/50 p-4'>
+              <p className='text-[10px] font-bold tracking-wider text-muted-foreground uppercase'>
+                Peak Time
+              </p>
               <p className='font-bold'>8:00 PM</p>
-              <p className='text-xs font-bold text-violet-600 dark:text-violet-400'>Optimal posting time</p>
+              <p className='text-xs font-bold text-violet-600 dark:text-violet-400'>
+                Optimal posting time
+              </p>
             </div>
           </div>
 
-          <Button className='w-full h-11 bg-violet-600 font-bold hover:bg-violet-700'>
+          <Button className='h-11 w-full bg-violet-600 font-bold hover:bg-violet-700'>
             Generate Detailed AI Analysis
           </Button>
         </CardContent>

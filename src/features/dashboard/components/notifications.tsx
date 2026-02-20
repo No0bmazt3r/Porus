@@ -1,11 +1,9 @@
-import { 
-  Bell, 
-  CheckCircle2, 
-  AlertCircle, 
-  TrendingDown, 
-  Clock, 
-  Sparkles,
-  MoreVertical
+import {
+  Bell,
+  CheckCircle2,
+  AlertCircle,
+  TrendingDown,
+  Clock,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
@@ -14,7 +12,8 @@ const notifications = [
   {
     id: 1,
     title: 'Instagram account needs reconnecting',
-    description: 'Your Instagram token has expired. Reconnect to continue posting.',
+    description:
+      'Your Instagram token has expired. Reconnect to continue posting.',
     time: '2 hours ago',
     type: 'alert',
     action: 'Reconnect Now',
@@ -25,7 +24,8 @@ const notifications = [
   {
     id: 2,
     title: 'Post successfully scheduled',
-    description: 'Your "Product Launch" post is scheduled for Feb 20 at 8:00 PM.',
+    description:
+      'Your "Product Launch" post is scheduled for Feb 20 at 8:00 PM.',
     time: '5 hours ago',
     type: 'success',
     action: 'View Post',
@@ -36,7 +36,8 @@ const notifications = [
   {
     id: 3,
     title: 'Engagement dropped 5% this week',
-    description: 'Your engagement rate is lower than usual. Check Analytics for insights.',
+    description:
+      'Your engagement rate is lower than usual. Check Analytics for insights.',
     time: '1 day ago',
     type: 'warning',
     action: 'View Analytics',
@@ -69,7 +70,8 @@ const notifications = [
   {
     id: 6,
     title: 'Low AI credits',
-    description: 'You have 50 AI credits remaining. Consider upgrading your plan.',
+    description:
+      'You have 50 AI credits remaining. Consider upgrading your plan.',
     time: '3 days ago',
     type: 'alert',
     action: 'Upgrade Plan',
@@ -105,21 +107,27 @@ export function DashboardNotifications() {
     <div className='space-y-6'>
       <div className='flex items-center justify-between'>
         <div>
-          <h2 className='text-base font-bold text-slate-900'>All Notifications</h2>
+          <h2 className='text-base font-bold text-slate-900'>
+            All Notifications
+          </h2>
           <p className='text-xs font-medium text-slate-500'>8 notifications</p>
         </div>
-        <Button variant='ghost' size='sm' className='text-xs font-bold text-slate-500 hover:text-slate-900 hover:bg-transparent'>
+        <Button
+          variant='ghost'
+          size='sm'
+          className='text-xs font-bold text-slate-500 hover:bg-transparent hover:text-slate-900'
+        >
           Mark all as read
         </Button>
       </div>
 
       <div className='space-y-3'>
         {notifications.map((notif) => (
-          <div 
+          <div
             key={notif.id}
             className={cn(
               'relative flex items-center justify-between gap-4 rounded-xl border bg-white p-5 pl-6 transition-all hover:shadow-sm',
-              'before:absolute before:left-0 before:top-3 before:bottom-3 before:w-1 before:rounded-r-full before:bg-current',
+              'before:absolute before:top-3 before:bottom-3 before:left-0 before:w-1 before:rounded-r-full before:bg-current',
               notif.type === 'alert' && 'before:text-orange-500',
               notif.type === 'success' && 'before:text-green-500',
               notif.type === 'warning' && 'before:text-red-500',
@@ -127,14 +135,19 @@ export function DashboardNotifications() {
             )}
           >
             <div className='flex items-center gap-4'>
-              <div className={cn('flex size-10 shrink-0 items-center justify-center rounded-full', notif.iconColor)}>
+              <div
+                className={cn(
+                  'flex size-10 shrink-0 items-center justify-center rounded-full',
+                  notif.iconColor
+                )}
+              >
                 <notif.icon className='size-5' />
               </div>
-              <div className='space-y-1 min-w-0'>
-                <h4 className='text-[14px] font-bold text-slate-900 leading-none'>
+              <div className='min-w-0 space-y-1'>
+                <h4 className='text-[14px] leading-none font-bold text-slate-900'>
                   {notif.title}
                 </h4>
-                <p className='text-[13px] text-slate-500 leading-relaxed'>
+                <p className='text-[13px] leading-relaxed text-slate-500'>
                   {notif.description}
                 </p>
                 <p className='text-[11px] font-medium text-slate-400'>
@@ -142,9 +155,9 @@ export function DashboardNotifications() {
                 </p>
               </div>
             </div>
-            
+
             {notif.action && (
-              <button className='text-[13px] font-bold text-slate-500 hover:text-slate-900 shrink-0 transition-colors'>
+              <button className='shrink-0 text-[13px] font-bold text-slate-500 transition-colors hover:text-slate-900'>
                 {notif.action}
               </button>
             )}
@@ -153,7 +166,10 @@ export function DashboardNotifications() {
       </div>
 
       <div className='flex justify-center pt-4'>
-        <Button variant='outline' className='h-10 px-6 rounded-xl border-slate-200 text-slate-600 font-bold'>
+        <Button
+          variant='outline'
+          className='h-10 rounded-xl border-slate-200 px-6 font-bold text-slate-600'
+        >
           Load More Notifications
         </Button>
       </div>

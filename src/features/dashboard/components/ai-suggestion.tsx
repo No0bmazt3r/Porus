@@ -13,8 +13,9 @@ export function AISuggestion() {
         <p className='mt-4 text-[13px] leading-relaxed text-muted-foreground'>
           Your audience engages most at{' '}
           <span className='font-bold text-foreground'>8:00 PM</span>. Post more
-          carousel content on <span className='font-bold text-foreground'>Fridays</span>{' '}
-          to maximize reach.
+          carousel content on{' '}
+          <span className='font-bold text-foreground'>Fridays</span> to maximize
+          reach.
         </p>
 
         <div className='mt-6 rounded-xl border border-violet-500/10 bg-background/50 p-4'>
