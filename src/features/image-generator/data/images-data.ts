@@ -1,5 +1,7 @@
 import { type GeneratedImage, type PromptSuggestion } from '../types'
 
+export type { GeneratedImage, PromptSuggestion }
+
 export const sampleImages: GeneratedImage[] = [
   {
     id: 1,

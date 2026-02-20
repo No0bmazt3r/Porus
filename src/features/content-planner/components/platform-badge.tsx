@@ -1,6 +1,6 @@
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
-import { type ScheduledPost } from '../data/scheduled-posts'
+import { type ScheduledPost } from '../types'
 
 const platformStyles: Record<ScheduledPost['platform'], string> = {
   Instagram:
