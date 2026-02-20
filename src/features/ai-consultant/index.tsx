@@ -1,8 +1,9 @@
 import { useState } from 'react'
+import { History } from 'lucide-react'
 import { Header } from '@/components/layout/header'
 import { Main } from '@/components/layout/main'
-import { Search } from '@/components/search'
 import { ThemeSwitch } from '@/components/theme-switch'
+import { Button } from '@/components/ui/button'
 import { ChatInput } from './components/chat-input'
 import { ConsultantHeader } from './components/consultant-header'
 import { MessageList } from './components/message-list'
@@ -24,38 +25,45 @@ export function AIConsultant() {
 
   return (
     <>
-      <Header>
-        <div className='ms-auto flex items-center space-x-4'>
-          <Search />
-          <ThemeSwitch />
-        </div>
-      </Header>
+      <Header />
 
       <Main fixed className='p-0'>
         <ConsultantHeader />
+        
+        {/* Container Wrapper */}
+        <div className='relative mx-4 mb-4 flex h-full min-h-0 flex-grow bg-muted/5'>
+          
+          {/* Cutout Utilities - Revealed by the container's rounded corner */}
+          <div className='absolute right-0 top-0 z-10 flex items-center gap-1.5 p-3'>
+            <Button variant='ghost' size='icon' className='size-9 rounded-full text-muted-foreground/60 hover:text-foreground hover:bg-muted/50 transition-colors'>
+              <History className='size-5' />
+            </Button>
+            <ThemeSwitch />
+          </div>
 
-        {/* Unified Floating Container */}
-        <div className='mx-4 mb-4 flex h-full min-h-0 flex-grow overflow-hidden rounded-2xl border bg-background shadow-sm'>
-          <RecentChats />
+          {/* Unified Floating Container with Large Cutout Radius */}
+          <div className='flex w-full flex-grow overflow-hidden rounded-3xl rounded-tr-[80px] border bg-background shadow-sm'>
+            <RecentChats />
 
-          {/* Main Chat Area */}
-          <div className='flex min-h-0 flex-1 flex-col overflow-hidden'>
-            {isEmpty ? (
-              <WelcomeScreen onQuestionClick={handleQuestionClick} />
-            ) : (
-              <MessageList messages={messages} isTyping={isTyping} />
-            )}
+            {/* Main Chat Area */}
+            <div className='flex min-h-0 flex-1 flex-col overflow-hidden'>
+              {isEmpty ? (
+                <WelcomeScreen onQuestionClick={handleQuestionClick} />
+              ) : (
+                <MessageList messages={messages} isTyping={isTyping} />
+              )}
 
-            <div className='mt-auto'>
-              <ChatInput
-                input={input}
-                setInput={setInput}
-                handleSend={handleSend}
-                handleKeyDown={handleKeyDown}
-                isTyping={isTyping}
-                model={model}
-                setModel={setModel}
-              />
+              <div className='mt-auto'>
+                <ChatInput
+                  input={input}
+                  setInput={setInput}
+                  handleSend={handleSend}
+                  handleKeyDown={handleKeyDown}
+                  isTyping={isTyping}
+                  model={model}
+                  setModel={setModel}
+                />
+              </div>
             </div>
           </div>
         </div>

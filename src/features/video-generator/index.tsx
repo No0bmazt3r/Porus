@@ -30,7 +30,7 @@ import { ThemeSwitch } from '@/components/theme-switch'
 const proFeatures = [
   {
     icon: Video,
-    title: 'AI Video Generation',
+    title: 'Porus Motion',
     description: 'Create stunning videos from text prompts in minutes',
   },
   {
@@ -81,7 +81,6 @@ export function VideoGenerator() {
   return (
     <>
       <Header>
-        <Search />
         <div className='ms-auto flex items-center space-x-4'>
           <ThemeSwitch />
         </div>
@@ -92,7 +91,7 @@ export function VideoGenerator() {
         <div className='mb-6'>
           <div className='flex items-center gap-2'>
             <h1 className='text-2xl font-bold tracking-tight'>
-              Video Generator
+              Porus Motion
             </h1>
             <Badge
               variant='secondary'
@@ -227,10 +226,10 @@ export function VideoGenerator() {
               </div>
 
               <h2 className='mb-2 text-2xl font-bold'>
-                Video Generation is a Pro Feature
+                Porus Motion is a Pro Feature
               </h2>
               <p className='mb-6 max-w-md text-sm text-muted-foreground'>
-                Upgrade to Pro to unlock AI video generation and create stunning
+                Upgrade to Pro to unlock Porus Motion and create stunning
                 video content for your social media platforms.
               </p>
 

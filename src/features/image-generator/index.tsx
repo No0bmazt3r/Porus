@@ -27,7 +27,6 @@ export function ImageGenerator() {
   return (
     <>
       <Header>
-        <Search />
         <div className='ms-auto flex items-center space-x-4'>
           <ThemeSwitch />
         </div>

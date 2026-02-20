@@ -91,21 +91,21 @@ export const sidebarData: SidebarData = {
         },
         // Dropdown menu with sub-items
         {
-          title: 'AI Studio',
+          title: 'Porus Nexus',
           icon: AIStudioIcon,
           items: [
             {
-              title: 'AI Consultant',
+              title: 'Porus Pulse',
               url: '/ai-consultant',
               icon: AIConsultantIcon,
             },
             {
-              title: 'Image Generator',
+              title: 'Porus Canvas',
               url: '/image-generator',
               icon: ImageGeneratorIcon,
             },
             {
-              title: 'Video Generator',
+              title: 'Porus Motion',
               url: '/video-generator',
               icon: VideoGeneratorIcon,
             },
