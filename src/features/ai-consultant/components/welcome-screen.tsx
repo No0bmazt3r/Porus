@@ -1,5 +1,4 @@
-import { Code, Edit, Globe, GraduationCap, Layout, Plus, Search } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { Code, GraduationCap, Plus, Search } from 'lucide-react'
 
 interface WelcomeScreenProps {
   onQuestionClick: (question: string) => void
@@ -34,7 +33,9 @@ const QUESTIONS = [
 export function WelcomeScreen({ onQuestionClick }: WelcomeScreenProps) {
   return (
     <div className='flex flex-1 flex-col items-center justify-center px-4 py-8 text-center'>
-      <h1 className='mb-8 text-3xl font-bold tracking-tight'>How can I help you?</h1>
+      <h1 className='mb-8 text-3xl font-bold tracking-tight'>
+        How can I help you?
+      </h1>
 
       <div className='mb-10 flex flex-wrap justify-center gap-2'>
         {SUGGESTIONS.map((s) => (
@@ -48,7 +49,7 @@ export function WelcomeScreen({ onQuestionClick }: WelcomeScreenProps) {
         ))}
       </div>
 
-      <div className='w-full max-w-[640px] flex flex-col'>
+      <div className='flex w-full max-w-[640px] flex-col'>
         {QUESTIONS.map((q) => (
           <button
             key={q}

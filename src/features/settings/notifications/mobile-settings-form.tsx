@@ -1,4 +1,4 @@
-import { Control } from 'react-hook-form'
+import { type Control } from 'react-hook-form'
 import { Link } from '@tanstack/react-router'
 import { Checkbox } from '@/components/ui/checkbox'
 import {
@@ -8,7 +8,7 @@ import {
   FormItem,
   FormLabel,
 } from '@/components/ui/form'
-import { NotificationsFormValues } from './types'
+import { type NotificationsFormValues } from './types'
 
 interface MobileSettingsFormProps {
   control: Control<NotificationsFormValues>
@@ -22,15 +22,10 @@ export function MobileSettingsForm({ control }: MobileSettingsFormProps) {
       render={({ field }) => (
         <FormItem className='relative flex flex-row items-start'>
           <FormControl>
-            <Checkbox
-              checked={field.value}
-              onCheckedChange={field.onChange}
-            />
+            <Checkbox checked={field.value} onCheckedChange={field.onChange} />
           </FormControl>
           <div className='space-y-1 leading-none'>
-            <FormLabel>
-              Use different settings for my mobile devices
-            </FormLabel>
+            <FormLabel>Use different settings for my mobile devices</FormLabel>
             <FormDescription>
               You can manage your mobile notifications in the{' '}
               <Link

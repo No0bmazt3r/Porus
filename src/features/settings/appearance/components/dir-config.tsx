@@ -2,8 +2,8 @@ import { type SVGProps } from 'react'
 import { Root as Radio } from '@radix-ui/react-radio-group'
 import { IconDir } from '@/assets/custom/icon-dir'
 import { useDirection } from '@/context/direction-provider'
-import { SectionTitle } from './section-title'
 import { RadioGroupItem } from './radio-group-item'
+import { SectionTitle } from './section-title'
 
 export function DirConfig() {
   const { defaultDir, dir, setDir } = useDirection()

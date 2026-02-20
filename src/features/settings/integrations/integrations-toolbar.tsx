@@ -1,6 +1,5 @@
+import { type ChangeEvent } from 'react'
 import { ArrowDownAZ, ArrowUpAZ, SlidersHorizontal } from 'lucide-react'
-import { ChangeEvent } from 'react'
-import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import {
   Select,
@@ -9,7 +8,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { AppType, appText } from './types/index'
+import { type AppType, appText } from './types/index'
 
 interface IntegrationsToolbarProps {
   searchTerm: string

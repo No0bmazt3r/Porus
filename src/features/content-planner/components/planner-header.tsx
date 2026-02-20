@@ -8,7 +8,11 @@ interface PlannerHeaderProps {
   setShowNewPost: (show: boolean) => void
 }
 
-export function PlannerHeader({ view, setView, setShowNewPost }: PlannerHeaderProps) {
+export function PlannerHeader({
+  view,
+  setView,
+  setShowNewPost,
+}: PlannerHeaderProps) {
   return (
     <div className='flex items-center justify-between'>
       <div>

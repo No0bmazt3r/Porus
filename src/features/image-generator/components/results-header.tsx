@@ -1,14 +1,8 @@
-import {
-  Grid3x3,
-  LayoutGrid,
-  List,
-  Rows3,
-  Trash2,
-} from 'lucide-react'
+import { Grid3x3, LayoutGrid, List, Rows3, Trash2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { Filter, ViewMode } from '../types'
+import { type Filter, type ViewMode } from '../types'
 
 interface ResultsHeaderProps {
   filter: Filter
@@ -83,7 +77,10 @@ export function ResultsHeader({
             variant='ghost'
             size='icon'
             title='Large View'
-            className={cn('size-8 rounded-none', view === 'large' && 'bg-muted')}
+            className={cn(
+              'size-8 rounded-none',
+              view === 'large' && 'bg-muted'
+            )}
             onClick={() => setView('large')}
           >
             <LayoutGrid className='size-4' />

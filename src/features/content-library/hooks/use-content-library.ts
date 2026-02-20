@@ -1,6 +1,11 @@
 import { useState } from 'react'
-import { ContentItem, StatusFilter, PlatformFilter, ViewMode } from '../types'
 import { libraryItems } from '../data/library-items'
+import {
+  type ContentItem,
+  type StatusFilter,
+  type PlatformFilter,
+  type ViewMode,
+} from '../types'
 
 export function useContentLibrary() {
   const [viewMode, setViewMode] = useState<ViewMode>('grid')

@@ -1,4 +1,12 @@
-import { Archive, Edit2, MessageSquare, MoreHorizontal, Pin, Plus, Trash2 } from 'lucide-react'
+import {
+  Archive,
+  Edit2,
+  MessageSquare,
+  MoreHorizontal,
+  Pin,
+  Plus,
+  Trash2,
+} from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import {
@@ -20,7 +28,7 @@ export function RecentChats() {
         </button>
       </div>
 
-      <div className='px-5 py-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground/50'>
+      <div className='px-5 py-2 text-[10px] font-bold tracking-wider text-muted-foreground/50 uppercase'>
         Recent
       </div>
 
@@ -36,10 +44,14 @@ export function RecentChats() {
             >
               <button className='flex flex-1 items-center gap-2.5 overflow-hidden text-left text-[13px]'>
                 <MessageSquare className='size-4 shrink-0 opacity-50 group-hover:opacity-100' />
-                <span className={cn(
-                  'truncate flex-1',
-                  chat.id === 1 ? 'text-foreground font-medium' : 'text-muted-foreground group-hover:text-foreground'
-                )}>
+                <span
+                  className={cn(
+                    'flex-1 truncate',
+                    chat.id === 1
+                      ? 'font-medium text-foreground'
+                      : 'text-muted-foreground group-hover:text-foreground'
+                  )}
+                >
                   {chat.title}
                 </span>
               </button>
@@ -80,7 +92,25 @@ export function RecentChats() {
 
       <div className='mt-auto border-t p-4'>
         <button className='flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] font-medium text-muted-foreground transition-colors hover:bg-muted/50 hover:text-foreground'>
-          <svg className='size-4' fill='none' stroke='currentColor' viewBox='0 0 24 24'><path strokeLinecap='round' strokeLinejoin='round' strokeWidth='2' d='M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z'/><path strokeLinecap='round' strokeLinejoin='round' strokeWidth='2' d='M15 12a3 3 0 11-6 0 3 3 0 016 0z'/></svg>
+          <svg
+            className='size-4'
+            fill='none'
+            stroke='currentColor'
+            viewBox='0 0 24 24'
+          >
+            <path
+              strokeLinecap='round'
+              strokeLinejoin='round'
+              strokeWidth='2'
+              d='M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z'
+            />
+            <path
+              strokeLinecap='round'
+              strokeLinejoin='round'
+              strokeWidth='2'
+              d='M15 12a3 3 0 11-6 0 3 3 0 016 0z'
+            />
+          </svg>
           Settings
         </button>
       </div>

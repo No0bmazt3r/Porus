@@ -4,8 +4,8 @@ import { IconLayoutDefault } from '@/assets/custom/icon-layout-default'
 import { IconLayoutFull } from '@/assets/custom/icon-layout-full'
 import { type Collapsible, useLayout } from '@/context/layout-provider'
 import { useSidebar } from '@/components/ui/sidebar'
-import { SectionTitle } from './section-title'
 import { RadioGroupItem } from './radio-group-item'
+import { SectionTitle } from './section-title'
 
 export function LayoutConfig() {
   const { open, setOpen } = useSidebar()

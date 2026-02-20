@@ -1,4 +1,4 @@
-import { Control, useFieldArray } from 'react-hook-form'
+import { type Control, useFieldArray } from 'react-hook-form'
 import { X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
@@ -9,7 +9,7 @@ import {
   FormMessage,
 } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
-import { ProfileFormValues } from './types'
+import { type ProfileFormValues } from './types'
 
 interface SocialLinksFormProps {
   control: Control<ProfileFormValues>

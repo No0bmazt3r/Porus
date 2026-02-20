@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { Message } from '../types'
 import { INITIAL_MESSAGES } from '../constants'
+import { type Message } from '../types'
 
 export function useChat() {
   const [messages, setMessages] = useState<Message[]>(INITIAL_MESSAGES)

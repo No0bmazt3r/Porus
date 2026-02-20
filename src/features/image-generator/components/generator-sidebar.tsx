@@ -8,9 +8,7 @@ interface GeneratorSidebarProps {
   handlePromptClick: (text: string) => void
 }
 
-export function GeneratorSidebar({
-  handlePromptClick,
-}: GeneratorSidebarProps) {
+export function GeneratorSidebar({ handlePromptClick }: GeneratorSidebarProps) {
   return (
     <aside className='hidden w-72 shrink-0 lg:block'>
       {/* Stats */}

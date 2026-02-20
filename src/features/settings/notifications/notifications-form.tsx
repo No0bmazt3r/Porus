@@ -1,10 +1,10 @@
 import { showSubmittedData } from '@/lib/show-submitted-data'
 import { Button } from '@/components/ui/button'
 import { Form } from '@/components/ui/form'
-import { useNotificationsForm } from './hooks/use-notifications-form'
-import { NotificationTypeForm } from './notification-type-form'
 import { EmailNotificationsForm } from './email-notifications-form'
+import { useNotificationsForm } from './hooks/use-notifications-form'
 import { MobileSettingsForm } from './mobile-settings-form'
+import { NotificationTypeForm } from './notification-type-form'
 
 export function NotificationsForm() {
   const { form } = useNotificationsForm()

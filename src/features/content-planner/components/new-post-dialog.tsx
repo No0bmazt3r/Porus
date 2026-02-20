@@ -26,7 +26,9 @@ import {
 } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { libraryItems } from '@/features/content-library/data/library-items'
-import { ContentItem } from '@/features/content-library/types/index' // Corrected import
+import { type ContentItem } from '@/features/content-library/types/index'
+
+// Corrected import
 
 type NewPostDialogProps = {
   open: boolean

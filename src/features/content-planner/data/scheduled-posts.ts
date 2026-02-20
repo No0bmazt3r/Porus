@@ -1,4 +1,4 @@
-import { ScheduledPost } from '../types/index'
+import { type ScheduledPost } from '../types/index'
 
 export const scheduledPosts: ScheduledPost[] = [
   {

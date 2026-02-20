@@ -1,4 +1,4 @@
-import { Control } from 'react-hook-form'
+import { type Control } from 'react-hook-form'
 import {
   FormControl,
   FormField,
@@ -7,7 +7,7 @@ import {
   FormMessage,
 } from '@/components/ui/form'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
-import { NotificationsFormValues } from './types'
+import { type NotificationsFormValues } from './types'
 
 interface NotificationTypeFormProps {
   control: Control<NotificationsFormValues>

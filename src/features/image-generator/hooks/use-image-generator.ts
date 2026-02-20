@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { GeneratedImage, ViewMode, Filter } from '../types'
-import { sampleImages } from '../data/images-data'
 import { GRADIENTS } from '../constants'
+import { sampleImages } from '../data/images-data'
+import { type GeneratedImage, type ViewMode, type Filter } from '../types'
 
 function getRandomGradient(): string {
   return GRADIENTS[Math.floor(Math.random() * GRADIENTS.length)]

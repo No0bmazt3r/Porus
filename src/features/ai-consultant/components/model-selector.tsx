@@ -1,16 +1,7 @@
 import * as React from 'react'
-import { Check, ChevronDown, Filter, Search, Star, Zap } from 'lucide-react'
+import { ChevronDown, Filter, Search, Star } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import {
-  Command,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
-} from '@/components/ui/command'
 import {
   Popover,
   PopoverContent,
@@ -50,11 +41,16 @@ export function ModelSelector({
           className='h-8 gap-1.5 px-2 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground'
         >
           <span>{selectedModel.name}</span>
-          <span className='text-[10px] text-amber-500 font-bold'>$$$</span>
-          <ChevronDown className={cn('size-3 transition-transform', open && 'rotate-180')} />
+          <span className='text-[10px] font-bold text-amber-500'>$$$</span>
+          <ChevronDown
+            className={cn('size-3 transition-transform', open && 'rotate-180')}
+          />
         </Button>
       </PopoverTrigger>
-      <PopoverContent align='start' className='w-[440px] p-0 overflow-hidden border-border bg-popover shadow-2xl'>
+      <PopoverContent
+        align='start'
+        className='w-[440px] overflow-hidden border-border bg-popover p-0 shadow-2xl'
+      >
         {/* Search and Filter */}
         <div className='flex items-center gap-2 border-b border-border px-3 py-1'>
           <Search className='size-3.5 text-muted-foreground' />
@@ -62,7 +58,11 @@ export function ModelSelector({
             placeholder='Search models...'
             className='flex-1 bg-transparent py-2 text-xs outline-none placeholder:text-muted-foreground'
           />
-          <Button variant='ghost' size='icon' className='size-7 text-muted-foreground'>
+          <Button
+            variant='ghost'
+            size='icon'
+            className='size-7 text-muted-foreground'
+          >
             <Filter className='size-3.5' />
           </Button>
         </div>
@@ -77,7 +77,7 @@ export function ModelSelector({
                 className={cn(
                   'flex size-8 items-center justify-center rounded-lg text-[11px] font-bold transition-colors',
                   activeProvider === p.id
-                    ? 'bg-muted text-violet-400 border border-violet-500/30'
+                    ? 'border border-violet-500/30 bg-muted text-violet-400'
                     : 'text-muted-foreground hover:bg-muted hover:text-foreground'
                 )}
                 title={p.title}
@@ -90,7 +90,7 @@ export function ModelSelector({
           {/* Model List */}
           <ScrollArea className='flex-1'>
             <div className='p-2'>
-              <div className='mb-2 px-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground/50'>
+              <div className='mb-2 px-2 text-[10px] font-bold tracking-wider text-muted-foreground/50 uppercase'>
                 {activeProvider === 'favorites' ? '⭐ Favorites' : 'All Models'}
               </div>
               <div className='space-y-1'>
@@ -108,20 +108,24 @@ export function ModelSelector({
                         : 'hover:bg-muted/50'
                     )}
                   >
-                    <div className='flex size-8 shrink-0 items-center justify-center rounded-lg bg-background border border-border text-[10px] font-bold'>
+                    <div className='flex size-8 shrink-0 items-center justify-center rounded-lg border border-border bg-background text-[10px] font-bold'>
                       {m.name.substring(0, 2).toUpperCase()}
                     </div>
-                    <div className='flex-1 min-w-0'>
+                    <div className='min-w-0 flex-1'>
                       <div className='flex items-center gap-1.5'>
-                        <span className='truncate text-xs font-semibold'>{m.name}</span>
-                        <span className='text-[10px] text-amber-500 font-bold'>$$</span>
+                        <span className='truncate text-xs font-semibold'>
+                          {m.name}
+                        </span>
+                        <span className='text-[10px] font-bold text-amber-500'>
+                          $$
+                        </span>
                         {m.badge && (
                           <span className='rounded-sm bg-emerald-500/10 px-1 py-0.5 text-[8px] font-bold text-emerald-500 uppercase'>
                             New
                           </span>
                         )}
                       </div>
-                      <p className='truncate text-[10px] text-muted-foreground mt-0.5'>
+                      <p className='mt-0.5 truncate text-[10px] text-muted-foreground'>
                         Capable model for creative and technical tasks.
                       </p>
                     </div>

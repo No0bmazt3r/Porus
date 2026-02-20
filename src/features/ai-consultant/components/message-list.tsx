@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { Loader2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { ScrollArea } from '@/components/ui/scroll-area'
-import { Message } from '../types'
+import { type Message } from '../types'
 
 interface MessageListProps {
   messages: Message[]
@@ -18,14 +18,16 @@ export function MessageList({ messages, isTyping }: MessageListProps) {
   }, [messages, isTyping])
 
   return (
-    <ScrollArea className='flex-1 p-4 min-h-0'>
-      <div className='mx-auto max-w-[900px] flex flex-col gap-6 py-4'>
+    <ScrollArea className='min-h-0 flex-1 p-4'>
+      <div className='mx-auto flex max-w-[900px] flex-col gap-6 py-4'>
         {messages.map((msg) => (
           <div
             key={msg.id}
             className={cn(
-              'flex gap-3 w-full',
-              msg.role === 'user' ? 'flex-row-reverse justify-start' : 'justify-start'
+              'flex w-full gap-3',
+              msg.role === 'user'
+                ? 'flex-row-reverse justify-start'
+                : 'justify-start'
             )}
           >
             <div
@@ -33,7 +35,7 @@ export function MessageList({ messages, isTyping }: MessageListProps) {
                 'flex size-7.5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold',
                 msg.role === 'user'
                   ? 'bg-muted text-primary'
-                  : 'bg-violet-950/30 text-violet-400 border border-violet-500/20'
+                  : 'border border-violet-500/20 bg-violet-950/30 text-violet-400'
               )}
             >
               {msg.role === 'user' ? 'U' : 'AI'}
@@ -42,8 +44,8 @@ export function MessageList({ messages, isTyping }: MessageListProps) {
               className={cn(
                 'max-w-[80%] rounded-[14px] px-4 py-2.5 text-[13px] leading-relaxed shadow-sm',
                 msg.role === 'user'
-                  ? 'bg-muted text-foreground rounded-tr-none'
-                  : 'bg-muted/60 text-foreground rounded-tl-none border border-border'
+                  ? 'rounded-tr-none bg-muted text-foreground'
+                  : 'rounded-tl-none border border-border bg-muted/60 text-foreground'
               )}
             >
               <p className='whitespace-pre-wrap'>{msg.content}</p>

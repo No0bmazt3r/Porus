@@ -4,8 +4,8 @@ import { Search } from '@/components/search'
 import { ThemeSwitch } from '@/components/theme-switch'
 import { CalendarGrid } from './components/calendar-grid'
 import { NewPostDialog } from './components/new-post-dialog'
-import { SidePanel } from './components/side-panel'
 import { PlannerHeader } from './components/planner-header'
+import { SidePanel } from './components/side-panel'
 import { useContentPlanner } from './hooks/use-content-planner'
 
 export function ContentPlanner() {

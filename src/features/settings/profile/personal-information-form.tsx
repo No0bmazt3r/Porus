@@ -1,4 +1,4 @@
-import { Control } from 'react-hook-form'
+import { type Control } from 'react-hook-form'
 import {
   FormControl,
   FormDescription,
@@ -9,7 +9,7 @@ import {
 } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
-import { ProfileFormValues } from './types'
+import { type ProfileFormValues } from './types'
 
 interface PersonalInformationFormProps {
   control: Control<ProfileFormValues>

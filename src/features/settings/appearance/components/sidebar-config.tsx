@@ -3,8 +3,8 @@ import { IconSidebarFloating } from '@/assets/custom/icon-sidebar-floating'
 import { IconSidebarInset } from '@/assets/custom/icon-sidebar-inset'
 import { IconSidebarSidebar } from '@/assets/custom/icon-sidebar-sidebar'
 import { useLayout } from '@/context/layout-provider'
-import { SectionTitle } from './section-title'
 import { RadioGroupItem } from './radio-group-item'
+import { SectionTitle } from './section-title'
 
 export function SidebarConfig() {
   const { defaultVariant, variant, setVariant } = useLayout()

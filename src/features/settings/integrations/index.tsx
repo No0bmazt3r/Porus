@@ -1,9 +1,9 @@
 import { Separator } from '@/components/ui/separator'
 import { AppList } from './app-list'
+import { apps } from './data/apps'
+import { useIntegrationsFilter } from './hooks/use-integrations-filter'
 import { IntegrationsHeader } from './integrations-header'
 import { IntegrationsToolbar } from './integrations-toolbar'
-import { useIntegrationsFilter } from './hooks/use-integrations-filter'
-import { apps } from './data/apps'
 
 export function SettingsIntegrations() {
   const {

@@ -1,4 +1,4 @@
-import { Filter, Upload, LayoutGrid, List, Trash2, Grid3x3, Rows3 } from 'lucide-react'
+import { LayoutGrid, List, Trash2, Grid3x3, Rows3 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   Select,
@@ -8,7 +8,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { PlatformFilter, StatusFilter, ViewMode, ContentItem } from '../types'
+import type { PlatformFilter, StatusFilter, ViewMode } from '../types'
 
 interface LibraryToolbarProps {
   filterStatus: StatusFilter

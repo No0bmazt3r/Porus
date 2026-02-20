@@ -1,11 +1,13 @@
-import { ChangeEvent, useState } from 'react'
-import { App, AppType } from '../types/index'
+import { type ChangeEvent, useState } from 'react'
+import { type App, type AppType } from '../types/index'
 
 interface UseIntegrationsFilterProps {
   initialApps: App[]
 }
 
-export function useIntegrationsFilter({ initialApps }: UseIntegrationsFilterProps) {
+export function useIntegrationsFilter({
+  initialApps,
+}: UseIntegrationsFilterProps) {
   const [sort, setSort] = useState<'asc' | 'desc'>('asc')
   const [appType, setAppType] = useState<AppType>('all')
   const [searchTerm, setSearchTerm] = useState('')

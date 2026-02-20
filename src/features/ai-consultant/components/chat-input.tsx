@@ -26,10 +26,15 @@ export function ChatInput({
   return (
     <div className='flex flex-col items-center bg-background p-4 pt-3'>
       <p className='mb-3 text-center text-[11px] text-muted-foreground/60'>
-        Make sure you agree to our <a className='underline cursor-pointer hover:text-primary'>Terms</a> and our <a className='underline cursor-pointer hover:text-primary'>Privacy Policy</a>
+        Make sure you agree to our{' '}
+        <a className='cursor-pointer underline hover:text-primary'>Terms</a> and
+        our{' '}
+        <a className='cursor-pointer underline hover:text-primary'>
+          Privacy Policy
+        </a>
       </p>
-      
-      <div className='flex w-full max-w-[900px] flex-col rounded-xl border border-border bg-muted/20 focus-within:border-primary/30 focus-within:ring-1 focus-within:ring-primary/10 transition-all'>
+
+      <div className='flex w-full max-w-[900px] flex-col rounded-xl border border-border bg-muted/20 transition-all focus-within:border-primary/30 focus-within:ring-1 focus-within:ring-primary/10'>
         <Textarea
           value={input}
           onChange={(e) => setInput(e.target.value)}
@@ -39,12 +44,9 @@ export function ChatInput({
           rows={1}
         />
 
-        <div className='flex items-center justify-between px-2 pb-2 pt-1'>
+        <div className='flex items-center justify-between px-2 pt-1 pb-2'>
           <div className='flex items-center gap-1'>
-            <ModelSelector
-              selectedModelId={model}
-              onModelSelect={setModel}
-            />
+            <ModelSelector selectedModelId={model} onModelSelect={setModel} />
           </div>
 
           <div className='flex items-center gap-1.5'>

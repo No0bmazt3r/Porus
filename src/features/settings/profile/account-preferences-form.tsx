@@ -1,4 +1,4 @@
-import { Control, UseFormSetValue } from 'react-hook-form'
+import { type Control, type UseFormSetValue } from 'react-hook-form'
 import { CaretSortIcon, CheckIcon } from '@radix-ui/react-icons'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
@@ -23,7 +23,7 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover'
 import { DatePicker } from '@/components/date-picker'
-import { ProfileFormValues, languages } from './types'
+import { type ProfileFormValues, languages } from './types'
 
 interface AccountPreferencesFormProps {
   control: Control<ProfileFormValues>

@@ -3,8 +3,8 @@ import { IconThemeDark } from '@/assets/custom/icon-theme-dark'
 import { IconThemeLight } from '@/assets/custom/icon-theme-light'
 import { IconThemeSystem } from '@/assets/custom/icon-theme-system'
 import { useTheme } from '@/context/theme-provider'
-import { SectionTitle } from './section-title'
 import { RadioGroupItem } from './radio-group-item'
+import { SectionTitle } from './section-title'
 
 export function ThemeConfig() {
   const { defaultTheme, theme, setTheme } = useTheme()

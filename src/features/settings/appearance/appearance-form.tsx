@@ -4,12 +4,12 @@ import { useTheme } from '@/context/theme-provider'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { useSidebar } from '@/components/ui/sidebar'
-import { FontConfig } from './components/font-config'
-import { ThemeConfig } from './components/theme-config'
-import { SidebarConfig } from './components/sidebar-config'
-import { LayoutConfig } from './components/layout-config'
 import { DirConfig } from './components/dir-config'
+import { FontConfig } from './components/font-config'
+import { LayoutConfig } from './components/layout-config'
 import { SectionTitle } from './components/section-title'
+import { SidebarConfig } from './components/sidebar-config'
+import { ThemeConfig } from './components/theme-config'
 
 export function AppearanceForm() {
   const { setOpen } = useSidebar()

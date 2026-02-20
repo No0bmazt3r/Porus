@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import {
   profileFormSchema,
-  ProfileFormValues,
+  type ProfileFormValues,
   defaultValues,
 } from '../types'
 

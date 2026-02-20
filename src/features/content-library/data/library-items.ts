@@ -1,4 +1,4 @@
-import { ContentItem } from '../types'
+import { type ContentItem } from '../types'
 
 export const libraryItems: ContentItem[] = [
   {

@@ -1,4 +1,4 @@
-import { AIModel, ChatMode, Message, RecentChat } from './types'
+import { type AIModel, type Message, type RecentChat } from './types'
 
 export const AI_MODELS: AIModel[] = [
   { id: 'gpt-4o', name: 'GPT-4o', badge: 'Recommended' },
@@ -6,28 +6,6 @@ export const AI_MODELS: AIModel[] = [
   { id: 'claude-3-5-sonnet', name: 'Claude 3.5 Sonnet' },
   { id: 'gemini-pro', name: 'Gemini Pro' },
 ]
-
-export const CHAT_MODES: ChatMode[] = [
-  {
-    id: 'consultant',
-    label: 'Consultant',
-    description: 'Brand strategy assistant',
-  },
-  {
-    id: 'copywriter',
-    label: 'Copywriter',
-    description: 'Writes engaging copy',
-  },
-  { id: 'analyst', label: 'Analyst', description: 'Breaks down analytics' },
-  { id: 'coach', label: 'Coach', description: 'Motivational, supportive' },
-]
-
-export const USER = {
-  name: 'Sharvin Kanesan',
-  email: 'sharvinkanesan6@gmail.com',
-  avatar: '/avatars/shadcn.jpg',
-  initials: 'SK',
-}
 
 export const INITIAL_MESSAGES: Message[] = []
 

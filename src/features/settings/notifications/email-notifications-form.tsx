@@ -1,4 +1,4 @@
-import { Control } from 'react-hook-form'
+import { type Control } from 'react-hook-form'
 import {
   FormControl,
   FormDescription,
@@ -7,7 +7,7 @@ import {
   FormLabel,
 } from '@/components/ui/form'
 import { Switch } from '@/components/ui/switch'
-import { NotificationsFormValues } from './types'
+import { type NotificationsFormValues } from './types'
 
 interface EmailNotificationsFormProps {
   control: Control<NotificationsFormValues>

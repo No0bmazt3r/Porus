@@ -1,5 +1,5 @@
 import { Grid3x3, Zap, Star } from 'lucide-react'
-import { RecentPrompt, Stat } from './types'
+import { type RecentPrompt, type Stat } from './types'
 
 export const RECENT_PROMPTS: RecentPrompt[] = [
   {

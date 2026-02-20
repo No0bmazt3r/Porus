@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { Card } from '@/components/ui/card'
 import { Header } from '@/components/layout/header'
 import { Main } from '@/components/layout/main'
 import { Search } from '@/components/search'
@@ -34,13 +33,13 @@ export function AIConsultant() {
 
       <Main fixed className='p-0'>
         <ConsultantHeader />
-        
+
         {/* Unified Floating Container */}
-        <div className='mx-4 mb-4 flex h-full flex-grow overflow-hidden rounded-2xl border bg-background shadow-sm min-h-0'>
+        <div className='mx-4 mb-4 flex h-full min-h-0 flex-grow overflow-hidden rounded-2xl border bg-background shadow-sm'>
           <RecentChats />
 
           {/* Main Chat Area */}
-          <div className='flex flex-1 flex-col min-h-0 overflow-hidden'>
+          <div className='flex min-h-0 flex-1 flex-col overflow-hidden'>
             {isEmpty ? (
               <WelcomeScreen onQuestionClick={handleQuestionClick} />
             ) : (
