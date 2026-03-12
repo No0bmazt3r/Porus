@@ -5,6 +5,7 @@ export type App = {
   logo: ReactElement
   connected: boolean
   desc: string
+  category?: string
 }
 
 export type AppType = 'all' | 'connected' | 'notConnected'

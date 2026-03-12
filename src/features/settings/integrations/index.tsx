@@ -10,10 +10,12 @@ export function SettingsIntegrations() {
     sort,
     appType,
     searchTerm,
+    category,
     filteredApps,
     handleSearch,
     handleTypeChange,
     handleSortChange,
+    handleCategoryChange,
   } = useIntegrationsFilter({ initialApps: apps })
 
   return (
@@ -27,6 +29,8 @@ export function SettingsIntegrations() {
         handleTypeChange={handleTypeChange}
         sort={sort}
         handleSortChange={handleSortChange}
+        category={category}
+        handleCategoryChange={handleCategoryChange}
       />
       <Separator className='my-4 flex-none shadow-sm' />
       <AppList apps={filteredApps} />

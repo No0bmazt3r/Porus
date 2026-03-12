@@ -11,6 +11,7 @@ export function useIntegrationsFilter({
   const [sort, setSort] = useState<'asc' | 'desc'>('asc')
   const [appType, setAppType] = useState<AppType>('all')
   const [searchTerm, setSearchTerm] = useState('')
+  const [category, setCategory] = useState<string>('all')
 
   const filteredApps = initialApps
     .sort((a, b) =>
@@ -25,6 +26,7 @@ export function useIntegrationsFilter({
           ? !app.connected
           : true
     )
+    .filter((app) => (category === 'all' ? true : app.category === category))
     .filter((app) => app.name.toLowerCase().includes(searchTerm.toLowerCase()))
 
   const handleSearch = (e: ChangeEvent<HTMLInputElement>) => {
@@ -39,13 +41,19 @@ export function useIntegrationsFilter({
     setSort(sortValue)
   }
 
+  const handleCategoryChange = (value: string) => {
+    setCategory(value)
+  }
+
   return {
     sort,
     appType,
     searchTerm,
+    category,
     filteredApps,
     handleSearch,
     handleTypeChange,
     handleSortChange,
+    handleCategoryChange,
   }
 }

@@ -6,28 +6,64 @@ interface AppListProps {
 }
 
 export function AppList({ apps }: AppListProps) {
+  // Group apps by category
+  const groupedApps = apps.reduce(
+    (acc, app) => {
+      const category = app.category || 'Other'
+      if (!acc[category]) {
+        acc[category] = []
+      }
+      acc[category].push(app)
+      return acc
+    },
+    {} as Record<string, App[]>
+  )
+
   return (
-    <ul className='grid gap-4 overflow-auto pb-8 md:grid-cols-2 lg:grid-cols-3'>
-      {apps.map((app) => (
-        <li key={app.name} className='rounded-lg border p-4 hover:shadow-md'>
-          <div className='mb-8 flex items-center justify-between'>
-            <div className='flex size-10 items-center justify-center rounded-lg bg-muted p-2'>
-              {app.logo}
-            </div>
-            <Button
-              variant='outline'
-              size='sm'
-              className={`${app.connected ? 'border border-blue-300 bg-blue-50 hover:bg-blue-100 dark:border-blue-700 dark:bg-blue-950 dark:hover:bg-blue-900' : ''}`}
-            >
-              {app.connected ? 'Connected' : 'Connect'}
-            </Button>
-          </div>
-          <div>
-            <h2 className='mb-1 font-semibold'>{app.name}</h2>
-            <p className='line-clamp-2 text-gray-500'>{app.desc}</p>
-          </div>
-        </li>
+    <div className='space-y-8 overflow-auto pb-8'>
+      {Object.entries(groupedApps).map(([category, categoryApps]) => (
+        <div key={category} className='space-y-4'>
+          <h3 className='text-sm font-medium text-muted-foreground uppercase tracking-wider'>
+            {category}
+          </h3>
+          <ul className='grid gap-4 md:grid-cols-2 lg:grid-cols-3'>
+            {categoryApps.map((app) => (
+              <li
+                key={app.name}
+                className='rounded-lg border bg-card p-4 hover:shadow-md transition-shadow'
+              >
+                <div className='mb-8 flex items-center justify-between'>
+                  <div className='flex size-10 items-center justify-center rounded-lg bg-muted p-2'>
+                    {app.logo}
+                  </div>
+                  <Button
+                    variant='outline'
+                    size='sm'
+                    className={`${
+                      app.connected
+                        ? 'border border-blue-300 bg-blue-50 hover:bg-blue-100 dark:border-blue-700 dark:bg-blue-950 dark:hover:bg-blue-900'
+                        : ''
+                    }`}
+                  >
+                    {app.connected ? 'Connected' : 'Connect'}
+                  </Button>
+                </div>
+                <div>
+                  <h2 className='mb-1 font-semibold'>{app.name}</h2>
+                  <p className='line-clamp-2 text-sm text-muted-foreground'>
+                    {app.desc}
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
       ))}
-    </ul>
+      {apps.length === 0 && (
+        <div className='flex h-40 items-center justify-center rounded-lg border border-dashed'>
+          <p className='text-muted-foreground'>No apps found.</p>
+        </div>
+      )}
+    </div>
   )
 }
