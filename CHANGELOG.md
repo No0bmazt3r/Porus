@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.38](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.37...v0.0.38) (2026-03-13)
+
+
+### Features
+
+* **workspace:** update changlog feat ([bb249af](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/bb249af35822e9ffb9fec554d2c92f8a1f5c548f))
+
 ### [0.0.37](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.36...v0.0.37) (2026-03-13)
 
 
