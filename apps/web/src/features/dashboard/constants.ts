@@ -1,5 +1,4 @@
 import { Heart, TrendingUp, Users, Calendar, Instagram, Linkedin, Send } from 'lucide-react'
-import { IconThreads } from '@/assets/brand-icons'
 
 export const STATS = {
   '7days': [

@@ -18,11 +18,13 @@ Welcome to the **Porus AI** monorepo. This project is a highly scalable, modern 
 ## 🚀 Getting Started
 
 ### Installation
+
 ```bash
 pnpm install
 ```
 
 ### Development
+
 ```bash
 pnpm dev
 ```
@@ -32,14 +34,18 @@ pnpm dev
 ## 🛠️ Workflow
 
 ### 1. Committing Changes
+
 We use **Commitizen** for professional, conventional commit messages.
+
 ```bash
 git add .
 pnpm commit
 ```
 
 ### 2. Releasing
+
 To update the version and generate the **CHANGELOG.md**:
+
 ```bash
 pnpm release
 ```
@@ -47,9 +53,11 @@ pnpm release
 ---
 
 ## 🛰️ Future Backend Integration
+
 1. Create `apps/api`
 2. Run `pnpm install` at the root
 3. Share the same workflow and configurations immediately.
 
 ## 📄 License
+
 MIT
