@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.40](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.39...v0.0.40) (2026-03-13)
+
+
+### Features
+
+* **integrations:** dd backend catalog and API-hosted provider icons ([0f3747a](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/0f3747a647d3ee3b11ca888988d76c86d0f4be93))
+
 ### [0.0.39](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.38...v0.0.39) (2026-03-13)
 
 ### [0.0.38](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.37...v0.0.38) (2026-03-13)
