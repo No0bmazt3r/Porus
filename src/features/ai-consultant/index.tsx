@@ -25,31 +25,34 @@ export function AIConsultant() {
 
   return (
     <>
-      <Header />
+      <Header>
+        <div className='ms-auto flex items-center space-x-4'>
+          <ThemeSwitch />
+        </div>
+      </Header>
 
       <Main fixed className='p-0'>
         <ConsultantHeader />
 
         {/* Container Wrapper */}
         <div className='relative mx-4 mb-4 flex h-full min-h-0 flex-grow bg-muted/5'>
-          {/* Cutout Utilities - Revealed by the container's rounded corner */}
-          <div className='absolute top-0 right-0 z-10 flex items-center gap-1.5 p-3'>
-            <Button
-              variant='ghost'
-              size='icon'
-              className='size-9 rounded-full text-muted-foreground/60 transition-colors hover:bg-muted/50 hover:text-foreground'
-            >
-              <History className='size-5' />
-            </Button>
-            <ThemeSwitch />
-          </div>
-
-          {/* Unified Floating Container with Large Cutout Radius */}
-          <div className='flex w-full flex-grow overflow-hidden rounded-3xl rounded-tr-[80px] border bg-background shadow-sm'>
+          {/* Unified Floating Container */}
+          <div className='flex w-full flex-grow overflow-hidden rounded-3xl border bg-background shadow-sm'>
             <RecentChats />
 
             {/* Main Chat Area */}
-            <div className='flex min-h-0 flex-1 flex-col overflow-hidden'>
+            <div className='relative flex min-h-0 flex-1 flex-col overflow-hidden'>
+              {/* History Button - Moved inside the main chat area but kept subtle */}
+              <div className='absolute top-4 right-4 z-10'>
+                <Button
+                  variant='ghost'
+                  size='icon'
+                  className='size-9 rounded-full text-muted-foreground/60 transition-colors hover:bg-muted/50 hover:text-foreground'
+                >
+                  <History className='size-5' />
+                </Button>
+              </div>
+
               {isEmpty ? (
                 <WelcomeScreen onQuestionClick={handleQuestionClick} />
               ) : (
