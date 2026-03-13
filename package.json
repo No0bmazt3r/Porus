@@ -8,17 +8,15 @@
     "lint": "turbo run lint",
     "format": "prettier --write \"**/*.{ts,tsx,md}\"",
     "commit": "cz",
-    "changeset": "changeset",
-    "version-packages": "changeset version",
-    "release": "pnpm build && changeset publish"
+    "release": "standard-version"
   },
   "devDependencies": {
-    "@changesets/cli": "^2.30.0",
     "commitizen": "^4.3.1",
     "cz-conventional-changelog": "^3.3.0",
     "prettier": "^3.8.1",
     "prettier-plugin-tailwindcss": "^0.7.2",
     "@trivago/prettier-plugin-sort-imports": "^6.0.0",
+    "standard-version": "^9.5.0",
     "turbo": "^2.8.16"
   },
   "config": {
