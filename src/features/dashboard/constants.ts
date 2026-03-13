@@ -1,18 +1,11 @@
 import {
-  Calendar,
   Heart,
-  Instagram,
-  Linkedin,
   TrendingUp,
   Users,
+  Calendar,
 } from 'lucide-react'
-import {
-  IconFacebook,
-  IconTelegram,
-  IconSlack,
-  IconDiscord,
-  IconGithub,
-} from '@/assets/brand-icons'
+import { Instagram, Linkedin } from 'lucide-react'
+import { IconTelegram } from '@/assets/brand-icons'
 
 export const STATS = {
   '7days': [
@@ -71,59 +64,6 @@ export const STATS = {
   ],
 }
 
-export const PLATFORMS = [
-  {
-    name: 'Instagram',
-    connected: true,
-    status: 'Connected',
-    icon: Instagram,
-    color: 'text-pink-500',
-  },
-  {
-    name: 'TikTok',
-    connected: true,
-    status: 'Connected',
-    icon: IconTelegram,
-    color: 'text-black',
-  },
-  {
-    name: 'Twitter',
-    connected: false,
-    status: 'Reconnect',
-    icon: IconFacebook,
-    color: 'text-blue-400',
-    error: true,
-  },
-  {
-    name: 'LinkedIn',
-    connected: true,
-    status: 'Connected',
-    icon: Linkedin,
-    color: 'text-blue-700',
-  },
-  {
-    name: 'Slack',
-    connected: false,
-    status: 'Connect',
-    icon: IconSlack,
-    color: 'text-purple-600',
-  },
-  {
-    name: 'Discord',
-    connected: true,
-    status: 'Connected',
-    icon: IconDiscord,
-    color: 'text-indigo-500',
-  },
-  {
-    name: 'GitHub',
-    connected: false,
-    status: 'Connect',
-    icon: IconGithub,
-    color: 'text-gray-900',
-  },
-]
-
 export const UPCOMING_POSTS = [
   {
     title: 'Product Promo',
@@ -176,7 +116,7 @@ export const TOP_POSTS = [
     platform: 'TikTok',
     likes: '980',
     color: 'from-blue-400 to-blue-600',
-    icon: IconTelegram, // Using Telegram icon as placeholder for TikTok if not available, wait, I see TikTok in platforms had IconTelegram.
+    icon: IconTelegram,
   },
   {
     title: 'Customer Testimonial',
