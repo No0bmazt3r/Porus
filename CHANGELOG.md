@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.30](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.29...v0.0.30) (2026-03-13)
+
+
+### Features
+
+* **settings/integrations:** update integration list and add category-based filtering ([19bab0e](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/19bab0e965bf5b07f53c70bbf3d945a6e1dd5b58))
+
 ### [0.0.29](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.28...v0.0.29) (2026-02-20)
 
 
