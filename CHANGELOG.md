@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.37](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.36...v0.0.37) (2026-03-13)
+
+
+### Features
+
+* **workspace:** complete monorepo migration with centralized scripts ([0bdb8d3](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/0bdb8d3c7c6152ee6ebd3ec2a40ea45d409e486f))
+
 ### [0.0.36](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.35...v0.0.36) (2026-03-13)
 
 
