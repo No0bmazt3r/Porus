@@ -4,18 +4,21 @@ import { cn } from '@/lib/utils'
 export function IconTwitter({ className, ...props }: SVGProps<SVGSVGElement>) {
   return (
     <svg
-      viewBox='0 0 24 24'
       xmlns='http://www.w3.org/2000/svg'
       width='24'
       height='24'
-      className={cn(className)}
+      viewBox='0 0 24 24'
+      fill='none'
+      stroke='currentColor'
+      strokeWidth='2'
+      strokeLinecap='round'
+      strokeLinejoin='round'
+      className={cn('icon icon-tabler icons-tabler-outline icon-tabler-brand-x', className)}
       {...props}
     >
-      <rect width='24' height='24' rx='6' fill='#000000' />
-      <path
-        d='M18 5H15.5L12 9.5L8.8 5H5L9.8 11.5L5 19H7.5L11.5 14L15 19H19L13.8 12L18 5ZM15.5 17.5L7 6.5H8.5L17 17.5H15.5Z'
-        fill='#ffffff'
-      />
+      <path stroke='none' d='M0 0h24v24H0z' fill='none' />
+      <path d='M4 4l11.733 16h4.267l-11.733 -16l-4.267 0' />
+      <path d='M4 20l6.768 -6.768m2.46 -2.46l6.772 -6.772' />
     </svg>
   )
 }

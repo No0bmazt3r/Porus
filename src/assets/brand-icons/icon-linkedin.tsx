@@ -4,18 +4,24 @@ import { cn } from '@/lib/utils'
 export function IconLinkedin({ className, ...props }: SVGProps<SVGSVGElement>) {
   return (
     <svg
-      viewBox='0 0 24 24'
       xmlns='http://www.w3.org/2000/svg'
       width='24'
       height='24'
-      className={cn(className)}
+      viewBox='0 0 24 24'
+      fill='none'
+      stroke='currentColor'
+      strokeWidth='2'
+      strokeLinecap='round'
+      strokeLinejoin='round'
+      className={cn('icon icon-tabler icons-tabler-outline icon-tabler-brand-linkedin', className)}
       {...props}
     >
-      <rect width='24' height='24' rx='5' fill='#0A66C2' />
-      <path
-        d='M7 9.5H5V18H7V9.5ZM6 8.5C5.4 8.5 5 8 5 7.5C5 7 5.4 6.5 6 6.5C6.6 6.5 7 7 7 7.5C7 8 6.6 8.5 6 8.5ZM19 18H17V13.5C17 12.3 16.3 12 15.8 12C15.3 12 14 12.4 14 13.5V18H12V9.5H14V10.4C14.5 9.7 15.3 9.3 16.2 9.3C17.8 9.3 19 10.4 19 13V18Z'
-        fill='#fff'
-      />
+      <path stroke='none' d='M0 0h24v24H0z' fill='none' />
+      <path d='M8 11v5' />
+      <path d='M8 8v.01' />
+      <path d='M12 16v-5' />
+      <path d='M16 16v-3a2 2 0 1 0 -4 0' />
+      <path d='M3 7a4 4 0 0 1 4 -4h10a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-10a4 4 0 0 1 -4 -4l0 -10' />
     </svg>
   )
 }

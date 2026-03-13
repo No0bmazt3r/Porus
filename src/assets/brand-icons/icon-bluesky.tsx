@@ -4,18 +4,20 @@ import { cn } from '@/lib/utils'
 export function IconBluesky({ className, ...props }: SVGProps<SVGSVGElement>) {
   return (
     <svg
-      viewBox='0 0 24 24'
       xmlns='http://www.w3.org/2000/svg'
       width='24'
       height='24'
-      className={cn(className)}
+      viewBox='0 0 24 24'
+      fill='none'
+      stroke='currentColor'
+      strokeWidth='2'
+      strokeLinecap='round'
+      strokeLinejoin='round'
+      className={cn('icon icon-tabler icons-tabler-outline icon-tabler-brand-bluesky', className)}
       {...props}
     >
-      <rect width='24' height='24' rx='6' fill='#0085FF' />
-      <path
-        d='M12 6C10.5 7.5 8.5 10 8.5 12C8.5 13 9 13.8 9.5 14.3C9 15 8 16.5 7.5 17.5H9C9.5 16.5 10.5 15.3 12 14.5C13.5 15.3 14.5 16.5 15 17.5H16.5C16 16.5 15 15 14.5 14.3C15 13.8 15.5 13 15.5 12C15.5 10 13.5 7.5 12 6Z'
-        fill='#fff'
-      />
+      <path stroke='none' d='M0 0h24v24H0z' fill='none' />
+      <path d='M6.335 5.144c-1.654 -1.199 -4.335 -2.127 -4.335 .826c0 .59 .35 4.953 .556 5.661c.713 2.463 3.13 2.75 5.444 2.369c-4.045 .665 -4.889 3.208 -2.667 5.41c1.03 1.018 1.913 1.59 2.667 1.59c2 0 3.134 -2.769 3.5 -3.5c.333 -.667 .5 -1.167 .5 -1.5c0 .333 .167 .833 .5 1.5c.366 .731 1.5 3.5 3.5 3.5c.754 0 1.637 -.571 2.667 -1.59c2.222 -2.203 1.378 -4.746 -2.667 -5.41c2.314 .38 4.73 .094 5.444 -2.369c.206 -.708 .556 -5.072 .556 -5.661c0 -2.953 -2.68 -2.025 -4.335 -.826c-2.293 1.662 -4.76 5.048 -5.665 6.856c-.905 -1.808 -3.372 -5.194 -5.665 -6.856' />
     </svg>
   )
 }
