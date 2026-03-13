@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.35](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.34...v0.0.35) (2026-03-13)
+
+
+### Features
+
+* **integrations:** finalize social publishing scope with 13 core platforms ([06e12ce](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/06e12ceeaf7f797241ee511639020f58e6061476))
+
 ### [0.0.34](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.33...v0.0.34) (2026-03-13)
 
 ### [0.0.33](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.32...v0.0.33) (2026-03-13)
