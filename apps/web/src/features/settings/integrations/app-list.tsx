@@ -1,4 +1,5 @@
 import { Button } from '@/components/ui/button'
+import { IntegrationIcon } from './integration-icon'
 import { type App } from './types/index'
 
 interface AppListProps {
@@ -34,7 +35,7 @@ export function AppList({ apps }: AppListProps) {
               >
                 <div className='mb-8 flex items-center justify-between'>
                   <div className='flex size-10 items-center justify-center rounded-lg bg-muted p-2'>
-                    {app.logo}
+                    <IntegrationIcon app={app} className='size-full object-contain' />
                   </div>
                   <Button
                     variant='outline'

@@ -8,7 +8,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { apps } from './data/apps'
 import { type AppType, appText } from './types/index'
 
 interface IntegrationsToolbarProps {
@@ -20,6 +19,7 @@ interface IntegrationsToolbarProps {
   handleSortChange: (value: 'asc' | 'desc') => void
   category: string
   handleCategoryChange: (value: string) => void
+  categories: string[]
 }
 
 export function IntegrationsToolbar({
@@ -31,11 +31,8 @@ export function IntegrationsToolbar({
   handleSortChange,
   category,
   handleCategoryChange,
+  categories,
 }: IntegrationsToolbarProps) {
-  const categories = Array.from(
-    new Set(apps.map((app) => app.category).filter(Boolean))
-  )
-
   return (
     <div className='flex flex-none items-end justify-between sm:items-center'>
       <div className='flex flex-col gap-4 sm:flex-row'>
@@ -62,7 +59,7 @@ export function IntegrationsToolbar({
           <SelectContent>
             <SelectItem value='all'>All Categories</SelectItem>
             {categories.map((cat) => (
-              <SelectItem key={cat} value={cat!}>
+              <SelectItem key={cat} value={cat}>
                 {cat}
               </SelectItem>
             ))}

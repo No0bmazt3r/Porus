@@ -13,7 +13,7 @@ export function useIntegrationsFilter({
   const [searchTerm, setSearchTerm] = useState('')
   const [category, setCategory] = useState<string>('all')
 
-  const filteredApps = initialApps
+  const filteredApps = [...initialApps]
     .sort((a, b) =>
       sort === 'asc'
         ? a.name.localeCompare(b.name)

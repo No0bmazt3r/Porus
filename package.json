@@ -6,6 +6,11 @@
     "dev": "turbo run dev",
     "build": "turbo run build",
     "lint": "turbo run lint",
+    "dev:api": "pnpm --filter @porus/api dev",
+    "db:up": "docker compose -f apps/api/docker-compose.yml up -d",
+    "db:down": "docker compose -f apps/api/docker-compose.yml down",
+    "db:migrate": "pnpm --filter @porus/api prisma:migrate",
+    "db:seed": "pnpm --filter @porus/api db:seed",
     "format": "prettier --write \"**/*.{ts,tsx,md}\"",
     "commit": "cz",
     "release": "standard-version"

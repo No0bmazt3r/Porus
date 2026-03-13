@@ -1,11 +1,15 @@
 import { type ReactElement } from 'react'
 
 export type App = {
+  slug?: string
   name: string
-  logo: ReactElement
+  logo?: ReactElement
+  iconUrl?: string
+  iconKey?: string
   connected: boolean
   desc: string
   category?: string
+  sortOrder?: number
 }
 
 export type AppType = 'all' | 'connected' | 'notConnected'

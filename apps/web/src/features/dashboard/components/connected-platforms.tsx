@@ -3,10 +3,12 @@ import { Link } from '@tanstack/react-router'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { apps } from '@/features/settings/integrations/data/apps'
+import { IntegrationIcon } from '@/features/settings/integrations/integration-icon'
+import { useIntegrationsCatalog } from '@/features/settings/integrations/hooks/use-integrations-catalog'
 
 export function ConnectedPlatforms() {
   const scrollContainerRef = useRef<HTMLDivElement>(null)
+  const { apps, isLoading } = useIntegrationsCatalog()
 
   const scroll = (direction: 'left' | 'right') => {
     if (scrollContainerRef.current) {
@@ -60,7 +62,7 @@ export function ConnectedPlatforms() {
                 style={{ scrollSnapAlign: 'start' }}
               >
                 <div className='flex size-12 items-center justify-center rounded-xl bg-muted p-2.5 text-foreground'>
-                  {p.logo}
+                  <IntegrationIcon app={p} className='size-full object-contain' />
                 </div>
                 <div className='flex flex-1 flex-col gap-1'>
                   <span className='text-sm leading-none font-bold'>
@@ -83,7 +85,15 @@ export function ConnectedPlatforms() {
               </div>
             ))}
 
-            {activePlatforms.length === 0 && (
+            {isLoading && (
+              <div className='flex w-full items-center justify-center py-4'>
+                <p className='text-sm text-muted-foreground'>
+                  Loading connected platforms...
+                </p>
+              </div>
+            )}
+
+            {!isLoading && activePlatforms.length === 0 && (
               <div className='flex w-full items-center justify-center py-4'>
                 <p className='text-sm text-muted-foreground'>
                   No platforms connected yet.{' '}
