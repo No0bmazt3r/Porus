@@ -1,7 +1,7 @@
 import { type SVGProps } from 'react'
 import { cn } from '@/lib/utils'
 
-export function IconTelegram({ className, ...props }: SVGProps<SVGSVGElement>) {
+export function IconTumblr({ className, ...props }: SVGProps<SVGSVGElement>) {
   return (
     <svg
       xmlns='http://www.w3.org/2000/svg'
@@ -13,11 +13,11 @@ export function IconTelegram({ className, ...props }: SVGProps<SVGSVGElement>) {
       strokeWidth='2'
       strokeLinecap='round'
       strokeLinejoin='round'
-      className={cn('icon icon-tabler icons-tabler-outline icon-tabler-brand-telegram', className)}
+      className={cn('icon icon-tabler icons-tabler-outline icon-tabler-brand-tumblr', className)}
       {...props}
     >
       <path stroke='none' d='M0 0h24v24H0z' fill='none' />
-      <path d='M15 10l-4 4l6 6l4 -16l-18 7l4 2l2 6l3 -4' />
+      <path d='M14 21h4v-4h-4v-6h4v-4h-4v-4h-4v1a3 3 0 0 1 -3 3h-1v4h4v6a4 4 0 0 0 4 4' />
     </svg>
   )
 }

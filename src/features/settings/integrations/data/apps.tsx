@@ -1,8 +1,4 @@
 import {
-  IconTelegram,
-  IconSlack,
-  IconDiscord,
-  IconWhatsapp,
   IconInstagram,
   IconFacebook,
   IconYoutube,
@@ -13,6 +9,9 @@ import {
   IconThreads,
   IconReddit,
   IconBluesky,
+  IconMastodon,
+  IconSnapchat,
+  IconTumblr,
 } from '@/assets/brand-icons'
 import { type App } from '../types/index'
 
@@ -81,13 +80,6 @@ export const apps: App[] = [
     category: 'Social Media',
   },
   {
-    name: 'Telegram',
-    logo: <IconTelegram />,
-    connected: false,
-    desc: 'Use the Telegram Bot API to publish messages and media to channels or groups, and retrieve view counts, reactions, and forwards.',
-    category: 'Messaging & Community',
-  },
-  {
     name: 'Bluesky',
     logo: <IconBluesky />,
     connected: false,
@@ -95,24 +87,24 @@ export const apps: App[] = [
     category: 'Social Media',
   },
   {
-    name: 'WhatsApp',
-    logo: <IconWhatsapp />,
+    name: 'Mastodon',
+    logo: <IconMastodon />,
     connected: false,
-    desc: 'Easily integrate WhatsApp for direct messaging.',
-    category: 'Messaging & Community',
+    desc: 'Connect to the fediverse via Mastodon to publish content and track engagement metrics like boosts, favorites, and follower growth.',
+    category: 'Social Media',
   },
   {
-    name: 'Discord',
-    logo: <IconDiscord />,
+    name: 'Snapchat',
+    logo: <IconSnapchat />,
     connected: false,
-    desc: 'Connect with Discord for seamless team communication.',
-    category: 'Messaging & Community',
+    desc: 'Use the Snapchat Ads API to programmatically publish story content and retrieve reach, view, and swipe-up analytics.',
+    category: 'Social Media',
   },
   {
-    name: 'Slack',
-    logo: <IconSlack />,
+    name: 'Tumblr',
+    logo: <IconTumblr />,
     connected: false,
-    desc: 'Integrate Slack for efficient team communication',
-    category: 'Messaging & Community',
+    desc: 'Link your Tumblr blog to schedule posts with rich media and track engagement through notes, reblogs, and likes.',
+    category: 'Social Media',
   },
 ]
