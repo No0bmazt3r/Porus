@@ -1,7 +1,6 @@
 import { useRef } from 'react'
 import { Link } from '@tanstack/react-router'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { apps } from '@/features/settings/integrations/data/apps'
@@ -77,7 +76,7 @@ export function ConnectedPlatforms() {
                   variant='outline'
                   size='sm'
                   asChild
-                  className='h-8 px-3 text-xs font-bold border-blue-300 bg-blue-50 text-blue-700 hover:bg-blue-100 dark:border-blue-700 dark:bg-blue-950 dark:text-blue-300 dark:hover:bg-blue-900'
+                  className='h-8 border-blue-300 bg-blue-50 px-3 text-xs font-bold text-blue-700 hover:bg-blue-100 dark:border-blue-700 dark:bg-blue-950 dark:text-blue-300 dark:hover:bg-blue-900'
                 >
                   <Link to='/settings/integrations'>Manage</Link>
                 </Button>
@@ -90,7 +89,7 @@ export function ConnectedPlatforms() {
                   No platforms connected yet.{' '}
                   <Link
                     to='/settings/integrations'
-                    className='text-primary underline font-medium'
+                    className='font-medium text-primary underline'
                   >
                     Connect now
                   </Link>

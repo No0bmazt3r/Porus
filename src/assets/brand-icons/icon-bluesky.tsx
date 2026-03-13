@@ -13,7 +13,10 @@ export function IconBluesky({ className, ...props }: SVGProps<SVGSVGElement>) {
       strokeWidth='2'
       strokeLinecap='round'
       strokeLinejoin='round'
-      className={cn('icon icon-tabler icons-tabler-outline icon-tabler-brand-bluesky', className)}
+      className={cn(
+        'icon icon-tabler icons-tabler-outline icon-tabler-brand-bluesky',
+        className
+      )}
       {...props}
     >
       <path stroke='none' d='M0 0h24v24H0z' fill='none' />

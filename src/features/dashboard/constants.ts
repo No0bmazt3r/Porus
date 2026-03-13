@@ -1,10 +1,4 @@
-import {
-  Heart,
-  TrendingUp,
-  Users,
-  Calendar,
-} from 'lucide-react'
-import { Instagram, Linkedin } from 'lucide-react'
+import { Heart, TrendingUp, Users, Calendar, Instagram, Linkedin } from 'lucide-react'
 import { IconTelegram } from '@/assets/brand-icons'
 
 export const STATS = {

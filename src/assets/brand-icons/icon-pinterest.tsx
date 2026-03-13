@@ -1,7 +1,10 @@
 import { type SVGProps } from 'react'
 import { cn } from '@/lib/utils'
 
-export function IconPinterest({ className, ...props }: SVGProps<SVGSVGElement>) {
+export function IconPinterest({
+  className,
+  ...props
+}: SVGProps<SVGSVGElement>) {
   return (
     <svg
       xmlns='http://www.w3.org/2000/svg'
@@ -13,7 +16,10 @@ export function IconPinterest({ className, ...props }: SVGProps<SVGSVGElement>) 
       strokeWidth='2'
       strokeLinecap='round'
       strokeLinejoin='round'
-      className={cn('icon icon-tabler icons-tabler-outline icon-tabler-brand-pinterest', className)}
+      className={cn(
+        'icon icon-tabler icons-tabler-outline icon-tabler-brand-pinterest',
+        className
+      )}
       {...props}
     >
       <path stroke='none' d='M0 0h24v24H0z' fill='none' />
