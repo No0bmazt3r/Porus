@@ -1,5 +1,5 @@
-import { Heart, TrendingUp, Users, Calendar, Instagram, Linkedin } from 'lucide-react'
-import { IconTelegram } from '@/assets/brand-icons'
+import { Heart, TrendingUp, Users, Calendar, Instagram, Linkedin, Send } from 'lucide-react'
+import { IconThreads } from '@/assets/brand-icons'
 
 export const STATS = {
   '7days': [
@@ -110,7 +110,7 @@ export const TOP_POSTS = [
     platform: 'TikTok',
     likes: '980',
     color: 'from-blue-400 to-blue-600',
-    icon: IconTelegram,
+    icon: Send,
   },
   {
     title: 'Customer Testimonial',
