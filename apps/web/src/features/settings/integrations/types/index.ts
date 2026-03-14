@@ -5,7 +5,6 @@ export type App = {
   name: string
   logo?: ReactElement
   iconUrl?: string
-  iconKey?: string
   connected: boolean
   desc: string
   category?: string

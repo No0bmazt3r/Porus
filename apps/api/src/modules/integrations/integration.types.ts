@@ -5,7 +5,7 @@ export const integrationProviderResponseSchema = z.object({
   name: z.string(),
   description: z.string(),
   category: z.string(),
-  iconKey: z.string(),
+  iconUrl: z.string().url(),
   isActive: z.boolean(),
   sortOrder: z.number().int(),
   connected: z.boolean(),

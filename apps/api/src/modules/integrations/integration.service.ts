@@ -1,8 +1,13 @@
 import { IntegrationRepository } from './integration.repository.js'
 import { tryLoadProviderConnector } from './providers/provider-loader.js'
 import { type IntegrationsCatalogResponse } from './integration.types.js'
+import { env } from '../../shared/env.js'
 
 const FALLBACK_TENANT_ID = 'demo-tenant'
+const apiPublicUrl = (env.API_PUBLIC_URL ?? `http://localhost:${env.PORT}`).replace(
+  /\/$/,
+  ''
+)
 
 export class IntegrationService {
   constructor(private readonly repository: IntegrationRepository) {}
@@ -22,7 +27,7 @@ export class IntegrationService {
           name: provider.name,
           description: provider.description,
           category: provider.category,
-          iconKey: provider.iconKey,
+          iconUrl: `${apiPublicUrl}/assets/integrations/${provider.iconKey}.svg`,
           isActive: provider.isActive,
           sortOrder: provider.sortOrder,
           connected: connectionStatus === 'connected',

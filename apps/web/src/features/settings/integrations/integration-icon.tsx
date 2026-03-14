@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { Package } from 'lucide-react'
-import { getIntegrationIcon } from './data/icon-registry'
 import { type App } from './types'
 
 interface IntegrationIconProps {
@@ -21,10 +20,6 @@ export function IntegrationIcon({ app, className }: IntegrationIconProps) {
         onError={() => setHasImageError(true)}
       />
     )
-  }
-
-  if (app.iconKey) {
-    return getIntegrationIcon(app.iconKey)
   }
 
   return <Package size={18} />

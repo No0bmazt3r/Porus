@@ -43,8 +43,7 @@ Backend service for Porus integrations and future domain APIs.
 
 1. Add provider JSON object to `prisma/data/integration-providers.json`
 2. Add SVG asset in `public/integrations/<iconKey>.svg`
-3. Optional: add frontend fallback icon mapping in `apps/web/src/features/settings/integrations/data/icon-registry.tsx`
-4. Rerun seed:
+3. Rerun seed:
 
    pnpm --filter @porus/api db:seed
 

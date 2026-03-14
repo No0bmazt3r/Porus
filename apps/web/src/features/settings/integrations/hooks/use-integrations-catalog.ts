@@ -1,9 +1,6 @@
 import { useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import {
-  getApiBaseUrl,
-  getIntegrationsCatalog,
-} from '../api/get-integrations-catalog'
+import { getIntegrationsCatalog } from '../api/get-integrations-catalog'
 import { type App } from '../types'
 
 export function useIntegrationsCatalog() {
@@ -21,13 +18,10 @@ export function useIntegrationsCatalog() {
   const apps = useMemo<App[]>(() => {
     if (!query.data?.data) return []
 
-    const apiBaseUrl = getApiBaseUrl()
-
     return query.data.data.map((item) => ({
       slug: item.slug,
       name: item.name,
-      iconUrl: `${apiBaseUrl}/assets/integrations/${item.iconKey}.svg`,
-      iconKey: item.iconKey,
+      iconUrl: item.iconUrl,
       connected: item.connected,
       desc: item.description,
       category: item.category,
