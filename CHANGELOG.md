@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.43](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.42...v0.0.43) (2026-03-14)
+
+
+### Features
+
+* **integrations:** modularize Instagram integration and add active account switching ([0440965](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/0440965fe3edc031d2cef0f2eec9f3d48c7b0672))
+
 ### [0.0.42](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.41...v0.0.42) (2026-03-14)
 
 
