@@ -4,9 +4,11 @@ import { type App } from './types/index'
 
 interface AppListProps {
   apps: App[]
+  onConnect: (app: App) => void
+  connectingSlug?: string | null
 }
 
-export function AppList({ apps }: AppListProps) {
+export function AppList({ apps, onConnect, connectingSlug }: AppListProps) {
   // Group apps by category
   const groupedApps = apps.reduce(
     (acc, app) => {
@@ -40,13 +42,19 @@ export function AppList({ apps }: AppListProps) {
                   <Button
                     variant='outline'
                     size='sm'
+                    disabled={app.connected || connectingSlug === app.slug}
+                    onClick={() => onConnect(app)}
                     className={`${
                       app.connected
                         ? 'border border-blue-300 bg-blue-50 hover:bg-blue-100 dark:border-blue-700 dark:bg-blue-950 dark:hover:bg-blue-900'
                         : ''
                     }`}
                   >
-                    {app.connected ? 'Connected' : 'Connect'}
+                    {app.connected
+                      ? 'Connected'
+                      : connectingSlug === app.slug
+                        ? 'Connecting...'
+                        : 'Connect'}
                   </Button>
                 </div>
                 <div>

@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.0.41",
   "scripts": {
-    "dev": "turbo run dev",
+    "dev": "fuser -k 4000/tcp 2>/dev/null; turbo run dev",
     "build": "turbo run build",
     "lint": "turbo run lint",
     "dev:api": "pnpm --filter @porus/api dev",

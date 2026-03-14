@@ -12,11 +12,27 @@ const apiPublicUrl = (env.API_PUBLIC_URL ?? `http://localhost:${env.PORT}`).repl
 export class IntegrationService {
   constructor(private readonly repository: IntegrationRepository) {}
 
-  async getCatalog(): Promise<IntegrationsCatalogResponse> {
+  async getCatalog(userId?: string): Promise<IntegrationsCatalogResponse> {
     const providers = await this.repository.listActiveCatalog()
+    const hasInstagramConnection = userId
+      ? await this.repository.hasInstagramConnection(userId)
+      : false
 
     const data = await Promise.all(
       providers.map(async (provider) => {
+        if (provider.slug === 'instagram') {
+          return {
+            slug: provider.slug,
+            name: provider.name,
+            description: provider.description,
+            category: provider.category,
+            iconUrl: `${apiPublicUrl}/assets/integrations/${provider.iconKey}.svg`,
+            isActive: provider.isActive,
+            sortOrder: provider.sortOrder,
+            connected: hasInstagramConnection,
+          }
+        }
+
         const connector = await tryLoadProviderConnector(provider.slug)
         const connectionStatus = connector
           ? await connector.getConnectionStatus(FALLBACK_TENANT_ID)

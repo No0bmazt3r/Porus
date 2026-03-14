@@ -8,6 +8,12 @@ const envSchema = z.object({
   DATABASE_URL: z.string().min(1),
   WEB_ORIGIN: z.string().url().default('http://localhost:5173'),
   API_PUBLIC_URL: z.string().url().optional(),
+  INSTAGRAM_APP_ID: z.string().min(1),
+  INSTAGRAM_APP_SECRET: z.string().min(1),
+  INSTAGRAM_REDIRECT_URI: z.string().url(),
+  TOKEN_ENCRYPTION_KEY: z.string().regex(/^[a-fA-F0-9]{64}$/),
+  INSTAGRAM_GRAPH_API_VERSION: z.string().default('v25.0'),
+  INSTAGRAM_GRAPH_API_BASE: z.string().url().default('https://graph.facebook.com/v25.0'),
 })
 
 const parsed = envSchema.safeParse(process.env)

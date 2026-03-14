@@ -7,4 +7,15 @@ export class IntegrationRepository {
       orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
     })
   }
+
+  async hasInstagramConnection(userId: string) {
+    const count = await prisma.instagramConnection.count({
+      where: {
+        userId,
+        status: 'CONNECTED',
+      },
+    })
+
+    return count > 0
+  }
 }

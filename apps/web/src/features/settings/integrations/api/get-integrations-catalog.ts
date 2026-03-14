@@ -25,14 +25,20 @@ export function getApiBaseUrl() {
   return import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:4000'
 }
 
-export async function getIntegrationsCatalog() {
+export async function getIntegrationsCatalog(userId?: string) {
   const isDev = import.meta.env.DEV
   const apiBaseUrl = getApiBaseUrl()
-  const url = isDev
-    ? `${apiBaseUrl}/v1/integrations/catalog?t=${Date.now()}`
-    : `${apiBaseUrl}/v1/integrations/catalog`
+  const urlObj = new URL(`${apiBaseUrl}/v1/integrations/catalog`)
 
-  const response = await fetch(url, {
+  if (userId) {
+    urlObj.searchParams.set('userId', userId)
+  }
+
+  if (isDev) {
+    urlObj.searchParams.set('t', String(Date.now()))
+  }
+
+  const response = await fetch(urlObj.toString(), {
     cache: isDev ? 'no-store' : 'default',
   })
 

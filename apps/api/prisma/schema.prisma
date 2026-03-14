@@ -22,3 +22,86 @@ model IntegrationProvider {
 
   @@map("integration_providers")
 }
+
+enum InstagramConnectionStatus {
+  CONNECTED
+  DISCONNECTED
+  TOKEN_EXPIRED
+}
+
+enum InstagramTokenType {
+  USER
+  PAGE
+}
+
+enum InstagramMediaType {
+  IMAGE
+  VIDEO
+  REELS
+  CAROUSEL_ALBUM
+}
+
+enum InstagramPostStatus {
+  DRAFT
+  SCHEDULED
+  POSTED
+  FAILED
+}
+
+model InstagramConnection {
+  id                String                    @id @default(uuid())
+  userId            String
+  igUserId          String
+  pageId            String
+  pageName          String?
+  encryptedToken    String
+  tokenType         InstagramTokenType        @default(PAGE)
+  tokenExpiresAt    DateTime?
+  username          String?
+  name              String?
+  followersCount    Int?
+  status            InstagramConnectionStatus @default(CONNECTED)
+  connectedAt       DateTime                  @default(now())
+  updatedAt         DateTime                  @updatedAt
+
+  posts             InstagramPost[]
+  insightSnapshots  InstagramInsightSnapshot[]
+
+  @@unique([userId, igUserId])
+  @@index([igUserId])
+  @@map("instagram_connections")
+}
+
+model InstagramPost {
+  id                   String              @id @default(uuid())
+  connectionId         String
+  connection           InstagramConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+  instagramMediaId     String?
+  instagramPermalink   String?
+  caption              String
+  mediaUrls            Json
+  mediaType            InstagramMediaType
+  status               InstagramPostStatus @default(DRAFT)
+  scheduledAt          DateTime?
+  postedAt             DateTime?
+  errorMessage         String?
+  retryCount           Int                 @default(0)
+  createdAt            DateTime            @default(now())
+  updatedAt            DateTime            @updatedAt
+
+  @@index([connectionId, status])
+  @@map("instagram_posts")
+}
+
+model InstagramInsightSnapshot {
+  id                   String              @id @default(uuid())
+  connectionId         String
+  connection           InstagramConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+  mediaId              String?
+  scope                String
+  payload              Json
+  fetchedAt            DateTime            @default(now())
+
+  @@index([connectionId, scope, fetchedAt])
+  @@map("instagram_insight_snapshots")
+}
