@@ -1,50 +1,34 @@
-import { useEffect, useState } from 'react'
-import { useNavigate } from '@tanstack/react-router'
+import { useState } from 'react'
 import { toast } from 'sonner'
 import { Separator } from '@/components/ui/separator'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { AppList } from './app-list'
 import { ConnectedAccounts } from './connected-accounts'
+import { InstagramOauthStatusAlert } from './instagram-oauth-status-alert'
 import { getInstagramAuthUrl } from './api/get-instagram-auth-url'
 import { useIntegrationsCatalog } from './hooks/use-integrations-catalog'
 import { useInstagramConnections } from './hooks/use-instagram-connections'
 import { useIntegrationsFilter } from './hooks/use-integrations-filter'
+import { useInstagramOauthCallback } from './hooks/use-instagram-oauth-callback'
 import { IntegrationsHeader } from './integrations-header'
 import { IntegrationsToolbar } from './integrations-toolbar'
 import { type App } from './types'
 import { useAuthStore } from '@/stores/auth-store'
-import { Route } from '@/routes/_authenticated/settings/integrations'
 
 export function SettingsIntegrations() {
   const [connectingSlug, setConnectingSlug] = useState<string | null>(null)
   const { auth } = useAuthStore()
   const userId = auth.user?.accountNo ?? 'ACC001'
-  const navigate = useNavigate()
-
-  // Read OAuth callback query params injected by the backend redirect
-  const { connected, error } = Route.useSearch()
-  const oauthStatusMessage =
-    connected === 'instagram'
-      ? 'Instagram account connected successfully.'
-      : error
-        ? `Connection failed: ${decodeURIComponent(error)}`
-        : null
 
   const { apps, isLoading, isError, refetch: refetchCatalog } = useIntegrationsCatalog()
   const { refetch: refetchConnections } = useInstagramConnections()
 
-  // React to OAuth callback params and clear them from the URL after handling.
-  useEffect(() => {
-    if (connected === 'instagram') {
-      toast.success('Instagram account connected successfully!')
+  const { statusMessage: oauthStatusMessage } = useInstagramOauthCallback({
+    onSuccess: () => {
       refetchCatalog()
       refetchConnections()
-      void navigate({ to: '/settings/integrations', search: {}, replace: true })
-    } else if (error) {
-      toast.error(`Connection failed: ${decodeURIComponent(error)}`)
-      void navigate({ to: '/settings/integrations', search: {}, replace: true })
-    }
-  }, [connected, error, navigate, refetchCatalog, refetchConnections])
+    },
+  })
 
   const {
     sort,
@@ -97,12 +81,7 @@ export function SettingsIntegrations() {
       />
       <Separator className='my-4 flex-none shadow-sm' />
 
-      {oauthStatusMessage ? (
-        <Alert>
-          <AlertTitle>Instagram OAuth Status</AlertTitle>
-          <AlertDescription>{oauthStatusMessage}</AlertDescription>
-        </Alert>
-      ) : null}
+      <InstagramOauthStatusAlert statusMessage={oauthStatusMessage} />
 
       {isLoading ? (
         <div className='flex h-40 items-center justify-center rounded-lg border border-dashed'>

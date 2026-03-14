@@ -13,37 +13,46 @@ export class InstagramRepository {
     name?: string
     followersCount?: number
   }) {
-    return prisma.instagramConnection.upsert({
-      where: {
-        userId_igUserId: {
+    return prisma.$transaction(async (transaction) => {
+      await transaction.instagramConnection.updateMany({
+        where: { userId: input.userId, isPrimary: true },
+        data: { isPrimary: false },
+      })
+
+      return transaction.instagramConnection.upsert({
+        where: {
+          userId_igUserId: {
+            userId: input.userId,
+            igUserId: input.igUserId,
+          },
+        },
+        update: {
+          pageId: input.pageId,
+          pageName: input.pageName,
+          encryptedToken: input.encryptedToken,
+          tokenType: input.tokenType,
+          tokenExpiresAt: input.tokenExpiresAt,
+          username: input.username,
+          name: input.name,
+          followersCount: input.followersCount,
+          isPrimary: true,
+          status: 'CONNECTED',
+        },
+        create: {
           userId: input.userId,
           igUserId: input.igUserId,
+          pageId: input.pageId,
+          pageName: input.pageName,
+          encryptedToken: input.encryptedToken,
+          tokenType: input.tokenType,
+          tokenExpiresAt: input.tokenExpiresAt,
+          username: input.username,
+          name: input.name,
+          followersCount: input.followersCount,
+          isPrimary: true,
+          status: 'CONNECTED',
         },
-      },
-      update: {
-        pageId: input.pageId,
-        pageName: input.pageName,
-        encryptedToken: input.encryptedToken,
-        tokenType: input.tokenType,
-        tokenExpiresAt: input.tokenExpiresAt,
-        username: input.username,
-        name: input.name,
-        followersCount: input.followersCount,
-        status: 'CONNECTED',
-      },
-      create: {
-        userId: input.userId,
-        igUserId: input.igUserId,
-        pageId: input.pageId,
-        pageName: input.pageName,
-        encryptedToken: input.encryptedToken,
-        tokenType: input.tokenType,
-        tokenExpiresAt: input.tokenExpiresAt,
-        username: input.username,
-        name: input.name,
-        followersCount: input.followersCount,
-        status: 'CONNECTED',
-      },
+      })
     })
   }
 
@@ -55,10 +64,20 @@ export class InstagramRepository {
     })
   }
 
+  async getPrimaryConnection(userId: string) {
+    return prisma.instagramConnection.findFirst({
+      where: {
+        userId,
+        status: 'CONNECTED',
+        isPrimary: true,
+      },
+    })
+  }
+
   async listConnections(userId: string) {
     return prisma.instagramConnection.findMany({
       where: { userId },
-      orderBy: { connectedAt: 'desc' },
+      orderBy: [{ isPrimary: 'desc' }, { connectedAt: 'desc' }],
     })
   }
 
@@ -125,6 +144,64 @@ export class InstagramRepository {
         tokenExpiresAt: input.tokenExpiresAt,
         status: input.status,
       },
+    })
+  }
+
+  async disconnectConnection(userId: string, igUserId: string) {
+    return prisma.$transaction(async (transaction) => {
+      const disconnectedConnection = await transaction.instagramConnection.update({
+        where: {
+          userId_igUserId: {
+            userId,
+            igUserId,
+          },
+        },
+        data: {
+          status: 'DISCONNECTED',
+          isPrimary: false,
+        },
+      })
+
+      if (disconnectedConnection.isPrimary) {
+        const fallbackConnection = await transaction.instagramConnection.findFirst({
+          where: {
+            userId,
+            status: 'CONNECTED',
+          },
+          orderBy: [{ connectedAt: 'desc' }],
+        })
+
+        if (fallbackConnection) {
+          await transaction.instagramConnection.update({
+            where: { id: fallbackConnection.id },
+            data: { isPrimary: true },
+          })
+        }
+      }
+
+      return disconnectedConnection
+    })
+  }
+
+  async setPrimaryConnection(userId: string, igUserId: string) {
+    return prisma.$transaction(async (transaction) => {
+      await transaction.instagramConnection.updateMany({
+        where: { userId, isPrimary: true },
+        data: { isPrimary: false },
+      })
+
+      return transaction.instagramConnection.update({
+        where: {
+          userId_igUserId: {
+            userId,
+            igUserId,
+          },
+        },
+        data: {
+          isPrimary: true,
+          status: 'CONNECTED',
+        },
+      })
     })
   }
 }

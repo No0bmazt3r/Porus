@@ -11,6 +11,7 @@ export class InstagramClient {
       'instagram_content_publish',
       'instagram_manage_insights',
       'instagram_manage_comments',
+      'business_management',
       'pages_show_list',
       'pages_read_engagement',
     ].join(',')
@@ -63,15 +64,24 @@ export class InstagramClient {
     }>
   }
 
-  async getInstagramBusinessAccount(pageId: string, pageAccessToken: string) {
+  async getPageDetails(pageId: string, pageAccessToken: string) {
     const response = await axios.get(`${GRAPH_API}/${pageId}`, {
       params: {
-        fields: 'instagram_business_account',
+        fields: 'instagram_business_account,name,id',
         access_token: pageAccessToken,
       },
     })
 
-    return response.data.instagram_business_account as { id: string } | undefined
+    return response.data as {
+      id: string
+      name?: string
+      instagram_business_account?: { id: string }
+    }
+  }
+
+  async getInstagramBusinessAccount(pageId: string, pageAccessToken: string) {
+    const pageDetails = await this.getPageDetails(pageId, pageAccessToken)
+    return pageDetails.instagram_business_account
   }
 
   async getIgProfile(igUserId: string, accessToken: string) {
@@ -170,7 +180,19 @@ export class InstagramClient {
     })
 
     return response.data as {
-      data: Array<{ name: string; values: Array<{ value: number; end_time?: string }> }>
+      data: Array<{
+        name: string
+        values?: Array<{ value: unknown; end_time?: string }>
+        total_value?: {
+          breakdowns?: Array<{
+            dimension_keys?: string[]
+            results?: Array<{
+              dimension_values?: string[]
+              value?: number
+            }>
+          }>
+        }
+      }>
     }
   }
 

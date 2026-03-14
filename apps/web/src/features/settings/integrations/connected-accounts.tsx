@@ -1,9 +1,15 @@
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
+import { useState } from 'react'
+import { toast } from 'sonner'
 import { IntegrationIcon } from './integration-icon'
+import { disconnectInstagramConnection } from './api/disconnect-instagram-connection'
 import { getApiBaseUrl } from './api/get-integrations-catalog'
+import { getInstagramAuthUrl } from './api/get-instagram-auth-url'
+import { setPrimaryInstagramConnection } from './api/set-primary-instagram-connection'
 import { useInstagramConnections } from './hooks/use-instagram-connections'
+import { useAuthStore } from '@/stores/auth-store'
 
 const instagramIconUrl = `${getApiBaseUrl()}/assets/integrations/instagram.svg`
 
@@ -19,8 +25,64 @@ function statusLabel(status: 'CONNECTED' | 'DISCONNECTED' | 'TOKEN_EXPIRED') {
   return 'Disconnected'
 }
 
+function actionLabel(isWorking: boolean, defaultLabel: string) {
+  return isWorking ? 'Working...' : defaultLabel
+}
+
 export function ConnectedAccounts() {
-  const { connections, isLoading, isError } = useInstagramConnections()
+  const { connections, isLoading, isFetching, isError, refetch } = useInstagramConnections()
+  const { auth } = useAuthStore()
+  const userId = auth.user?.accountNo ?? 'ACC001'
+  const [actingConnectionId, setActingConnectionId] = useState<string | null>(null)
+  const [isConnectingAnother, setIsConnectingAnother] = useState(false)
+
+  const handleConnectAnother = async () => {
+    try {
+      setIsConnectingAnother(true)
+      const authUrl = await getInstagramAuthUrl(userId)
+      window.location.href = authUrl
+    } catch {
+      toast.error('Unable to start Instagram connection flow.')
+      setIsConnectingAnother(false)
+    }
+  }
+
+  const handleReconnect = async (connectionId: string) => {
+    try {
+      setActingConnectionId(connectionId)
+      const authUrl = await getInstagramAuthUrl(userId)
+      window.location.href = authUrl
+    } catch {
+      toast.error('Unable to start reconnect flow.')
+      setActingConnectionId(null)
+    }
+  }
+
+  const handleDisconnect = async (connectionId: string, igUserId: string) => {
+    try {
+      setActingConnectionId(connectionId)
+      await disconnectInstagramConnection(userId, igUserId)
+      await refetch()
+      toast.success('Instagram account disconnected.')
+    } catch {
+      toast.error('Unable to disconnect Instagram account.')
+    } finally {
+      setActingConnectionId(null)
+    }
+  }
+
+  const handleSetPrimary = async (connectionId: string, igUserId: string) => {
+    try {
+      setActingConnectionId(connectionId)
+      await setPrimaryInstagramConnection(userId, igUserId)
+      await refetch()
+      toast.success('Active Instagram account updated.')
+    } catch {
+      toast.error('Unable to switch active Instagram account.')
+    } finally {
+      setActingConnectionId(null)
+    }
+  }
 
   if (isLoading) {
     return (
@@ -41,14 +103,32 @@ export function ConnectedAccounts() {
 
   if (connections.length === 0) {
     return (
-      <p className='text-sm text-muted-foreground'>
-        No accounts connected yet.
-      </p>
+      <div className='flex items-center justify-between gap-3 rounded-lg border border-dashed px-4 py-3'>
+        <p className='text-sm text-muted-foreground'>No accounts connected yet.</p>
+        <Button
+          size='sm'
+          onClick={handleConnectAnother}
+          disabled={isConnectingAnother}
+        >
+          {isConnectingAnother ? 'Connecting...' : 'Connect account'}
+        </Button>
+      </div>
     )
   }
 
   return (
-    <ul className='space-y-3'>
+    <div className='space-y-3'>
+      <div className='flex items-center justify-end'>
+        <Button
+          size='sm'
+          variant='outline'
+          onClick={handleConnectAnother}
+          disabled={isConnectingAnother}
+        >
+          {isConnectingAnother ? 'Connecting...' : 'Connect another account'}
+        </Button>
+      </div>
+      <ul className='space-y-3'>
       {connections.map((conn) => (
         <li
           key={conn.id}
@@ -76,19 +156,38 @@ export function ConnectedAccounts() {
           </div>
 
           <div className='flex shrink-0 items-center gap-2'>
+            {conn.isPrimary ? <Badge variant='outline'>Active</Badge> : null}
             <Badge variant={statusVariant(conn.status)}>{statusLabel(conn.status)}</Badge>
-            {conn.status !== 'CONNECTED' ? (
+            {!conn.isPrimary && conn.status === 'CONNECTED' ? (
               <Button
                 size='sm'
-                variant='outline'
-                asChild
+                variant='secondary'
+                onClick={() => handleSetPrimary(conn.id, conn.igUserId)}
+                disabled={actingConnectionId === conn.id || isFetching}
               >
-                <a href={conn.reconnectUrl}>Reconnect</a>
+                {actionLabel(actingConnectionId === conn.id, 'Use this account')}
               </Button>
             ) : null}
+            <Button
+              size='sm'
+              variant='outline'
+              onClick={() => handleReconnect(conn.id)}
+              disabled={actingConnectionId === conn.id || isFetching}
+            >
+              {actionLabel(actingConnectionId === conn.id, 'Reconnect')}
+            </Button>
+            <Button
+              size='sm'
+              variant='destructive'
+              onClick={() => handleDisconnect(conn.id, conn.igUserId)}
+              disabled={actingConnectionId === conn.id || isFetching}
+            >
+              {actionLabel(actingConnectionId === conn.id, 'Disconnect')}
+            </Button>
           </div>
         </li>
       ))}
-    </ul>
+      </ul>
+    </div>
   )
 }

@@ -60,6 +60,7 @@ model InstagramConnection {
   username          String?
   name              String?
   followersCount    Int?
+  isPrimary         Boolean                   @default(false)
   status            InstagramConnectionStatus @default(CONNECTED)
   connectedAt       DateTime                  @default(now())
   updatedAt         DateTime                  @updatedAt

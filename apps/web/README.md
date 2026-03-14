@@ -27,6 +27,7 @@ I've been creating dashboard UIs at work and for my personal projects. I always 
 - 10+ pages
 - Extra custom components
 - RTL support
+- API-driven integrations settings (catalog, connect callback, connected accounts)
 
 <details>
 <summary>Customized Components (click to expand)</summary>
@@ -104,6 +105,21 @@ Start the server
 ```bash
   pnpm run dev
 ```
+
+## Integrations Flow (Settings)
+
+The Settings Integrations page is backend-driven:
+
+1. Fetch catalog:
+  `GET /v1/integrations/catalog?userId=...`
+2. Start Instagram OAuth:
+  `GET /v1/integrations/instagram/auth-url?userId=...`
+3. Callback redirect from API:
+  `/settings/integrations?connected=instagram` or `?error=...`
+4. Connected accounts list:
+  `GET /v1/integrations/instagram/connections?userId=...`
+
+This keeps secrets and provider-specific logic in the API and the web app focused on rendering and user interactions.
 
 ## Sponsoring this project ❤️
 

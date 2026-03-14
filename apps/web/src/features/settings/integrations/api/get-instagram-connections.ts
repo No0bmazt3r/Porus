@@ -10,6 +10,7 @@ const instagramConnectionSchema = z.object({
   username: z.string().nullable(),
   name: z.string().nullable(),
   followersCount: z.number().nullable(),
+  isPrimary: z.boolean(),
   status: z.enum(['CONNECTED', 'DISCONNECTED', 'TOKEN_EXPIRED']),
   connectedAt: z.string(),
   updatedAt: z.string(),

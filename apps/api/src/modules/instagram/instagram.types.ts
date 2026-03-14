@@ -8,7 +8,7 @@ export const oauthStateSchema = z.object({
 
 export const postImageSchema = z.object({
   userId: z.string().min(1),
-  igUserId: z.string().min(1),
+  igUserId: z.string().min(1).optional(),
   imageUrl: z.string().url(),
   caption: z.string().max(2200),
   locationId: z.string().optional(),
@@ -16,7 +16,7 @@ export const postImageSchema = z.object({
 
 export const postVideoSchema = z.object({
   userId: z.string().min(1),
-  igUserId: z.string().min(1),
+  igUserId: z.string().min(1).optional(),
   videoUrl: z.string().url(),
   caption: z.string().max(2200),
   mediaType: z.enum(['VIDEO', 'REELS']).default('VIDEO'),
@@ -31,7 +31,7 @@ export const carouselItemSchema = z.object({
 
 export const postCarouselSchema = z.object({
   userId: z.string().min(1),
-  igUserId: z.string().min(1),
+  igUserId: z.string().min(1).optional(),
   caption: z.string().max(2200),
   items: z.array(carouselItemSchema).min(2).max(10),
 })
@@ -39,7 +39,7 @@ export const postCarouselSchema = z.object({
 export const schedulePostSchema = z
   .object({
     userId: z.string().min(1),
-    igUserId: z.string().min(1),
+    igUserId: z.string().min(1).optional(),
     imageUrl: z.string().url().optional(),
     videoUrl: z.string().url().optional(),
     caption: z.string().max(2200),
@@ -59,7 +59,7 @@ export const accountInsightsQuerySchema = z.object({
 
 export const refreshTokenSchema = z.object({
   userId: z.string().min(1),
-  igUserId: z.string().min(1),
+  igUserId: z.string().min(1).optional(),
 })
 
 export type OauthState = z.infer<typeof oauthStateSchema>

@@ -16,6 +16,7 @@ export function useInstagramConnections() {
   return {
     connections: query.data?.data ?? [],
     isLoading: query.isLoading,
+    isFetching: query.isFetching,
     isError: query.isError,
     refetch: query.refetch,
   }
