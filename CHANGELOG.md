@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.41](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.40...v0.0.41) (2026-03-14)
+
+
+### Features
+
+* **integrations:** instead update after changing the json file ([d5508a1](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/d5508a17f772e341736a0b09c58e12689a4b6420))
+
 ### [0.0.40](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.39...v0.0.40) (2026-03-13)
 
 
