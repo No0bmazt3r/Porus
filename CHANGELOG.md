@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.45](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.44...v0.0.45) (2026-03-16)
+
+
+### Features
+
+* **api:** add instagram token refresh job and media polling ([809598d](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/809598d3a66e4b8ac634c29c073ff6b3f41f1e0e))
+* implement token refresh service and job for Instagram connections ([f18fb87](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/f18fb8706099afc69e37647b6e79919d21b9f7c7))
+
 ### [0.0.44](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.43...v0.0.44) (2026-03-14)
 
 ### [0.0.43](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.42...v0.0.43) (2026-03-14)
