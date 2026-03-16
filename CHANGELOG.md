@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.46](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.45...v0.0.46) (2026-03-16)
+
+
+### Bug Fixes
+
+* **api:** move prisma seed config to prisma.config.ts ([cf5118a](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/cf5118a4b660ade037378e435666c78e44dfdc30))
+
 ### [0.0.45](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.44...v0.0.45) (2026-03-16)
 
 
