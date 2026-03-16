@@ -25,15 +25,27 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
-import { libraryItems } from '@/features/content-library/data/library-items'
-import { type ContentItem } from '@/features/content-library/types/index'
 
-// Corrected import
+type DraftLibraryItem = {
+  id: string
+  title: string
+  caption: string
+  type: 'image' | 'video'
+  gradient: string
+}
 
 type NewPostDialogProps = {
   open: boolean
   onOpenChange: (open: boolean) => void
   initialDate?: Date | null
+  draftItems: DraftLibraryItem[]
+  onSchedule: (payload: {
+    libraryItemId: string
+    date: Date
+    timeLabel: string
+    captionOverride?: string
+  }) => Promise<void>
+  isScheduling: boolean
 }
 
 const timeSlots = [
@@ -59,22 +71,31 @@ export function NewPostDialog({
   open,
   onOpenChange,
   initialDate,
+  draftItems,
+  onSchedule,
+  isScheduling,
 }: NewPostDialogProps) {
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(
     initialDate ?? new Date()
   )
   const [selectedTime, setSelectedTime] = useState<string>('09:00 AM')
   const [selectedPlatform, setSelectedPlatform] = useState<string>('Instagram')
-  const [selectedLibraryItem, setSelectedLibraryItem] = useState<number | null>(
+  const [selectedLibraryItem, setSelectedLibraryItem] = useState<string | null>(
     null
   )
   const [caption, setCaption] = useState('')
 
-  const draftItems = libraryItems.filter((item) => item.status === 'Draft')
+  const handleSchedule = async () => {
+    if (!selectedDate || !selectedLibraryItem) {
+      return
+    }
 
-  const handleSchedule = () => {
-    // Schedule logic here
-    onOpenChange(false)
+    await onSchedule({
+      libraryItemId: selectedLibraryItem,
+      date: selectedDate,
+      timeLabel: selectedTime,
+      captionOverride: caption,
+    })
   }
 
   return (
@@ -122,10 +143,6 @@ export function NewPostDialog({
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value='Instagram'>Instagram</SelectItem>
-                <SelectItem value='TikTok'>TikTok</SelectItem>
-                <SelectItem value='LinkedIn'>LinkedIn</SelectItem>
-                <SelectItem value='Twitter'>Twitter</SelectItem>
-                <SelectItem value='Facebook'>Facebook</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -192,12 +209,17 @@ export function NewPostDialog({
           <Button
             variant='outline'
             className='flex-1'
+            disabled={isScheduling}
             onClick={() => onOpenChange(false)}
           >
             Cancel
           </Button>
-          <Button className='flex-1' onClick={handleSchedule}>
-            Schedule Post
+          <Button
+            className='flex-1'
+            disabled={isScheduling || !selectedDate || !selectedLibraryItem}
+            onClick={() => void handleSchedule()}
+          >
+            {isScheduling ? 'Scheduling...' : 'Schedule Post'}
           </Button>
         </div>
       </DialogContent>
@@ -206,7 +228,7 @@ export function NewPostDialog({
 }
 
 type LibraryItemOptionProps = {
-  item: ContentItem
+  item: DraftLibraryItem
   selected: boolean
   onSelect: () => void
 }

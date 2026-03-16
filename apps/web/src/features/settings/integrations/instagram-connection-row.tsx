@@ -42,7 +42,12 @@ export function InstagramConnectionRow({
     <li className='flex items-center gap-3 rounded-lg border bg-card px-4 py-3'>
       <div className='flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted p-1.5'>
         <IntegrationIcon
-          app={{ name: 'Instagram', connected: connection.status === 'CONNECTED', iconUrl: instagramIconUrl }}
+          app={{
+            name: 'Instagram',
+            connected: connection.status === 'CONNECTED',
+            iconUrl: instagramIconUrl,
+            desc: 'Instagram connection',
+          }}
           className='size-full object-contain'
         />
       </div>

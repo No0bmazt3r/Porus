@@ -2,7 +2,7 @@ import { type ContentItem } from '../types'
 
 export const libraryItems: ContentItem[] = [
   {
-    id: 1,
+    id: '1',
     title: 'Summer Collection Launch',
     caption:
       'Introducing our hottest summer styles. Shop now! 🌞 #Fashion #Summer',
@@ -13,7 +13,7 @@ export const libraryItems: ContentItem[] = [
     size: '2.4 MB',
   },
   {
-    id: 2,
+    id: '2',
     title: 'Behind the Scenes Reel',
     caption: 'Take a peek behind the curtain! Our team in action 🎬',
     platforms: ['TikTok', 'Instagram'],
@@ -23,7 +23,7 @@ export const libraryItems: ContentItem[] = [
     size: '12.1 MB',
   },
   {
-    id: 3,
+    id: '3',
     title: 'Product Feature Post',
     caption: 'New feature drop — your workflow just got 10x easier ⚡',
     platforms: ['LinkedIn', 'Twitter'],
@@ -33,7 +33,7 @@ export const libraryItems: ContentItem[] = [
     size: '1.8 MB',
   },
   {
-    id: 4,
+    id: '4',
     title: 'Customer Testimonial',
     caption: '"This changed everything for us!" — Happy customer ❤️',
     platforms: ['Instagram'],
@@ -43,7 +43,7 @@ export const libraryItems: ContentItem[] = [
     size: '980 KB',
   },
   {
-    id: 5,
+    id: '5',
     title: 'Weekly Tips Carousel',
     caption: '5 tips to level up your social media game this week 👇',
     platforms: ['Instagram', 'LinkedIn'],
@@ -53,7 +53,7 @@ export const libraryItems: ContentItem[] = [
     size: '3.2 MB',
   },
   {
-    id: 6,
+    id: '6',
     title: 'Brand Announcement',
     caption: 'Big news coming your way. Stay tuned! 🔔 #ComingSoon',
     platforms: ['Twitter', 'Facebook'],

@@ -17,7 +17,9 @@ interface LibraryToolbarProps {
   setFilterPlatform: (platform: PlatformFilter) => void
   viewMode: ViewMode
   setViewMode: (mode: ViewMode) => void
-  selected: number[]
+  selected: string[]
+  onDeleteSelected: () => void
+  isDeleting: boolean
 }
 
 export function LibraryToolbar({
@@ -28,6 +30,8 @@ export function LibraryToolbar({
   viewMode,
   setViewMode,
   selected,
+  onDeleteSelected,
+  isDeleting,
 }: LibraryToolbarProps) {
   return (
     <div className='flex items-center justify-between'>
@@ -42,6 +46,7 @@ export function LibraryToolbar({
             <TabsTrigger value='Draft'>Draft</TabsTrigger>
             <TabsTrigger value='Scheduled'>Scheduled</TabsTrigger>
             <TabsTrigger value='Posted'>Posted</TabsTrigger>
+            <TabsTrigger value='Failed'>Failed</TabsTrigger>
           </TabsList>
         </Tabs>
 
@@ -81,6 +86,8 @@ export function LibraryToolbar({
             <Button
               variant='ghost'
               size='sm'
+              onClick={onDeleteSelected}
+              disabled={isDeleting}
               className='h-auto gap-1 border-l border-primary/20 p-0 pl-2 text-xs text-destructive'
             >
               <Trash2 className='size-3' /> Delete

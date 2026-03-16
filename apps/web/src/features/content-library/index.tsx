@@ -1,6 +1,7 @@
 import { Header } from '@/components/layout/header'
 import { Main } from '@/components/layout/main'
 import { ThemeSwitch } from '@/components/theme-switch'
+import { Skeleton } from '@/components/ui/skeleton'
 import { ContentGrid } from './components/content-grid'
 import { ContentList } from './components/content-list'
 import { LibraryHeader } from './components/library-header'
@@ -19,7 +20,13 @@ export function ContentLibrary() {
     setFilterPlatform,
     selected,
     toggleSelect,
+    uploadFiles,
+    deleteSelected,
+    isUploading,
+    isDeleting,
+    isLoading,
     filtered,
+    storageUsedBytes,
   } = useContentLibrary()
 
   return (
@@ -35,7 +42,7 @@ export function ContentLibrary() {
 
         <div className='mt-6 space-y-5'>
           {/* Upload Zone */}
-          <UploadZone />
+          <UploadZone onUpload={uploadFiles} isUploading={isUploading} />
 
           {/* Toolbar */}
           <LibraryToolbar
@@ -46,10 +53,18 @@ export function ContentLibrary() {
             viewMode={viewMode}
             setViewMode={setViewMode}
             selected={selected}
+            onDeleteSelected={() => void deleteSelected()}
+            isDeleting={isDeleting}
           />
 
           {/* Content Grid/List */}
-          {viewMode === 'table' ? (
+          {isLoading ? (
+            <div className='space-y-2'>
+              <Skeleton className='h-20 w-full' />
+              <Skeleton className='h-20 w-full' />
+              <Skeleton className='h-20 w-full' />
+            </div>
+          ) : viewMode === 'table' ? (
             <ContentList
               items={filtered}
               selected={selected}
@@ -65,7 +80,7 @@ export function ContentLibrary() {
           )}
 
           {/* Storage Indicator */}
-          <StorageIndicator />
+          <StorageIndicator usedBytes={storageUsedBytes} />
         </div>
       </Main>
     </>

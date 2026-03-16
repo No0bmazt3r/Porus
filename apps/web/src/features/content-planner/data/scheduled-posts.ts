@@ -2,7 +2,7 @@ import { type ScheduledPost } from '../types/index'
 
 export const scheduledPosts: ScheduledPost[] = [
   {
-    id: 1,
+    id: '1',
     title: 'Product Launch Post',
     time: '09:00 AM',
     platform: 'Instagram',
@@ -10,7 +10,7 @@ export const scheduledPosts: ScheduledPost[] = [
     type: 'image',
   },
   {
-    id: 2,
+    id: '2',
     title: 'Tutorial Video',
     time: '02:30 PM',
     platform: 'TikTok',
@@ -18,7 +18,7 @@ export const scheduledPosts: ScheduledPost[] = [
     type: 'video',
   },
   {
-    id: 3,
+    id: '3',
     title: 'Weekly Newsletter',
     time: '06:00 PM',
     platform: 'LinkedIn',
@@ -26,7 +26,7 @@ export const scheduledPosts: ScheduledPost[] = [
     type: 'image',
   },
   {
-    id: 4,
+    id: '4',
     title: 'Brand Story Reel',
     time: '11:00 AM',
     platform: 'Instagram',
@@ -34,7 +34,7 @@ export const scheduledPosts: ScheduledPost[] = [
     type: 'video',
   },
   {
-    id: 5,
+    id: '5',
     title: 'Promo Banner',
     time: '03:00 PM',
     platform: 'Facebook',
@@ -42,7 +42,7 @@ export const scheduledPosts: ScheduledPost[] = [
     type: 'image',
   },
   {
-    id: 6,
+    id: '6',
     title: 'Q&A Thread',
     time: '07:00 PM',
     platform: 'Twitter',
@@ -50,7 +50,7 @@ export const scheduledPosts: ScheduledPost[] = [
     type: 'image',
   },
   {
-    id: 7,
+    id: '7',
     title: 'Team Spotlight',
     time: '10:00 AM',
     platform: 'LinkedIn',
@@ -58,7 +58,7 @@ export const scheduledPosts: ScheduledPost[] = [
     type: 'image',
   },
   {
-    id: 8,
+    id: '8',
     title: 'March Campaign',
     time: '10:00 AM',
     platform: 'Instagram',
@@ -66,7 +66,7 @@ export const scheduledPosts: ScheduledPost[] = [
     type: 'image',
   },
   {
-    id: 9,
+    id: '9',
     title: 'Spring Sale',
     time: '02:00 PM',
     platform: 'Facebook',

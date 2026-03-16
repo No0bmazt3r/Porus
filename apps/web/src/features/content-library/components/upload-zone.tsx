@@ -1,10 +1,21 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Upload } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 
-export function UploadZone() {
+type UploadZoneProps = {
+  onUpload: (files: File[]) => Promise<void>
+  isUploading: boolean
+}
+
+export function UploadZone({ onUpload, isUploading }: UploadZoneProps) {
   const [dragging, setDragging] = useState(false)
+  const fileInputRef = useRef<HTMLInputElement | null>(null)
+
+  const uploadFiles = async (fileList: FileList | null) => {
+    if (!fileList || fileList.length === 0) return
+    await onUpload(Array.from(fileList))
+  }
 
   return (
     <div
@@ -16,6 +27,7 @@ export function UploadZone() {
       onDrop={(e) => {
         e.preventDefault()
         setDragging(false)
+        void uploadFiles(e.dataTransfer.files)
       }}
       className={cn(
         'flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed p-8 text-center transition-all',
@@ -39,7 +51,24 @@ export function UploadZone() {
         Supports JPG, PNG, GIF · MP4 for Pro users
       </p>
       <div className='mt-4 flex items-center gap-3'>
-        <Button size='sm'>Browse Files</Button>
+        <input
+          ref={fileInputRef}
+          type='file'
+          className='hidden'
+          multiple
+          accept='image/jpeg,image/png,image/gif,image/webp,video/mp4,video/quicktime'
+          onChange={(event) => {
+            void uploadFiles(event.target.files)
+            event.currentTarget.value = ''
+          }}
+        />
+        <Button
+          size='sm'
+          disabled={isUploading}
+          onClick={() => fileInputRef.current?.click()}
+        >
+          {isUploading ? 'Uploading...' : 'Browse Files'}
+        </Button>
         <span className='text-xs text-muted-foreground'>or paste a URL</span>
       </div>
     </div>

@@ -1,11 +1,12 @@
 export type ScheduledPost = {
-  id: number
+  id: string
   title: string
   time: string
   platform: 'Instagram' | 'TikTok' | 'LinkedIn' | 'Twitter' | 'Facebook'
   date: Date
   type: 'image' | 'video'
-  libraryItemId?: number
+  libraryItemId?: string
+  status?: 'PENDING' | 'PROCESSING' | 'DONE' | 'FAILED' | 'CANCELLED'
 }
 
 export const platformColors: Record<ScheduledPost['platform'], string> = {

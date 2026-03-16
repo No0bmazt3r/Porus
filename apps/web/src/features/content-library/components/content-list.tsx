@@ -34,8 +34,8 @@ function PlatformBadge({ platform }: PlatformBadgeProps) {
 
 type ContentListProps = {
   items: ContentItem[]
-  selected: number[]
-  onToggleSelect: (id: number) => void
+  selected: string[]
+  onToggleSelect: (id: string) => void
 }
 
 export function ContentList({

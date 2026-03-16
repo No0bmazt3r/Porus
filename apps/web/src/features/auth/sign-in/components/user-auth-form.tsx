@@ -44,7 +44,7 @@ export function UserAuthForm({
   const { auth } = useAuthStore()
 
   const form = useForm<z.infer<typeof formSchema>>({
-    resolver: zodResolver(formSchema),
+    resolver: zodResolver(formSchema as never),
     defaultValues: {
       email: '',
       password: '',

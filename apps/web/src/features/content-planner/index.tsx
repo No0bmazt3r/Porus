@@ -17,6 +17,12 @@ export function ContentPlanner() {
     setSelectedDate,
     showNewPost,
     setShowNewPost,
+    posts,
+    draftItems,
+    isScheduling,
+    isCancelling,
+    schedulePost,
+    cancelPost,
   } = useContentPlanner()
 
   return (
@@ -37,15 +43,19 @@ export function ContentPlanner() {
         {/* Calendar + Side Panel */}
         <div className='mt-6 flex gap-5'>
           <CalendarGrid
+            posts={posts}
             currentMonth={currentMonth}
             onMonthChange={setCurrentMonth}
             selectedDate={selectedDate}
             onSelectDate={setSelectedDate}
           />
           <SidePanel
+            posts={posts}
             selectedDate={selectedDate}
             currentMonth={currentMonth}
             onNewPost={() => setShowNewPost(true)}
+            onCancelPost={(postId) => void cancelPost(postId)}
+            isCancelling={isCancelling}
           />
         </div>
       </Main>
@@ -54,6 +64,9 @@ export function ContentPlanner() {
         open={showNewPost}
         onOpenChange={setShowNewPost}
         initialDate={selectedDate}
+        draftItems={draftItems}
+        onSchedule={schedulePost}
+        isScheduling={isScheduling}
       />
     </>
   )

@@ -8,7 +8,7 @@ import {
 
 export function useNotificationsForm() {
   const form = useForm<NotificationsFormValues>({
-    resolver: zodResolver(notificationsFormSchema),
+    resolver: zodResolver(notificationsFormSchema as never),
     defaultValues,
   })
 
