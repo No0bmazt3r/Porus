@@ -40,7 +40,8 @@ cp apps/api/.env.example apps/api/.env
 pnpm db:up
 
 # 3) Run migrations and seed integrations catalog
-pnpm db:migrate --name init
+# Apply all existing Prisma migrations, including Instagram token refresh fields.
+pnpm db:migrate
 pnpm db:seed
 
 # 4) Start API
@@ -61,6 +62,12 @@ Instagram auth URL endpoint:
 ```text
 GET http://localhost:4000/v1/integrations/instagram/auth-url?userId=ACC001
 ```
+
+Instagram backend notes:
+
+- Starting the API also starts the Instagram background token refresh job.
+- The refresh job runs daily at `03:00 UTC` and refreshes stored long-lived user tokens nearing expiry.
+- Existing Instagram connections created before the token refresh migration should reconnect once through OAuth so `encryptedUserToken` and `userTokenExpiresAt` are populated.
 
 ---
 

@@ -25,7 +25,7 @@ Backend service for Porus integrations and future domain APIs.
 4. Generate Prisma client and migrate:
 
    pnpm --filter @porus/api prisma:generate
-   pnpm --filter @porus/api prisma:migrate --name init
+   pnpm --filter @porus/api prisma:migrate
 
 5. Seed providers:
 
@@ -34,6 +34,18 @@ Backend service for Porus integrations and future domain APIs.
 6. Run API:
 
    pnpm --filter @porus/api dev
+
+## Runtime Notes
+
+- Booting the API also starts the Instagram token refresh cron job.
+- The cron job runs every day at `03:00 UTC`.
+- The job refreshes long-lived Instagram user tokens stored on connections before expiry.
+- Existing Instagram connections created before the token-refresh migration should reconnect once so the new `encryptedUserToken` and `userTokenExpiresAt` fields are backfilled.
+
+## Database Notes
+
+- Apply Prisma migrations before running the API so the Instagram connection schema matches the code.
+- The token refresh update adds `encryptedUserToken`, `userTokenExpiresAt`, and the `REFRESH_FAILED` connection status.
 
 ## Endpoint
 
