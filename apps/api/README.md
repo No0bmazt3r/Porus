@@ -100,3 +100,9 @@ Once seeded, the settings integrations page and dashboard consume the new provid
    GET `/v1/integrations/instagram/debug/last-oauth?userId=ACC001`
 
 The debug snapshot helps verify whether Meta returned pages and whether each page includes `instagram_business_account`.
+
+## QA Checklist
+
+For manual QA of the new content pipeline endpoints and worker flow, use:
+
+- `docs/API_TEST_CHECKLIST.md`

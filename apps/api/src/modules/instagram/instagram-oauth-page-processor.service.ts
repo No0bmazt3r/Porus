@@ -9,7 +9,7 @@ type SavedConnection = { igUserId: string; pageId: string; pageName: string }
 
 type LongLivedUserToken = {
   accessToken: string
-  expiresAt: Date
+  expiresAt: Date | null
 }
 
 type ProcessResult = {

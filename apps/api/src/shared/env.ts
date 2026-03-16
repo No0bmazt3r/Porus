@@ -14,6 +14,15 @@ const envSchema = z.object({
   TOKEN_ENCRYPTION_KEY: z.string().regex(/^[a-fA-F0-9]{64}$/),
   INSTAGRAM_GRAPH_API_VERSION: z.string().default('v25.0'),
   INSTAGRAM_GRAPH_API_BASE: z.string().url().default('https://graph.facebook.com/v25.0'),
+  MINIO_ENDPOINT: z.string().min(1).default('localhost'),
+  MINIO_PORT: z.coerce.number().int().positive().default(9000),
+  MINIO_USE_SSL: z.coerce.boolean().default(false),
+  MINIO_ACCESS_KEY: z.string().min(1),
+  MINIO_SECRET_KEY: z.string().min(1),
+  MINIO_BUCKET: z.string().min(1).default('porus-media'),
+  MINIO_PUBLIC_BASE_URL: z.string().url().default('http://localhost:9000'),
+  REDIS_URL: z.string().url().default('redis://localhost:6379'),
+  PUBLISH_PRESIGN_TTL_SECONDS: z.coerce.number().int().positive().default(3600),
 })
 
 const parsed = envSchema.safeParse(process.env)

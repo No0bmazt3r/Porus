@@ -1,0 +1,117 @@
+import { createId } from '@paralleldrive/cuid2'
+import type { IMediaRepository, IMinioClient } from '../../interfaces/media.interfaces.js'
+import { env } from '../../shared/env.js'
+
+const PLAN_LIMITS: Record<'free' | 'pro' | 'enterprise', number> = {
+  free: 500 * 1024 * 1024,
+  pro: 10 * 1024 * 1024 * 1024,
+  enterprise: Number.POSITIVE_INFINITY,
+}
+
+export class MediaService {
+  constructor(
+    private readonly minioClient: IMinioClient,
+    private readonly repository: IMediaRepository
+  ) {}
+
+  async getPresignedUpload(
+    userId: string,
+    plan: 'free' | 'pro' | 'enterprise',
+    filename: string,
+    mimeType: string,
+    size: number
+  ) {
+    await this.enforceQuota(userId, plan, size)
+    this.validateMimeType(plan, mimeType)
+
+    const ext = filename.split('.').pop() ?? 'bin'
+    const key = `users/${userId}/${createId()}.${ext}`
+    const presignedUrl = await this.minioClient.presignPut(key, mimeType, 300)
+
+    const asset = await this.repository.create({
+      userId,
+      key,
+      filename,
+      mimeType,
+      size,
+      bucketName: env.MINIO_BUCKET,
+      status: 'UPLOADING',
+    })
+
+    return {
+      assetId: asset.id,
+      presignedUrl,
+      key,
+    }
+  }
+
+  async listAssets(userId: string) {
+    return this.repository.findByUserId(userId)
+  }
+
+  async confirmUpload(assetId: string, userId: string) {
+    const asset = await this.repository.findById(assetId)
+
+    if (!asset || asset.userId !== userId) {
+      throw new Error('Asset not found')
+    }
+
+    const exists = await this.minioClient.objectExists(asset.key)
+    if (!exists) {
+      throw new Error('Object not found in storage')
+    }
+
+    return this.repository.updateStatus(asset.id, 'READY')
+  }
+
+  async deleteAsset(assetId: string, userId: string) {
+    const asset = await this.repository.findById(assetId)
+
+    if (!asset || asset.userId !== userId) {
+      throw new Error('Asset not found')
+    }
+
+    await this.minioClient.deleteObject(asset.key)
+    await this.repository.softDelete(asset.id)
+  }
+
+  async getPresignedDownload(key: string): Promise<string> {
+    return this.minioClient.presignGet(key, env.PUBLISH_PRESIGN_TTL_SECONDS)
+  }
+
+  private async enforceQuota(
+    userId: string,
+    plan: 'free' | 'pro' | 'enterprise',
+    incomingSize: number
+  ) {
+    const used = await this.repository.sumSizeByUserId(userId)
+    const limit = PLAN_LIMITS[plan]
+
+    if (used + incomingSize > limit) {
+      throw Object.assign(new Error('Storage quota exceeded'), { statusCode: 403 })
+    }
+  }
+
+  private validateMimeType(plan: 'free' | 'pro' | 'enterprise', mimeType: string) {
+    if (mimeType.startsWith('video/') && plan === 'free') {
+      throw Object.assign(new Error('Video uploads require Pro or Enterprise'), {
+        statusCode: 403,
+      })
+    }
+
+    const allowed = new Set([
+      'image/jpeg',
+      'image/png',
+      'image/gif',
+      'image/webp',
+      'video/mp4',
+      'video/quicktime',
+    ])
+
+    if (!allowed.has(mimeType)) {
+      throw Object.assign(new Error(`Unsupported file type: ${mimeType}`), {
+        statusCode: 422,
+      })
+    }
+  }
+}

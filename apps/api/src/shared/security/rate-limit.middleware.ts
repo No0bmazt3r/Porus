@@ -19,3 +19,9 @@ export const authRateLimiter = createLimiter(
   20,
   'Too many auth requests. Please try again later.'
 )
+
+export const generalRateLimiter = createLimiter(
+  1,
+  60,
+  'Too many requests. Please slow down.'
+)
