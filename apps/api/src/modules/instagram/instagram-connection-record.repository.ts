@@ -7,8 +7,10 @@ export class InstagramConnectionRecordRepository {
     pageId: string
     pageName?: string
     encryptedToken: string
+    encryptedUserToken?: string
     tokenType: 'USER' | 'PAGE'
     tokenExpiresAt: Date | null
+    userTokenExpiresAt?: Date | null
     username?: string
     name?: string
     followersCount?: number
@@ -30,8 +32,10 @@ export class InstagramConnectionRecordRepository {
           pageId: input.pageId,
           pageName: input.pageName,
           encryptedToken: input.encryptedToken,
+          encryptedUserToken: input.encryptedUserToken,
           tokenType: input.tokenType,
           tokenExpiresAt: input.tokenExpiresAt,
+          userTokenExpiresAt: input.userTokenExpiresAt,
           username: input.username,
           name: input.name,
           followersCount: input.followersCount,
@@ -44,8 +48,10 @@ export class InstagramConnectionRecordRepository {
           pageId: input.pageId,
           pageName: input.pageName,
           encryptedToken: input.encryptedToken,
+          encryptedUserToken: input.encryptedUserToken,
           tokenType: input.tokenType,
           tokenExpiresAt: input.tokenExpiresAt,
+          userTokenExpiresAt: input.userTokenExpiresAt,
           username: input.username,
           name: input.name,
           followersCount: input.followersCount,
@@ -86,7 +92,7 @@ export class InstagramConnectionRecordRepository {
     igUserId: string
     encryptedToken: string
     tokenExpiresAt: Date | null
-    status: 'CONNECTED' | 'DISCONNECTED' | 'TOKEN_EXPIRED'
+    status: 'CONNECTED' | 'DISCONNECTED' | 'TOKEN_EXPIRED' | 'REFRESH_FAILED'
   }) {
     return prisma.instagramConnection.update({
       where: {
@@ -100,6 +106,52 @@ export class InstagramConnectionRecordRepository {
         tokenExpiresAt: input.tokenExpiresAt,
         status: input.status,
       },
+    })
+  }
+
+  findConnectionsExpiringSoon(withinDays: number) {
+    const threshold = new Date(Date.now() + withinDays * 24 * 60 * 60 * 1000)
+
+    return prisma.instagramConnection.findMany({
+      where: {
+        encryptedUserToken: { not: null },
+        userTokenExpiresAt: {
+          not: null,
+          lte: threshold,
+        },
+        status: {
+          in: ['CONNECTED', 'REFRESH_FAILED'],
+        },
+      },
+      orderBy: {
+        userTokenExpiresAt: 'asc',
+      },
+    })
+  }
+
+  updateUserTokenByConnectionId(input: {
+    id: string
+    encryptedUserToken: string
+    userTokenExpiresAt: Date
+    status: 'CONNECTED' | 'TOKEN_EXPIRED' | 'REFRESH_FAILED'
+  }) {
+    return prisma.instagramConnection.update({
+      where: { id: input.id },
+      data: {
+        encryptedUserToken: input.encryptedUserToken,
+        userTokenExpiresAt: input.userTokenExpiresAt,
+        status: input.status,
+      },
+    })
+  }
+
+  updateStatusByConnectionId(
+    id: string,
+    status: 'CONNECTED' | 'DISCONNECTED' | 'TOKEN_EXPIRED' | 'REFRESH_FAILED'
+  ) {
+    return prisma.instagramConnection.update({
+      where: { id },
+      data: { status },
     })
   }
 }

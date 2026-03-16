@@ -1,5 +1,6 @@
 import { Router } from 'express'
 import { env } from '../../../shared/env.js'
+import { authRateLimiter } from '../../../shared/security/rate-limit.middleware.js'
 import { InstagramService } from '../instagram.service.js'
 import {
   authUrlQuerySchema,
@@ -12,7 +13,7 @@ const webOrigin = env.WEB_ORIGIN.replace(/\/$/, '')
 export function createInstagramAuthRouter(service: InstagramService) {
   const router = Router()
 
-  router.get('/v1/integrations/instagram/auth-url', (req, res, next) => {
+  router.get('/v1/integrations/instagram/auth-url', authRateLimiter, (req, res, next) => {
     try {
       const query = authUrlQuerySchema.parse(req.query)
       const authUrl = service.createAuthUrl(query.userId, query.redirectTo)
@@ -28,7 +29,7 @@ export function createInstagramAuthRouter(service: InstagramService) {
     }
   })
 
-  router.get('/v1/integrations/instagram/callback', async (req, res) => {
+  router.get('/v1/integrations/instagram/callback', authRateLimiter, async (req, res) => {
     try {
       const query = callbackQuerySchema.parse(req.query)
 

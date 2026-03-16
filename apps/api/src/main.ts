@@ -5,9 +5,10 @@ import { ZodError } from 'zod'
 import { env } from './shared/env.js'
 import { healthRouter } from './modules/health/health.controller.js'
 import { createIntegrationModuleRouter } from './modules/integrations/integration.module.js'
-import { createInstagramModuleRouter } from './modules/instagram/instagram.module.js'
+import { createInstagramModule } from './modules/instagram/instagram.module.js'
 
 const app = express()
+const instagramModule = createInstagramModule()
 
 const allowedOrigins = new Set([
   env.WEB_ORIGIN,
@@ -33,7 +34,7 @@ app.use('/assets', express.static(resolve(process.cwd(), 'public')))
 
 app.use(healthRouter)
 app.use(createIntegrationModuleRouter())
-app.use(createInstagramModuleRouter())
+app.use(instagramModule.router)
 
 app.use((error: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
   if (error instanceof ZodError) {
@@ -64,5 +65,6 @@ app.use((error: unknown, _req: express.Request, res: express.Response, _next: ex
 })
 
 app.listen(env.PORT, () => {
+  instagramModule.startBackgroundJobs()
   console.log(`API server running on port ${env.PORT}`)
 })

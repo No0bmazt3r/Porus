@@ -1,5 +1,5 @@
 import { InstagramClient } from './instagram.client.js'
-import { InstagramMediaContainerService } from './instagram-media-container.service.js'
+import { InstagramMediaPollingService } from './instagram-media-polling.service.js'
 import { InstagramPostPublishingService } from './instagram-post-publishing.service.js'
 import { InstagramPostSchedulingService } from './instagram-post-scheduling.service.js'
 import { InstagramRepository } from './instagram.repository.js'
@@ -15,17 +15,17 @@ export class InstagramPublishingService {
   private readonly postSchedulingService: InstagramPostSchedulingService
 
   constructor(repository: InstagramRepository, client: InstagramClient) {
-    const mediaContainerService = new InstagramMediaContainerService(client)
+    const mediaPollingService = new InstagramMediaPollingService(client)
 
     this.postPublishingService = new InstagramPostPublishingService(
       repository,
       client,
-      mediaContainerService
+      mediaPollingService
     )
     this.postSchedulingService = new InstagramPostSchedulingService(
       repository,
       client,
-      mediaContainerService
+      mediaPollingService
     )
   }
 

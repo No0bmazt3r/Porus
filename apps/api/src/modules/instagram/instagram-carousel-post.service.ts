@@ -1,6 +1,6 @@
 import { parseInstagramError } from './instagram.error.js'
 import { InstagramClient } from './instagram.client.js'
-import { InstagramMediaContainerService } from './instagram-media-container.service.js'
+import { InstagramMediaPollingService, carouselMediaPollingOptions } from './instagram-media-polling.service.js'
 import { InstagramRepository } from './instagram.repository.js'
 import { type PostCarouselInput } from './instagram.types.js'
 import { resolveAccessContext } from './instagram-access.js'
@@ -9,7 +9,7 @@ export class InstagramCarouselPostService {
   constructor(
     private readonly repository: InstagramRepository,
     private readonly client: InstagramClient,
-    private readonly mediaContainerService: InstagramMediaContainerService
+    private readonly mediaPollingService: InstagramMediaPollingService
   ) {}
 
   async postCarousel(input: PostCarouselInput) {
@@ -34,7 +34,9 @@ export class InstagramCarouselPostService {
       }
 
       await Promise.all(
-        childIds.map((id) => this.mediaContainerService.waitForContainer(id, accessToken, 20, 5000))
+        childIds.map((id) =>
+          this.mediaPollingService.waitForContainer(id, accessToken, carouselMediaPollingOptions)
+        )
       )
 
       const parent = await this.client.createMediaContainer(connection.igUserId, {

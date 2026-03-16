@@ -1,6 +1,6 @@
 import { parseInstagramError } from './instagram.error.js'
 import { InstagramClient } from './instagram.client.js'
-import { InstagramMediaContainerService } from './instagram-media-container.service.js'
+import { InstagramMediaPollingService, longRunningMediaPollingOptions } from './instagram-media-polling.service.js'
 import { InstagramRepository } from './instagram.repository.js'
 import { type PostVideoInput } from './instagram.types.js'
 import { resolveAccessContext } from './instagram-access.js'
@@ -9,7 +9,7 @@ export class InstagramVideoPostService {
   constructor(
     private readonly repository: InstagramRepository,
     private readonly client: InstagramClient,
-    private readonly mediaContainerService: InstagramMediaContainerService
+    private readonly mediaPollingService: InstagramMediaPollingService
   ) {}
 
   async postVideo(input: PostVideoInput) {
@@ -31,7 +31,11 @@ export class InstagramVideoPostService {
         access_token: accessToken,
       })
 
-      await this.mediaContainerService.waitForContainer(container.id, accessToken, 30, 10000)
+      await this.mediaPollingService.waitForContainer(
+        container.id,
+        accessToken,
+        longRunningMediaPollingOptions
+      )
       const published = await this.client.publishMedia(connection.igUserId, container.id, accessToken)
       const mediaDetails = await this.client.getMediaDetails(published.id, accessToken)
 

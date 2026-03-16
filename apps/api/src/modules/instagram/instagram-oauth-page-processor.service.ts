@@ -7,6 +7,11 @@ type FacebookPage = Awaited<ReturnType<InstagramClient['listFacebookPages']>>[nu
 
 type SavedConnection = { igUserId: string; pageId: string; pageName: string }
 
+type LongLivedUserToken = {
+  accessToken: string
+  expiresAt: Date
+}
+
 type ProcessResult = {
   pageLookup: LastOauthDebugSnapshot['pageLookups'][number]
   savedConnection: SavedConnection | null
@@ -18,7 +23,11 @@ export class InstagramOauthPageProcessorService {
     private readonly client: InstagramClient
   ) {}
 
-  async processPage(userId: string, page: FacebookPage): Promise<ProcessResult> {
+  async processPage(
+    userId: string,
+    page: FacebookPage,
+    longLivedUserToken: LongLivedUserToken
+  ): Promise<ProcessResult> {
     console.info('[instagram] inspecting page', {
       userId,
       pageId: page.id,
@@ -62,8 +71,10 @@ export class InstagramOauthPageProcessorService {
       pageId: page.id,
       pageName: page.name,
       encryptedToken: encryptToken(page.access_token),
+      encryptedUserToken: encryptToken(longLivedUserToken.accessToken),
       tokenType: 'PAGE',
       tokenExpiresAt: null,
+      userTokenExpiresAt: longLivedUserToken.expiresAt,
       username: profile.username,
       name: profile.name,
       followersCount: profile.followers_count,

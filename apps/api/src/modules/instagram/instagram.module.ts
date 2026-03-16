@@ -2,11 +2,19 @@ import { createInstagramRouter } from './instagram.controller.js'
 import { InstagramClient } from './instagram.client.js'
 import { InstagramRepository } from './instagram.repository.js'
 import { InstagramService } from './instagram.service.js'
+import { scheduleInstagramTokenRefreshJob } from './instagram-token-refresh.job.js'
+import { InstagramTokenRefreshService } from './instagram-token-refresh.service.js'
 
-export function createInstagramModuleRouter() {
+export function createInstagramModule() {
   const repository = new InstagramRepository()
   const client = new InstagramClient()
   const service = new InstagramService(repository, client)
+  const tokenRefreshService = new InstagramTokenRefreshService(repository, client)
 
-  return createInstagramRouter(service)
+  return {
+    router: createInstagramRouter(service),
+    startBackgroundJobs() {
+      scheduleInstagramTokenRefreshJob(tokenRefreshService)
+    },
+  }
 }

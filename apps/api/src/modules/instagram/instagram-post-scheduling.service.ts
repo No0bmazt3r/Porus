@@ -1,6 +1,6 @@
 import { parseInstagramError } from './instagram.error.js'
 import { InstagramClient } from './instagram.client.js'
-import { InstagramMediaContainerService } from './instagram-media-container.service.js'
+import { InstagramMediaPollingService, longRunningMediaPollingOptions } from './instagram-media-polling.service.js'
 import { InstagramRepository } from './instagram.repository.js'
 import { type SchedulePostInput } from './instagram.types.js'
 import { resolveAccessContext } from './instagram-access.js'
@@ -9,7 +9,7 @@ export class InstagramPostSchedulingService {
   constructor(
     private readonly repository: InstagramRepository,
     private readonly client: InstagramClient,
-    private readonly mediaContainerService: InstagramMediaContainerService
+    private readonly mediaPollingService: InstagramMediaPollingService
   ) {}
 
   private validateScheduledAt(scheduledAt: Date) {
@@ -42,7 +42,11 @@ export class InstagramPostSchedulingService {
         access_token: accessToken,
       })
 
-      await this.mediaContainerService.waitForContainer(container.id, accessToken, 30, 5000)
+      await this.mediaPollingService.waitForContainer(
+        container.id,
+        accessToken,
+        longRunningMediaPollingOptions
+      )
       const published = await this.client.publishMedia(
         connection.igUserId,
         container.id,

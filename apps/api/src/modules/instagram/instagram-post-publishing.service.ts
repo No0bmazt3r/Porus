@@ -1,7 +1,7 @@
 import { InstagramCarouselPostService } from './instagram-carousel-post.service.js'
 import { InstagramClient } from './instagram.client.js'
 import { InstagramImagePostService } from './instagram-image-post.service.js'
-import { InstagramMediaContainerService } from './instagram-media-container.service.js'
+import { InstagramMediaPollingService } from './instagram-media-polling.service.js'
 import { InstagramVideoPostService } from './instagram-video-post.service.js'
 import { InstagramRepository } from './instagram.repository.js'
 import {
@@ -18,11 +18,11 @@ export class InstagramPostPublishingService {
   constructor(
     repository: InstagramRepository,
     client: InstagramClient,
-    mediaContainerService: InstagramMediaContainerService
+    mediaPollingService: InstagramMediaPollingService
   ) {
-    this.imagePostService = new InstagramImagePostService(repository, client, mediaContainerService)
-    this.videoPostService = new InstagramVideoPostService(repository, client, mediaContainerService)
-    this.carouselPostService = new InstagramCarouselPostService(repository, client, mediaContainerService)
+    this.imagePostService = new InstagramImagePostService(repository, client, mediaPollingService)
+    this.videoPostService = new InstagramVideoPostService(repository, client, mediaPollingService)
+    this.carouselPostService = new InstagramCarouselPostService(repository, client, mediaPollingService)
   }
 
   async postImage(input: PostImageInput) {

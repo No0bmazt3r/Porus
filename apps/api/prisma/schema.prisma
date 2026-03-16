@@ -27,6 +27,7 @@ enum InstagramConnectionStatus {
   CONNECTED
   DISCONNECTED
   TOKEN_EXPIRED
+  REFRESH_FAILED
 }
 
 enum InstagramTokenType {
@@ -55,8 +56,10 @@ model InstagramConnection {
   pageId            String
   pageName          String?
   encryptedToken    String
+  encryptedUserToken String?
   tokenType         InstagramTokenType        @default(PAGE)
   tokenExpiresAt    DateTime?
+  userTokenExpiresAt DateTime?
   username          String?
   name              String?
   followersCount    Int?
@@ -70,6 +73,7 @@ model InstagramConnection {
 
   @@unique([userId, igUserId])
   @@index([igUserId])
+  @@index([status, userTokenExpiresAt])
   @@map("instagram_connections")
 }
 

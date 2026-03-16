@@ -31,6 +31,7 @@ export class InstagramOauthCallbackService {
 
     const longToken = await this.fetchLongLivedToken(code)
     const pages = await this.client.listFacebookPages(longToken.access_token)
+    const userTokenExpiresAt = new Date(Date.now() + longToken.expires_in * 1000)
     const pageLookups: LastOauthDebugSnapshot['pageLookups'] = []
 
     console.info('[instagram] pages fetched', {
@@ -42,7 +43,10 @@ export class InstagramOauthCallbackService {
     const savedConnections: Array<{ igUserId: string; pageId: string; pageName: string }> = []
 
     for (const page of pages) {
-      const result = await this.pageProcessor.processPage(state.userId, page)
+      const result = await this.pageProcessor.processPage(state.userId, page, {
+        accessToken: longToken.access_token,
+        expiresAt: userTokenExpiresAt,
+      })
       pageLookups.push(result.pageLookup)
       if (result.savedConnection) {
         savedConnections.push(result.savedConnection)

@@ -1,5 +1,5 @@
 import { env } from '../../shared/env.js'
-import { encryptToken } from '../../shared/security/token-cipher.js'
+import { decryptToken, encryptToken } from '../../shared/security/token-cipher.js'
 import { parseInstagramError } from './instagram.error.js'
 import { InstagramClient } from './instagram.client.js'
 import { InstagramRepository } from './instagram.repository.js'
@@ -19,22 +19,24 @@ export class InstagramConnectionManagementService {
   async refreshToken(userId: string, igUserId?: string) {
     try {
       const { connection, accessToken } = await resolveAccessContext(this.repository, userId, igUserId)
-      const refreshed = await this.client.refreshLongLivedToken(accessToken)
+      const refreshToken = connection.encryptedUserToken
+        ? decryptToken(connection.encryptedUserToken)
+        : accessToken
+      const refreshed = await this.client.refreshLongLivedToken(refreshToken)
 
-      const tokenExpiresAt = new Date(Date.now() + refreshed.expires_in * 1000)
+      const userTokenExpiresAt = new Date(Date.now() + refreshed.expires_in * 1000)
 
-      await this.repository.updateConnectionToken({
-        userId,
-        igUserId: connection.igUserId,
-        encryptedToken: encryptToken(refreshed.access_token),
-        tokenExpiresAt,
+      await this.repository.updateUserTokenByConnectionId({
+        id: connection.id,
+        encryptedUserToken: encryptToken(refreshed.access_token),
+        userTokenExpiresAt,
         status: 'CONNECTED',
       })
 
       return {
         userId,
         igUserId: connection.igUserId,
-        tokenExpiresAt: tokenExpiresAt.toISOString(),
+        tokenExpiresAt: userTokenExpiresAt.toISOString(),
       }
     } catch (error) {
       throw new Error(parseInstagramError(error))

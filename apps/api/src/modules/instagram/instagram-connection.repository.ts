@@ -11,8 +11,10 @@ export class InstagramConnectionRepository {
     pageId: string
     pageName?: string
     encryptedToken: string
+    encryptedUserToken?: string
     tokenType: 'USER' | 'PAGE'
     tokenExpiresAt: Date | null
+    userTokenExpiresAt?: Date | null
     username?: string
     name?: string
     followersCount?: number
@@ -37,9 +39,29 @@ export class InstagramConnectionRepository {
     igUserId: string
     encryptedToken: string
     tokenExpiresAt: Date | null
-    status: 'CONNECTED' | 'DISCONNECTED' | 'TOKEN_EXPIRED'
+    status: 'CONNECTED' | 'DISCONNECTED' | 'TOKEN_EXPIRED' | 'REFRESH_FAILED'
   }) {
     return this.recordRepository.updateConnectionToken(input)
+  }
+
+  findConnectionsExpiringSoon(withinDays: number) {
+    return this.recordRepository.findConnectionsExpiringSoon(withinDays)
+  }
+
+  updateUserTokenByConnectionId(input: {
+    id: string
+    encryptedUserToken: string
+    userTokenExpiresAt: Date
+    status: 'CONNECTED' | 'TOKEN_EXPIRED' | 'REFRESH_FAILED'
+  }) {
+    return this.recordRepository.updateUserTokenByConnectionId(input)
+  }
+
+  updateStatusByConnectionId(
+    id: string,
+    status: 'CONNECTED' | 'DISCONNECTED' | 'TOKEN_EXPIRED' | 'REFRESH_FAILED'
+  ) {
+    return this.recordRepository.updateStatusByConnectionId(id, status)
   }
 
   disconnectConnection(userId: string, igUserId: string) {
