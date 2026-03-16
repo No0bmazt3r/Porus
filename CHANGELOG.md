@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.48](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.47...v0.0.48) (2026-03-16)
+
+
+### Features
+
+* **web:** integrate content library and planner with backend APIs ([dabac01](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/dabac01b785225c9fd5caa9a4b7a4b637f995ee7))
+
 ### [0.0.47](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.46...v0.0.47) (2026-03-16)
 
 
