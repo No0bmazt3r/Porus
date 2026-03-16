@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.47](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.46...v0.0.47) (2026-03-16)
+
+
+### Features
+
+* **api:** add content library, scheduler, and publish worker pipeline ([43aa3ea](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/43aa3ea7f186f77a213c7878d23c66f482d3af1e))
+
 ### [0.0.46](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.45...v0.0.46) (2026-03-16)
 
 

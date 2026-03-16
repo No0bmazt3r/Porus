@@ -1,7 +1,7 @@
 {
   "name": "porus-monorepo",
   "private": true,
-  "version": "0.0.46",
+  "version": "0.0.47",
   "scripts": {
     "dev": "fuser -k 4000/tcp 2>/dev/null; turbo run dev",
     "build": "turbo run build",
