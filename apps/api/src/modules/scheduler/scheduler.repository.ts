@@ -31,11 +31,38 @@ export class SchedulerRepository implements ISchedulerRepository {
     })
   }
 
+  async findDuePending(limit: number, now: Date): Promise<ScheduledPost[]> {
+    return prisma.scheduledPost.findMany({
+      where: {
+        status: 'PENDING',
+        scheduledAt: {
+          lte: now,
+        },
+      },
+      orderBy: { scheduledAt: 'asc' },
+      take: limit,
+    })
+  }
+
   async update(id: string, data: Partial<ScheduledPost>): Promise<ScheduledPost> {
     return prisma.scheduledPost.update({
       where: { id },
       data,
     })
+  }
+
+  async claimPending(id: string): Promise<boolean> {
+    const result = await prisma.scheduledPost.updateMany({
+      where: {
+        id,
+        status: 'PENDING',
+      },
+      data: {
+        status: 'PROCESSING',
+      },
+    })
+
+    return result.count > 0
   }
 
   async findWithRelations(id: string): Promise<ScheduledPostWithRelations | null> {

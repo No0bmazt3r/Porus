@@ -12,13 +12,18 @@ import { createLibraryRouter } from './modules/library/library.controller.js'
 import { LibraryRepository } from './modules/library/library.repository.js'
 import { LibraryService } from './modules/library/library.service.js'
 import { PublishQueue } from './modules/scheduler/publish.queue.js'
+import { DatabasePublishQueue } from './modules/scheduler/database.publish-queue.js'
 import { SchedulerRepository } from './modules/scheduler/scheduler.repository.js'
 import { SchedulerService } from './modules/scheduler/scheduler.service.js'
+import { createInternalSchedulerRouter } from './modules/scheduler/internal-scheduler.controller.js'
+import { ScheduledPostProcessor } from './modules/scheduler/scheduled-post.processor.js'
 import { createPlannerRouter } from './modules/planner/planner.controller.js'
 import { authMiddleware } from './middleware/auth.middleware.js'
 import { errorMiddleware } from './middleware/error.middleware.js'
 import { env } from './shared/env.js'
 import { generalRateLimiter } from './shared/security/rate-limit.middleware.js'
+import { InstagramPublishStrategy } from './workers/strategies/instagram.strategy.js'
+import { PublishStrategyRegistry } from './workers/strategies/strategy.registry.js'
 
 export function createApp() {
   const app = express()
@@ -34,12 +39,24 @@ export function createApp() {
   const libraryRepository = new LibraryRepository()
   const libraryService = new LibraryService(libraryRepository, mediaRepository)
 
+  const strategies = new PublishStrategyRegistry()
+  strategies.register('instagram', new InstagramPublishStrategy())
+
+  const schedulerQueue =
+    env.SCHEDULER_DRIVER === 'database' ? new DatabasePublishQueue() : new PublishQueue()
+
   // Scheduler domain: delayed jobs + schedule lifecycle.
   const schedulerRepository = new SchedulerRepository()
   const schedulerService = new SchedulerService(
     schedulerRepository,
     libraryRepository,
-    new PublishQueue()
+    schedulerQueue
+  )
+  const scheduledPostProcessor = new ScheduledPostProcessor(
+    strategies,
+    schedulerRepository,
+    libraryRepository,
+    mediaService
   )
 
   const allowedOrigins = new Set([env.WEB_ORIGIN, 'http://localhost:5173', 'http://localhost:5174'])
@@ -71,6 +88,7 @@ export function createApp() {
   app.use('/v1/media', authMiddleware, createMediaRouter(mediaService))
   app.use('/v1/library', authMiddleware, createLibraryRouter(libraryService))
   app.use('/v1/planner', authMiddleware, createPlannerRouter(schedulerService))
+  app.use('/v1/internal/scheduler', createInternalSchedulerRouter(scheduledPostProcessor))
 
   app.use(errorMiddleware)
 

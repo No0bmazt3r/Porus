@@ -32,6 +32,8 @@ export interface ISchedulerRepository {
   create(data: CreateScheduledPostDto): Promise<ScheduledPost>
   findById(id: string): Promise<ScheduledPost | null>
   findByMonth(userId: string, year: number, month: number): Promise<ScheduledPost[]>
+  findDuePending(limit: number, now: Date): Promise<ScheduledPost[]>
   update(id: string, data: Partial<ScheduledPost>): Promise<ScheduledPost>
+  claimPending(id: string): Promise<boolean>
   findWithRelations(id: string): Promise<ScheduledPostWithRelations | null>
 }
