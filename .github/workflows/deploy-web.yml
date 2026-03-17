@@ -1,8 +1,6 @@
-name: Deploy to Vercel
+name: Deploy Frontend to Vercel
 
 on:
-  push:
-    branches: ["main"]
   workflow_dispatch:
 
 env:
@@ -12,9 +10,7 @@ env:
 
 jobs:
   deploy:
-    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-
     steps:
       - uses: actions/checkout@v4
 
@@ -43,9 +39,12 @@ jobs:
 
       - name: Pull Vercel project settings
         run: vercel pull --yes --environment=production --token=$VERCEL_TOKEN
+        working-directory: apps/web
 
       - name: Build project
         run: vercel build --prod --token=$VERCEL_TOKEN
+        working-directory: apps/web
 
       - name: Deploy to production
         run: vercel deploy --prebuilt --prod --token=$VERCEL_TOKEN
+        working-directory: apps/web
