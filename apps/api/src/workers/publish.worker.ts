@@ -40,6 +40,10 @@ export class PublishWorker {
     })
   }
 
+  async close(): Promise<void> {
+    await this.worker.close()
+  }
+
   private async process(job: Job<PublishJobData>): Promise<void> {
     const { scheduledPostId, platform } = job.data
 

@@ -19,11 +19,6 @@ import { authMiddleware } from './middleware/auth.middleware.js'
 import { errorMiddleware } from './middleware/error.middleware.js'
 import { env } from './shared/env.js'
 import { generalRateLimiter } from './shared/security/rate-limit.middleware.js'
-import { PublishWorker } from './workers/publish.worker.js'
-import { InstagramPublishStrategy } from './workers/strategies/instagram.strategy.js'
-import { PublishStrategyRegistry } from './workers/strategies/strategy.registry.js'
-import { scheduleQuotaCheckJob } from './jobs/quota-check.job.js'
-import { scheduleStatusSyncJob } from './jobs/status-sync.job.js'
 
 export function createApp() {
   const app = express()
@@ -46,15 +41,6 @@ export function createApp() {
     libraryRepository,
     new PublishQueue()
   )
-
-  // Strategy registry keeps worker Open/Closed for new platforms.
-  const strategies = new PublishStrategyRegistry()
-  strategies.register('instagram', new InstagramPublishStrategy())
-  const worker = new PublishWorker(strategies, schedulerRepository, libraryRepository, mediaService)
-
-  // Background maintenance jobs for scheduling/media domains.
-  const statusSyncJob = scheduleStatusSyncJob()
-  const quotaCheckJob = scheduleQuotaCheckJob()
 
   const allowedOrigins = new Set([env.WEB_ORIGIN, 'http://localhost:5173', 'http://localhost:5174'])
 
@@ -88,16 +74,5 @@ export function createApp() {
 
   app.use(errorMiddleware)
 
-  return {
-    app,
-    start() {
-      // Instagram module owns its own background job startup.
-      instagramModule.startBackgroundJobs()
-
-      // Keep these references live so worker and cron schedulers stay active.
-      void worker
-      void statusSyncJob
-      void quotaCheckJob
-    },
-  }
+  return app
 }
