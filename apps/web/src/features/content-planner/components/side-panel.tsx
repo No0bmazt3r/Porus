@@ -10,29 +10,41 @@ import {
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { scheduledPosts } from '../data/scheduled-posts'
 import { type ScheduledPost, platformColors } from '../types/index'
-// Corrected import
 import { PlatformBadge } from './platform-badge'
 
 type SidePanelProps = {
+  posts: ScheduledPost[]
   selectedDate: Date | null
   currentMonth: Date
   onNewPost: () => void
+  onViewFailedPosts: () => void
+  onCancelPost: (postId: string) => void
+  isCancelling: boolean
 }
 
 export function SidePanel({
+  posts,
   selectedDate,
   currentMonth,
   onNewPost,
+  onViewFailedPosts,
+  onCancelPost,
+  isCancelling,
 }: SidePanelProps) {
   const selectedPosts = selectedDate
-    ? scheduledPosts.filter((p) => isSameDay(p.date, selectedDate))
-    : scheduledPosts.filter((p) => isSameMonth(p.date, currentMonth))
+    ? posts.filter((p) => isSameDay(p.date, selectedDate))
+    : posts.filter((p) => isSameMonth(p.date, currentMonth))
 
   const dateLabel = selectedDate
     ? format(selectedDate, 'MMM d')
     : format(currentMonth, 'MMMM')
+
+  const scheduledCount = posts.filter(
+    (post) => post.status === 'PENDING' || post.status === 'PROCESSING'
+  ).length
+  const postedCount = posts.filter((post) => post.status === 'DONE').length
+  const failedCount = posts.filter((post) => post.status === 'FAILED').length
 
   return (
     <div className='flex w-72 flex-col gap-4'>
@@ -46,7 +58,14 @@ export function SidePanel({
         </CardHeader>
         <CardContent className='max-h-72 space-y-2 overflow-y-auto p-3'>
           {selectedPosts.length > 0 ? (
-            selectedPosts.map((post) => <PostCard key={post.id} post={post} />)
+            selectedPosts.map((post) => (
+              <PostCard
+                key={post.id}
+                post={post}
+                onCancelPost={onCancelPost}
+                isCancelling={isCancelling}
+              />
+            ))
           ) : (
             <p className='py-4 text-center text-xs text-muted-foreground'>
               No posts on {dateLabel}
@@ -60,6 +79,10 @@ export function SidePanel({
         <Plus className='size-4' /> Schedule New Post
       </Button>
 
+      <Button variant='outline' onClick={onViewFailedPosts} className='w-full'>
+        View Failed Posts Details
+      </Button>
+
       {/* Quick Stats */}
       <Card>
         <CardContent className='p-4'>
@@ -70,18 +93,18 @@ export function SidePanel({
             {[
               {
                 label: 'Scheduled',
-                value: scheduledPosts.length,
+                value: scheduledCount,
                 color: 'text-primary',
               },
               {
                 label: 'Posted',
-                value: 3,
+                value: postedCount,
                 color: 'text-green-600 dark:text-green-400',
               },
               {
-                label: 'Drafts',
-                value: 2,
-                color: 'text-amber-600 dark:text-amber-400',
+                label: 'Failed',
+                value: failedCount,
+                color: 'text-red-600 dark:text-red-400',
               },
             ].map((s) => (
               <div key={s.label} className='flex items-center justify-between'>
@@ -98,7 +121,15 @@ export function SidePanel({
   )
 }
 
-function PostCard({ post }: { post: ScheduledPost }) {
+function PostCard({
+  post,
+  onCancelPost,
+  isCancelling,
+}: {
+  post: ScheduledPost
+  onCancelPost: (postId: string) => void
+  isCancelling: boolean
+}) {
   return (
     <div
       className={cn(
@@ -130,6 +161,25 @@ function PostCard({ post }: { post: ScheduledPost }) {
           <MoreHorizontal className='size-4' />
         </Button>
       </div>
+      {post.status === 'PENDING' ? (
+        <Button
+          variant='ghost'
+          size='sm'
+          disabled={isCancelling}
+          className='mt-2 h-7 px-2 text-xs text-destructive'
+          onClick={() => onCancelPost(post.id)}
+        >
+          Cancel
+        </Button>
+      ) : null}
+      {post.status === 'FAILED' ? (
+        <div className='mt-2 rounded-md border border-destructive/20 bg-destructive/5 p-2'>
+          <p className='text-[11px] font-semibold text-destructive'>Publish failed</p>
+          <p className='text-[11px] text-muted-foreground'>
+            {post.errorMessage ?? 'No failure reason was provided by the server.'}
+          </p>
+        </div>
+      ) : null}
     </div>
   )
 }

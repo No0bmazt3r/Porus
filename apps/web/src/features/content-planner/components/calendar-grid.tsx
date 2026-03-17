@@ -15,12 +15,10 @@ import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { scheduledPosts } from '../data/scheduled-posts'
 import { type ScheduledPost, platformColors } from '../types/index'
 
-// Corrected import
-
 type CalendarGridProps = {
+  posts: ScheduledPost[]
   currentMonth: Date
   onMonthChange: (date: Date) => void
   selectedDate: Date | null
@@ -28,13 +26,14 @@ type CalendarGridProps = {
 }
 
 export function CalendarGrid({
+  posts,
   currentMonth,
   onMonthChange,
   selectedDate,
   onSelectDate,
 }: CalendarGridProps) {
   const getDayPosts = (date: Date): ScheduledPost[] =>
-    scheduledPosts.filter((p) => isSameDay(p.date, date))
+    posts.filter((p) => isSameDay(p.date, date))
 
   // Build calendar grid - always start on Monday
   const monthStart = startOfMonth(currentMonth)

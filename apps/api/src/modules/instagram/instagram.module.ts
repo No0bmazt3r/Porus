@@ -9,12 +9,16 @@ export function createInstagramModule() {
   const repository = new InstagramRepository()
   const client = new InstagramClient()
   const service = new InstagramService(repository, client)
-  const tokenRefreshService = new InstagramTokenRefreshService(repository, client)
 
   return {
     router: createInstagramRouter(service),
-    startBackgroundJobs() {
-      scheduleInstagramTokenRefreshJob(tokenRefreshService)
-    },
   }
+}
+
+export function createInstagramBackgroundJobs() {
+  const repository = new InstagramRepository()
+  const client = new InstagramClient()
+  const tokenRefreshService = new InstagramTokenRefreshService(repository, client)
+
+  return [scheduleInstagramTokenRefreshJob(tokenRefreshService)]
 }

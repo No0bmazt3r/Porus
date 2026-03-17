@@ -25,15 +25,28 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
-import { libraryItems } from '@/features/content-library/data/library-items'
-import { type ContentItem } from '@/features/content-library/types/index'
 
-// Corrected import
+type DraftLibraryItem = {
+  id: string
+  title: string
+  caption: string
+  type: 'image' | 'video'
+  thumbnailUrl?: string | null
+}
 
 type NewPostDialogProps = {
   open: boolean
   onOpenChange: (open: boolean) => void
   initialDate?: Date | null
+  initialLibraryItemId?: string | null
+  draftItems: DraftLibraryItem[]
+  onSchedule: (payload: {
+    libraryItemId: string
+    date: Date
+    timeLabel: string
+    captionOverride?: string
+  }) => Promise<void>
+  isScheduling: boolean
 }
 
 const timeSlots = [
@@ -59,22 +72,37 @@ export function NewPostDialog({
   open,
   onOpenChange,
   initialDate,
+  initialLibraryItemId,
+  draftItems,
+  onSchedule,
+  isScheduling,
 }: NewPostDialogProps) {
+  const initialSelectedItem =
+    (initialLibraryItemId
+      ? draftItems.find((item) => item.id === initialLibraryItemId)
+      : null) ?? null
+
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(
     initialDate ?? new Date()
   )
   const [selectedTime, setSelectedTime] = useState<string>('09:00 AM')
   const [selectedPlatform, setSelectedPlatform] = useState<string>('Instagram')
-  const [selectedLibraryItem, setSelectedLibraryItem] = useState<number | null>(
-    null
+  const [selectedLibraryItem, setSelectedLibraryItem] = useState<string | null>(
+    initialSelectedItem?.id ?? null
   )
-  const [caption, setCaption] = useState('')
+  const [caption, setCaption] = useState(initialSelectedItem?.caption ?? '')
 
-  const draftItems = libraryItems.filter((item) => item.status === 'Draft')
+  const handleSchedule = async () => {
+    if (!selectedDate || !selectedLibraryItem) {
+      return
+    }
 
-  const handleSchedule = () => {
-    // Schedule logic here
-    onOpenChange(false)
+    await onSchedule({
+      libraryItemId: selectedLibraryItem,
+      date: selectedDate,
+      timeLabel: selectedTime,
+      captionOverride: caption,
+    })
   }
 
   return (
@@ -122,10 +150,6 @@ export function NewPostDialog({
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value='Instagram'>Instagram</SelectItem>
-                <SelectItem value='TikTok'>TikTok</SelectItem>
-                <SelectItem value='LinkedIn'>LinkedIn</SelectItem>
-                <SelectItem value='Twitter'>Twitter</SelectItem>
-                <SelectItem value='Facebook'>Facebook</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -173,6 +197,9 @@ export function NewPostDialog({
                   ))}
                 </SelectContent>
               </Select>
+              <p className='text-xs text-muted-foreground'>
+                Immediate scheduling is allowed. Past or near-now times publish right away.
+              </p>
             </div>
           </div>
 
@@ -192,12 +219,17 @@ export function NewPostDialog({
           <Button
             variant='outline'
             className='flex-1'
+            disabled={isScheduling}
             onClick={() => onOpenChange(false)}
           >
             Cancel
           </Button>
-          <Button className='flex-1' onClick={handleSchedule}>
-            Schedule Post
+          <Button
+            className='flex-1'
+            disabled={isScheduling || !selectedDate || !selectedLibraryItem}
+            onClick={() => void handleSchedule()}
+          >
+            {isScheduling ? 'Scheduling...' : 'Schedule Post'}
           </Button>
         </div>
       </DialogContent>
@@ -206,7 +238,7 @@ export function NewPostDialog({
 }
 
 type LibraryItemOptionProps = {
-  item: ContentItem
+  item: DraftLibraryItem
   selected: boolean
   onSelect: () => void
 }
@@ -216,6 +248,8 @@ function LibraryItemOption({
   selected,
   onSelect,
 }: LibraryItemOptionProps) {
+  const showImageThumb = item.type === 'image' && Boolean(item.thumbnailUrl)
+
   return (
     <div
       onClick={onSelect}
@@ -226,20 +260,21 @@ function LibraryItemOption({
           : 'border-transparent hover:bg-muted/50'
       )}
     >
-      <div
-        className={cn(
-          'size-10 shrink-0 rounded-lg bg-gradient-to-br',
-          item.gradient
-        )}
-      >
-        <div className='flex size-full items-center justify-center text-white/80'>
+      {showImageThumb ? (
+        <img
+          src={item.thumbnailUrl ?? undefined}
+          alt={item.title}
+          className='size-10 shrink-0 rounded-lg object-cover'
+        />
+      ) : (
+        <div className='flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground'>
           {item.type === 'video' ? (
             <Video className='size-4' />
           ) : (
             <Image className='size-4' />
           )}
         </div>
-      </div>
+      )}
       <div className='min-w-0 flex-1'>
         <p className='truncate text-sm font-medium'>{item.title}</p>
         <p className='truncate text-xs text-muted-foreground'>{item.caption}</p>

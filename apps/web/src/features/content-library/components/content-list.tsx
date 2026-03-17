@@ -34,14 +34,16 @@ function PlatformBadge({ platform }: PlatformBadgeProps) {
 
 type ContentListProps = {
   items: ContentItem[]
-  selected: number[]
-  onToggleSelect: (id: number) => void
+  selected: string[]
+  onToggleSelect: (id: string) => void
+  onOpenPlannerForItem: (id: string) => void
 }
 
 export function ContentList({
   items,
   selected,
   onToggleSelect,
+  onOpenPlannerForItem,
 }: ContentListProps) {
   return (
     <div className='overflow-hidden rounded-2xl border bg-card'>
@@ -66,10 +68,19 @@ export function ContentList({
           <div className='col-span-1'>
             <div
               className={cn(
-                'size-8 rounded-lg bg-gradient-to-br',
-                item.gradient
+                'size-8 overflow-hidden rounded-lg bg-gradient-to-br',
+                item.thumbnailUrl && item.type === 'image' ? '' : item.gradient
               )}
-            ></div>
+            >
+              {item.thumbnailUrl && item.type === 'image' ? (
+                <img
+                  src={item.thumbnailUrl}
+                  alt={item.title}
+                  className='h-full w-full object-cover'
+                  loading='lazy'
+                />
+              ) : null}
+            </div>
           </div>
           <div className='col-span-4'>
             <p className='truncate text-sm font-medium'>{item.title}</p>
@@ -98,7 +109,10 @@ export function ContentList({
           </div>
           <div className='col-span-1'>
             <button
-              onClick={(e) => e.stopPropagation()}
+              onClick={(e) => {
+                e.stopPropagation()
+                onOpenPlannerForItem(item.id)
+              }}
               className='text-xs font-medium text-primary hover:underline'
             >
               Schedule

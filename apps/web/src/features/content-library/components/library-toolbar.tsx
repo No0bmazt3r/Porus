@@ -1,4 +1,4 @@
-import { LayoutGrid, List, Trash2, Grid3x3, Rows3 } from 'lucide-react'
+import { CalendarDays, LayoutGrid, List, Trash2, Grid3x3, Rows3 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   Select,
@@ -17,7 +17,11 @@ interface LibraryToolbarProps {
   setFilterPlatform: (platform: PlatformFilter) => void
   viewMode: ViewMode
   setViewMode: (mode: ViewMode) => void
-  selected: number[]
+  selected: string[]
+  onOpenPlanner: () => void
+  onScheduleSelected: () => void
+  onDeleteSelected: () => void
+  isDeleting: boolean
 }
 
 export function LibraryToolbar({
@@ -28,6 +32,10 @@ export function LibraryToolbar({
   viewMode,
   setViewMode,
   selected,
+  onOpenPlanner,
+  onScheduleSelected,
+  onDeleteSelected,
+  isDeleting,
 }: LibraryToolbarProps) {
   return (
     <div className='flex items-center justify-between'>
@@ -42,6 +50,7 @@ export function LibraryToolbar({
             <TabsTrigger value='Draft'>Draft</TabsTrigger>
             <TabsTrigger value='Scheduled'>Scheduled</TabsTrigger>
             <TabsTrigger value='Posted'>Posted</TabsTrigger>
+            <TabsTrigger value='Failed'>Failed</TabsTrigger>
           </TabsList>
         </Tabs>
 
@@ -65,6 +74,10 @@ export function LibraryToolbar({
       </div>
 
       <div className='flex items-center gap-3'>
+        <Button variant='outline' size='sm' className='gap-2' onClick={onOpenPlanner}>
+          <CalendarDays className='size-4' /> Planner
+        </Button>
+
         {/* Batch Actions */}
         {selected.length > 0 && (
           <div className='flex items-center gap-2 rounded-lg border border-primary/20 bg-primary/5 px-3 py-2'>
@@ -74,6 +87,7 @@ export function LibraryToolbar({
             <Button
               variant='ghost'
               size='sm'
+              onClick={onScheduleSelected}
               className='h-auto border-l border-primary/20 p-0 pl-2 text-xs text-primary'
             >
               Schedule
@@ -81,6 +95,8 @@ export function LibraryToolbar({
             <Button
               variant='ghost'
               size='sm'
+              onClick={onDeleteSelected}
+              disabled={isDeleting}
               className='h-auto gap-1 border-l border-primary/20 p-0 pl-2 text-xs text-destructive'
             >
               <Trash2 className='size-3' /> Delete

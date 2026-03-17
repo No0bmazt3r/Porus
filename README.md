@@ -47,7 +47,11 @@ pnpm db:seed
 # 4) Start API
 pnpm dev:api
 
-# 5) (Optional) Configure frontend API base URL
+# 5) Start background processes when testing scheduling or token refresh
+pnpm dev:api:worker
+pnpm dev:api:cron
+
+# 6) (Optional) Configure frontend API base URL
 cp apps/web/.env.example apps/web/.env
 ```
 
@@ -65,8 +69,8 @@ GET http://localhost:4000/v1/integrations/instagram/auth-url?userId=ACC001
 
 Instagram backend notes:
 
-- Starting the API also starts the Instagram background token refresh job.
-- The refresh job runs daily at `03:00 UTC` and refreshes stored long-lived user tokens nearing expiry.
+- The API, queue worker, and cron scheduler now run as separate processes.
+- The token refresh job runs in the cron process at `03:00 UTC` and refreshes stored long-lived user tokens nearing expiry.
 - Existing Instagram connections created before the token refresh migration should reconnect once through OAuth so `encryptedUserToken` and `userTokenExpiresAt` are populated.
 
 ---

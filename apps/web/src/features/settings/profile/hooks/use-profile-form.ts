@@ -12,7 +12,7 @@ export function useProfileForm() {
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   const form = useForm<ProfileFormValues>({
-    resolver: zodResolver(profileFormSchema),
+    resolver: zodResolver(profileFormSchema as never),
     defaultValues,
     mode: 'onChange',
   })

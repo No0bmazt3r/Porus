@@ -47,7 +47,11 @@ export class InstagramAuthApiClient {
       },
     })
 
-    return response.data as { access_token: string; token_type: string; expires_in: number }
+    return response.data as {
+      access_token: string
+      token_type: string
+      expires_in?: number | string
+    }
   }
 
   async listFacebookPages(accessToken: string) {

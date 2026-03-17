@@ -23,6 +23,21 @@ export class InstagramOauthCallbackService {
     return this.client.exchangeForLongLivedToken(shortToken.access_token)
   }
 
+  private resolveUserTokenExpiry(expiresIn?: number | string): Date | null {
+    const expiresInSeconds =
+      typeof expiresIn === 'number'
+        ? expiresIn
+        : typeof expiresIn === 'string'
+          ? Number.parseInt(expiresIn, 10)
+          : Number.NaN
+
+    if (!Number.isFinite(expiresInSeconds) || expiresInSeconds <= 0) {
+      return null
+    }
+
+    return new Date(Date.now() + expiresInSeconds * 1000)
+  }
+
   async handleCallback(code: string, state: OauthState): Promise<CallbackResult> {
     console.info('[instagram] handleCallback start', {
       userId: state.userId,
@@ -31,8 +46,12 @@ export class InstagramOauthCallbackService {
 
     const longToken = await this.fetchLongLivedToken(code)
     const pages = await this.client.listFacebookPages(longToken.access_token)
-    const userTokenExpiresAt = new Date(Date.now() + longToken.expires_in * 1000)
+    const userTokenExpiresAt = this.resolveUserTokenExpiry(longToken.expires_in)
     const pageLookups: LastOauthDebugSnapshot['pageLookups'] = []
+
+    if (!userTokenExpiresAt) {
+      console.warn('[instagram] long-lived token returned without valid expires_in; refresh job will skip this connection until re-auth')
+    }
 
     console.info('[instagram] pages fetched', {
       userId: state.userId,

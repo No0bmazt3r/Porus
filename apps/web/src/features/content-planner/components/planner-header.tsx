@@ -3,8 +3,8 @@ import { Button } from '@/components/ui/button'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 
 interface PlannerHeaderProps {
-  view: 'month' | 'week'
-  setView: (view: 'month' | 'week') => void
+  view: 'month' | 'week' | 'failed'
+  setView: (view: 'month' | 'week' | 'failed') => void
   setShowNewPost: (show: boolean) => void
 }
 
@@ -24,11 +24,12 @@ export function PlannerHeader({
       <div className='flex items-center gap-3'>
         <Tabs
           value={view}
-          onValueChange={(v) => setView(v as 'month' | 'week')}
+          onValueChange={(v) => setView(v as 'month' | 'week' | 'failed')}
         >
           <TabsList>
             <TabsTrigger value='month'>Month</TabsTrigger>
             <TabsTrigger value='week'>Week</TabsTrigger>
+            <TabsTrigger value='failed'>Failed</TabsTrigger>
           </TabsList>
         </Tabs>
         <Button onClick={() => setShowNewPost(true)} className='gap-2'>

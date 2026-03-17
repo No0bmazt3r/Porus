@@ -30,7 +30,7 @@ export function FontConfig() {
   }
 
   const form = useForm<AppearanceFormValues>({
-    resolver: zodResolver(appearanceFormSchema),
+    resolver: zodResolver(appearanceFormSchema as never),
     defaultValues,
   })
 

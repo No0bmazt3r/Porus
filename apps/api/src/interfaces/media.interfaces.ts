@@ -1,0 +1,34 @@
+import type { MediaAsset, MediaStatus } from '@prisma/client'
+
+export type CreateMediaAssetDto = {
+  userId: string
+  key: string
+  filename: string
+  mimeType: string
+  size: number
+  bucketName: string
+  status: MediaStatus
+}
+
+export type MediaMetadata = {
+  width?: number
+  height?: number
+  durationSec?: number
+}
+
+export interface IMinioClient {
+  presignPut(key: string, mimeType: string, ttlSeconds: number): Promise<string>
+  presignGet(key: string, ttlSeconds: number): Promise<string>
+  deleteObject(key: string): Promise<void>
+  objectExists(key: string): Promise<boolean>
+}
+
+export interface IMediaRepository {
+  create(data: CreateMediaAssetDto): Promise<MediaAsset>
+  findById(id: string): Promise<MediaAsset | null>
+  findByUserId(userId: string): Promise<MediaAsset[]>
+  updateStatus(id: string, status: MediaStatus): Promise<MediaAsset>
+  updateMetadata(id: string, meta: MediaMetadata): Promise<MediaAsset>
+  sumSizeByUserId(userId: string): Promise<number>
+  softDelete(id: string): Promise<void>
+}

@@ -1,12 +1,23 @@
+export type PlatformName =
+  | 'Instagram'
+  | 'TikTok'
+  | 'LinkedIn'
+  | 'Twitter'
+  | 'Facebook'
+
+export type LibraryItemStatus = 'Draft' | 'Scheduled' | 'Posted' | 'Failed'
+
 export type ContentItem = {
-  id: number
+  id: string
+  assetId?: string
   title: string
   caption: string
-  platforms: ('Instagram' | 'TikTok' | 'LinkedIn' | 'Twitter' | 'Facebook')[]
-  status: 'Draft' | 'Scheduled' | 'Posted'
+  platforms: PlatformName[]
+  status: LibraryItemStatus
   type: 'image' | 'video'
   gradient: string
   size: string
+  thumbnailUrl?: string | null
 }
 
 export type StatusFilter = 'All' | ContentItem['status']

@@ -35,12 +35,32 @@ Backend service for Porus integrations and future domain APIs.
 
    pnpm --filter @porus/api dev
 
+7. Run background processes when testing scheduling or token refresh locally:
+
+   pnpm --filter @porus/api dev:worker
+   pnpm --filter @porus/api dev:cron
+
 ## Runtime Notes
 
-- Booting the API also starts the Instagram token refresh cron job.
-- The cron job runs every day at `03:00 UTC`.
-- The job refreshes long-lived Instagram user tokens stored on connections before expiry.
+- Production should run three separate processes: API, worker, and cron.
+- The cron process runs the Instagram token refresh job every day at `03:00 UTC`.
+- The cron process also owns quota checks and stale schedule recovery.
+- The worker process owns BullMQ job execution for scheduled publishing.
 - Existing Instagram connections created before the token-refresh migration should reconnect once so the new `encryptedUserToken` and `userTokenExpiresAt` fields are backfilled.
+
+## Production Deployment
+
+For the lowest-cost clean deployment, run the backend on a single small VM with Docker Compose using:
+
+- one `api` container for HTTP traffic
+- one `worker` container for BullMQ jobs
+- one `cron` container for scheduled tasks
+- one `postgres` container
+- one `redis` container
+- one `minio` container
+- one `caddy` container for HTTPS
+
+Deployment files are in `apps/api/deploy/`.
 
 ## Database Notes
 
@@ -100,3 +120,9 @@ Once seeded, the settings integrations page and dashboard consume the new provid
    GET `/v1/integrations/instagram/debug/last-oauth?userId=ACC001`
 
 The debug snapshot helps verify whether Meta returned pages and whether each page includes `instagram_business_account`.
+
+## QA Checklist
+
+For manual QA of the new content pipeline endpoints and worker flow, use:
+
+- `docs/API_TEST_CHECKLIST.md`

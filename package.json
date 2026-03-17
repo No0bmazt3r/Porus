@@ -1,12 +1,14 @@
 {
   "name": "porus-monorepo",
   "private": true,
-  "version": "0.0.45",
+  "version": "0.0.52",
   "scripts": {
     "dev": "fuser -k 4000/tcp 2>/dev/null; turbo run dev",
     "build": "turbo run build",
     "lint": "turbo run lint",
     "dev:api": "pnpm --filter @porus/api dev",
+    "dev:api:worker": "pnpm --filter @porus/api dev:worker",
+    "dev:api:cron": "pnpm --filter @porus/api dev:cron",
     "db:up": "docker compose -f apps/api/docker-compose.yml up -d",
     "db:down": "docker compose -f apps/api/docker-compose.yml down",
     "db:migrate": "pnpm --filter @porus/api prisma:migrate",
@@ -16,13 +18,13 @@
     "release": "standard-version"
   },
   "devDependencies": {
+    "@trivago/prettier-plugin-sort-imports": "^6.0.0",
     "commitizen": "^4.3.1",
     "cz-conventional-changelog": "^3.3.0",
     "prettier": "^3.8.1",
     "prettier-plugin-tailwindcss": "^0.7.2",
-    "@trivago/prettier-plugin-sort-imports": "^6.0.0",
     "standard-version": "^9.5.0",
-    "turbo": "^2.8.16"
+    "turbo": "^2.8.17"
   },
   "config": {
     "commitizen": {

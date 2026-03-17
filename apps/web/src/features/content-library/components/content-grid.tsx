@@ -34,8 +34,9 @@ function PlatformBadge({ platform }: PlatformBadgeProps) {
 
 type ContentGridProps = {
   items: ContentItem[]
-  selected: number[]
-  onToggleSelect: (id: number) => void
+  selected: string[]
+  onToggleSelect: (id: string) => void
+  onOpenPlannerForItem: (id: string) => void
   view?: 'grid' | 'large' | 'list'
 }
 
@@ -43,6 +44,7 @@ export function ContentGrid({
   items,
   selected,
   onToggleSelect,
+  onOpenPlannerForItem,
   view = 'grid',
 }: ContentGridProps) {
   return (
@@ -71,11 +73,19 @@ export function ContentGrid({
           {/* Thumbnail */}
           <div
             className={cn(
-              'relative bg-gradient-to-br transition-all',
-              item.gradient,
+              'relative overflow-hidden bg-gradient-to-br transition-all',
+              item.thumbnailUrl && item.type === 'image' ? '' : item.gradient,
               view === 'list' ? 'h-full w-48 shrink-0 md:w-64' : 'h-36 md:h-44'
             )}
           >
+            {item.thumbnailUrl && item.type === 'image' ? (
+              <img
+                src={item.thumbnailUrl}
+                alt={item.title}
+                className='h-full w-full object-cover'
+                loading='lazy'
+              />
+            ) : null}
             {item.type === 'video' && (
               <div className='absolute inset-0 flex items-center justify-center'>
                 <div className='flex size-10 items-center justify-center rounded-full bg-black/40 text-white'>
@@ -144,6 +154,7 @@ export function ContentGrid({
               <button
                 onClick={(e) => {
                   e.stopPropagation()
+                  onOpenPlannerForItem(item.id)
                 }}
                 className='text-xs font-medium text-primary hover:underline'
               >

@@ -1,8 +1,12 @@
 import { Card, CardContent } from '@/components/ui/card'
 import { Progress } from '@/components/ui/progress'
 
-export function StorageIndicator() {
-  const used = 210
+type StorageIndicatorProps = {
+  usedBytes: number
+}
+
+export function StorageIndicator({ usedBytes }: StorageIndicatorProps) {
+  const used = Number((usedBytes / (1024 * 1024)).toFixed(1))
   const total = 500
   const percentage = Math.round((used / total) * 100)
 

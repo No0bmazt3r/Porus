@@ -49,6 +49,27 @@ enum InstagramPostStatus {
   FAILED
 }
 
+enum MediaStatus {
+  UPLOADING
+  READY
+  DELETED
+}
+
+enum LibraryStatus {
+  DRAFT
+  SCHEDULED
+  POSTED
+  FAILED
+}
+
+enum ScheduleStatus {
+  PENDING
+  PROCESSING
+  DONE
+  FAILED
+  CANCELLED
+}
+
 model InstagramConnection {
   id                String                    @id @default(uuid())
   userId            String
@@ -93,6 +114,7 @@ model InstagramPost {
   retryCount           Int                 @default(0)
   createdAt            DateTime            @default(now())
   updatedAt            DateTime            @updatedAt
+  scheduledEntry       ScheduledPost?
 
   @@index([connectionId, status])
   @@map("instagram_posts")
@@ -109,4 +131,66 @@ model InstagramInsightSnapshot {
 
   @@index([connectionId, scope, fetchedAt])
   @@map("instagram_insight_snapshots")
+}
+
+model MediaAsset {
+  id          String      @id @default(cuid())
+  userId      String
+  key         String      @unique
+  filename    String
+  mimeType    String
+  size        Int
+  width       Int?
+  height      Int?
+  durationSec Float?
+  bucketName  String
+  status      MediaStatus @default(UPLOADING)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  libraryItems LibraryItem[]
+
+  @@index([userId, status])
+  @@map("media_assets")
+}
+
+model LibraryItem {
+  id        String        @id @default(cuid())
+  userId    String
+  assetId   String
+  asset     MediaAsset    @relation(fields: [assetId], references: [id], onDelete: Restrict)
+  caption   String?
+  hashtags  String[]
+  platforms String[]
+  status    LibraryStatus @default(DRAFT)
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  scheduledPosts ScheduledPost[]
+
+  @@index([userId, status])
+  @@map("library_items")
+}
+
+model ScheduledPost {
+  id              String         @id @default(cuid())
+  userId          String
+  libraryItemId   String
+  libraryItem     LibraryItem    @relation(fields: [libraryItemId], references: [id], onDelete: Cascade)
+  platform        String
+  captionOverride String?
+  scheduledAt     DateTime
+  status          ScheduleStatus @default(PENDING)
+  jobId           String?
+  publishedAt     DateTime?
+  errorMessage    String?
+  attemptCount    Int            @default(0)
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  instagramPostId String?        @unique
+  instagramPost   InstagramPost? @relation(fields: [instagramPostId], references: [id])
+
+  @@index([userId, status, scheduledAt])
+  @@map("scheduled_posts")
 }

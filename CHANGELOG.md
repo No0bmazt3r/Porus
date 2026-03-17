@@ -2,6 +2,45 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.52](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.51...v0.0.52) (2026-03-17)
+
+### [0.0.51](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.50...v0.0.51) (2026-03-17)
+
+
+### Features
+
+* **api:** add database scheduler mode for free-tier deployment ([b409021](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/b409021a0819af2275daf15e760d87a7108083c8))
+
+### [0.0.50](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.49...v0.0.50) (2026-03-17)
+
+### [0.0.49](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.48...v0.0.49) (2026-03-17)
+
+
+### Features
+
+* **instagram:** wire content library and planner with failed post details ([6a56b67](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/6a56b675f29544a8ffa32b9a72e27efd6c43a295))
+
+### [0.0.48](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.47...v0.0.48) (2026-03-16)
+
+
+### Features
+
+* **web:** integrate content library and planner with backend APIs ([dabac01](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/dabac01b785225c9fd5caa9a4b7a4b637f995ee7))
+
+### [0.0.47](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.46...v0.0.47) (2026-03-16)
+
+
+### Features
+
+* **api:** add content library, scheduler, and publish worker pipeline ([43aa3ea](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/43aa3ea7f186f77a213c7878d23c66f482d3af1e))
+
+### [0.0.46](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.45...v0.0.46) (2026-03-16)
+
+
+### Bug Fixes
+
+* **api:** move prisma seed config to prisma.config.ts ([cf5118a](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/cf5118a4b660ade037378e435666c78e44dfdc30))
+
 ### [0.0.45](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.44...v0.0.45) (2026-03-16)
 
 
