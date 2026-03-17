@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.49](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.48...v0.0.49) (2026-03-17)
+
+
+### Features
+
+* **instagram:** wire content library and planner with failed post details ([6a56b67](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/6a56b675f29544a8ffa32b9a72e27efd6c43a295))
+
 ### [0.0.48](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.47...v0.0.48) (2026-03-16)
 
 
