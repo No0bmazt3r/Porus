@@ -1,0 +1,119 @@
+[
+  {
+    "slug": "instagram",
+    "name": "Instagram",
+    "description": "Connect your Instagram Business account to schedule posts, publish reels and carousels, and pull engagement analytics like likes, saves, and reach.",
+    "category": "Social Media",
+    "iconKey": "instagram",
+    "sortOrder": 10,
+    "isActive": true
+  },
+  {
+    "slug": "facebook",
+    "name": "Facebook",
+    "description": "Link your Facebook Page to publish posts, manage comments, and retrieve impressions, reactions, and follower growth data via the Meta Graph API.",
+    "category": "Social Media",
+    "iconKey": "facebook",
+    "sortOrder": 20,
+    "isActive": true
+  },
+  {
+    "slug": "youtube",
+    "name": "YouTube",
+    "description": "Authenticate with YouTube to upload videos, manage playlists, and access detailed watch-time, subscriber, and audience demographic analytics.",
+    "category": "Social Media",
+    "iconKey": "youtube",
+    "sortOrder": 30,
+    "isActive": true
+  },
+  {
+    "slug": "tiktok",
+    "name": "TikTok",
+    "description": "Integrate with TikTok's Content Posting API to publish videos with captions and retrieve organic metrics including views, shares, and follower count.",
+    "category": "Social Media",
+    "iconKey": "tiktok",
+    "sortOrder": 40,
+    "isActive": true
+  },
+  {
+    "slug": "linkedin",
+    "name": "LinkedIn",
+    "description": "Connect a LinkedIn Company Page to publish text and media posts and track impressions, clicks, reactions, and follower engagement.",
+    "category": "Social Media",
+    "iconKey": "linkedin",
+    "sortOrder": 50,
+    "isActive": true
+  },
+  {
+    "slug": "x-twitter",
+    "name": "X (Twitter)",
+    "description": "Link your X account to compose and publish tweets with media, and retrieve engagement data including likes, retweets, replies, and impressions.",
+    "category": "Social Media",
+    "iconKey": "twitter",
+    "sortOrder": 60,
+    "isActive": true
+  },
+  {
+    "slug": "pinterest",
+    "name": "Pinterest",
+    "description": "Authenticate with Pinterest to create Pins with images and descriptions and pull analytics on impressions, saves, and outbound link clicks.",
+    "category": "Social Media",
+    "iconKey": "pinterest",
+    "sortOrder": 70,
+    "isActive": true
+  },
+  {
+    "slug": "threads",
+    "name": "Threads",
+    "description": "Connect your Threads account via the Meta API to publish posts and track likes, reposts, quotes, and view counts.",
+    "category": "Social Media",
+    "iconKey": "threads",
+    "sortOrder": 80,
+    "isActive": true
+  },
+  {
+    "slug": "reddit",
+    "name": "Reddit",
+    "description": "Link a Reddit account to submit posts to subreddits and read engagement data including upvotes, comment counts, and post score.",
+    "category": "Social Media",
+    "iconKey": "reddit",
+    "sortOrder": 90,
+    "isActive": true
+  },
+  {
+    "slug": "bluesky",
+    "name": "Bluesky",
+    "description": "Connect via the AT Protocol to post text and images to Bluesky and retrieve likes, reposts, replies, and follower counts.",
+    "category": "Social Media",
+    "iconKey": "bluesky",
+    "sortOrder": 100,
+    "isActive": true
+  },
+  {
+    "slug": "mastodon",
+    "name": "Mastodon",
+    "description": "Connect to the fediverse via Mastodon to publish content and track engagement metrics like boosts, favorites, and follower growth.",
+    "category": "Social Media",
+    "iconKey": "mastodon",
+    "sortOrder": 110,
+    "isActive": true
+  },
+  {
+    "slug": "snapchat",
+    "name": "Snapchat",
+    "description": "Use the Snapchat Ads API to programmatically publish story content and retrieve reach, view, and swipe-up analytics.",
+    "category": "Social Media",
+    "iconKey": "snapchat",
+    "sortOrder": 120,
+    "isActive": true
+  },
+  {
+    "slug": "tumblr",
+    "name": "Tumblr",
+    "description": "Link your Tumblr blog to schedule posts with rich media and track engagement through notes, reblogs, and likes.",
+    "category": "Social Media",
+    "iconKey": "tumblr",
+    "sortOrder": 130,
+    "isActive": true
+  }
+]

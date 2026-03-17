@@ -38,7 +38,6 @@ out/
 .nuxt/
 .parcel-cache/
 .vuepress/dist/
-.changeset/
 .turbo/
 .cache/
 .vite/
@@ -84,7 +83,7 @@ ehthumbs.db
 !/.yarn/versions
 
 # pnpm
-pnpm-lock.yaml
+# (Keep lockfile for consistent builds)
 
 # Visual Studio Code
 .vscode/settings.json

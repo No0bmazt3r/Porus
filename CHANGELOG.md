@@ -2,6 +2,133 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.52](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.51...v0.0.52) (2026-03-17)
+
+### [0.0.51](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.50...v0.0.51) (2026-03-17)
+
+
+### Features
+
+* **api:** add database scheduler mode for free-tier deployment ([b409021](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/b409021a0819af2275daf15e760d87a7108083c8))
+
+### [0.0.50](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.49...v0.0.50) (2026-03-17)
+
+### [0.0.49](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.48...v0.0.49) (2026-03-17)
+
+
+### Features
+
+* **instagram:** wire content library and planner with failed post details ([6a56b67](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/6a56b675f29544a8ffa32b9a72e27efd6c43a295))
+
+### [0.0.48](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.47...v0.0.48) (2026-03-16)
+
+
+### Features
+
+* **web:** integrate content library and planner with backend APIs ([dabac01](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/dabac01b785225c9fd5caa9a4b7a4b637f995ee7))
+
+### [0.0.47](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.46...v0.0.47) (2026-03-16)
+
+
+### Features
+
+* **api:** add content library, scheduler, and publish worker pipeline ([43aa3ea](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/43aa3ea7f186f77a213c7878d23c66f482d3af1e))
+
+### [0.0.46](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.45...v0.0.46) (2026-03-16)
+
+
+### Bug Fixes
+
+* **api:** move prisma seed config to prisma.config.ts ([cf5118a](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/cf5118a4b660ade037378e435666c78e44dfdc30))
+
+### [0.0.45](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.44...v0.0.45) (2026-03-16)
+
+
+### Features
+
+* **api:** add instagram token refresh job and media polling ([809598d](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/809598d3a66e4b8ac634c29c073ff6b3f41f1e0e))
+* implement token refresh service and job for Instagram connections ([f18fb87](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/f18fb8706099afc69e37647b6e79919d21b9f7c7))
+
+### [0.0.44](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.43...v0.0.44) (2026-03-14)
+
+### [0.0.43](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.42...v0.0.43) (2026-03-14)
+
+
+### Features
+
+* **integrations:** modularize Instagram integration and add active account switching ([0440965](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/0440965fe3edc031d2cef0f2eec9f3d48c7b0672))
+
+### [0.0.42](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.41...v0.0.42) (2026-03-14)
+
+
+### Features
+
+* **integrations:** add Instagram backend integration and settings connect flow ([4451b38](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/4451b3871b1e21cbdb5b76d5f72bcee7abb06996))
+
+### [0.0.41](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.40...v0.0.41) (2026-03-14)
+
+
+### Features
+
+* **integrations:** instead update after changing the json file ([d5508a1](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/d5508a17f772e341736a0b09c58e12689a4b6420))
+
+### [0.0.40](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.39...v0.0.40) (2026-03-13)
+
+
+### Features
+
+* **integrations:** dd backend catalog and API-hosted provider icons ([0f3747a](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/0f3747a647d3ee3b11ca888988d76c86d0f4be93))
+
+### [0.0.39](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.38...v0.0.39) (2026-03-13)
+
+### [0.0.38](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.37...v0.0.38) (2026-03-13)
+
+
+### Features
+
+* **workspace:** update changlog feat ([bb249af](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/bb249af35822e9ffb9fec554d2c92f8a1f5c548f))
+
+### [0.0.37](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.36...v0.0.37) (2026-03-13)
+
+
+### Features
+
+* **workspace:** complete monorepo migration with centralized scripts ([0bdb8d3](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/0bdb8d3c7c6152ee6ebd3ec2a40ea45d409e486f))
+
+### [0.0.36](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.35...v0.0.36) (2026-03-13)
+
+
+### Bug Fixes
+
+* ran pnpm format:check to check for formatting ([923b783](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/923b783516ac1ebe8c2e5a66c1d31ee0082db9a5))
+
+### [0.0.35](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.34...v0.0.35) (2026-03-13)
+
+
+### Features
+
+* **integrations:** finalize social publishing scope with 13 core platforms ([06e12ce](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/06e12ceeaf7f797241ee511639020f58e6061476))
+
+### [0.0.34](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.33...v0.0.34) (2026-03-13)
+
+### [0.0.33](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.32...v0.0.33) (2026-03-13)
+
+### [0.0.32](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.31...v0.0.32) (2026-03-13)
+
+### [0.0.31](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.30...v0.0.31) (2026-03-13)
+
+
+### Features
+
+* **integrations:** redesign brand icons using professional Tabler outlines ([78662f8](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/78662f8955efefcae111a799b473714de3a26e16))
+
+### [0.0.30](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.29...v0.0.30) (2026-03-13)
+
+
+### Features
+
+* **settings/integrations:** update integration list and add category-based filtering ([19bab0e](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/19bab0e965bf5b07f53c70bbf3d945a6e1dd5b58))
+
 ### [0.0.29](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.28...v0.0.29) (2026-02-20)
 
 

@@ -1,0 +1,85 @@
+import cron from 'node-cron'
+import { scheduleQuotaCheckJob } from '../jobs/quota-check.job.js'
+import { scheduleStatusSyncJob } from '../jobs/status-sync.job.js'
+import { LibraryRepository } from '../modules/library/library.repository.js'
+import { MediaRepository } from '../modules/media/media.repository.js'
+import { MediaService } from '../modules/media/media.service.js'
+import { MinioClient } from '../modules/media/minio.client.js'
+import { SchedulerRepository } from '../modules/scheduler/scheduler.repository.js'
+import { ScheduledPostProcessor } from '../modules/scheduler/scheduled-post.processor.js'
+import { createInstagramBackgroundJobs } from '../modules/instagram/instagram.module.js'
+import { PublishWorker } from '../workers/publish.worker.js'
+import { InstagramPublishStrategy } from '../workers/strategies/instagram.strategy.js'
+import { PublishStrategyRegistry } from '../workers/strategies/strategy.registry.js'
+import { env } from '../shared/env.js'
+
+type Stoppable = {
+  stop(): void
+}
+
+export function startWorkerProcess() {
+  const mediaRepository = new MediaRepository()
+  const mediaService = new MediaService(new MinioClient(), mediaRepository)
+  const libraryRepository = new LibraryRepository()
+  const schedulerRepository = new SchedulerRepository()
+  const strategies = new PublishStrategyRegistry()
+
+  strategies.register('instagram', new InstagramPublishStrategy())
+
+  const worker = new PublishWorker(
+    new ScheduledPostProcessor(
+      strategies,
+      schedulerRepository,
+      libraryRepository,
+      mediaService
+    )
+  )
+
+  return {
+    async stop() {
+      await worker.close()
+    },
+  }
+}
+
+export function startCronProcess() {
+  const mediaRepository = new MediaRepository()
+  const mediaService = new MediaService(new MinioClient(), mediaRepository)
+  const libraryRepository = new LibraryRepository()
+  const schedulerRepository = new SchedulerRepository()
+  const strategies = new PublishStrategyRegistry()
+
+  strategies.register('instagram', new InstagramPublishStrategy())
+
+  const scheduledPostProcessor = new ScheduledPostProcessor(
+    strategies,
+    schedulerRepository,
+    libraryRepository,
+    mediaService
+  )
+
+  const statusSyncJob = scheduleStatusSyncJob()
+  const quotaCheckJob = scheduleQuotaCheckJob()
+
+  const jobs: Stoppable[] = [...createInstagramBackgroundJobs(), statusSyncJob, quotaCheckJob]
+
+  if (env.SCHEDULER_DRIVER === 'database') {
+    const processDuePostsJob = cron.schedule('*/1 * * * *', async () => {
+      const result = await scheduledPostProcessor.processDuePosts(env.SCHEDULER_PROCESS_BATCH_SIZE)
+
+      if (result.processed > 0) {
+        console.info('[scheduler] processed due posts', result)
+      }
+    })
+
+    jobs.push(processDuePostsJob)
+  }
+
+  return {
+    stop() {
+      for (const job of jobs) {
+        job.stop()
+      }
+    },
+  }
+}

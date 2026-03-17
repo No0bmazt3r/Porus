@@ -1,0 +1,196 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model IntegrationProvider {
+  id          String   @id @default(uuid())
+  slug        String   @unique
+  name        String
+  description String
+  category    String
+  iconKey     String
+  isActive    Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  metadata    Json?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("integration_providers")
+}
+
+enum InstagramConnectionStatus {
+  CONNECTED
+  DISCONNECTED
+  TOKEN_EXPIRED
+  REFRESH_FAILED
+}
+
+enum InstagramTokenType {
+  USER
+  PAGE
+}
+
+enum InstagramMediaType {
+  IMAGE
+  VIDEO
+  REELS
+  CAROUSEL_ALBUM
+}
+
+enum InstagramPostStatus {
+  DRAFT
+  SCHEDULED
+  POSTED
+  FAILED
+}
+
+enum MediaStatus {
+  UPLOADING
+  READY
+  DELETED
+}
+
+enum LibraryStatus {
+  DRAFT
+  SCHEDULED
+  POSTED
+  FAILED
+}
+
+enum ScheduleStatus {
+  PENDING
+  PROCESSING
+  DONE
+  FAILED
+  CANCELLED
+}
+
+model InstagramConnection {
+  id                String                    @id @default(uuid())
+  userId            String
+  igUserId          String
+  pageId            String
+  pageName          String?
+  encryptedToken    String
+  encryptedUserToken String?
+  tokenType         InstagramTokenType        @default(PAGE)
+  tokenExpiresAt    DateTime?
+  userTokenExpiresAt DateTime?
+  username          String?
+  name              String?
+  followersCount    Int?
+  isPrimary         Boolean                   @default(false)
+  status            InstagramConnectionStatus @default(CONNECTED)
+  connectedAt       DateTime                  @default(now())
+  updatedAt         DateTime                  @updatedAt
+
+  posts             InstagramPost[]
+  insightSnapshots  InstagramInsightSnapshot[]
+
+  @@unique([userId, igUserId])
+  @@index([igUserId])
+  @@index([status, userTokenExpiresAt])
+  @@map("instagram_connections")
+}
+
+model InstagramPost {
+  id                   String              @id @default(uuid())
+  connectionId         String
+  connection           InstagramConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+  instagramMediaId     String?
+  instagramPermalink   String?
+  caption              String
+  mediaUrls            Json
+  mediaType            InstagramMediaType
+  status               InstagramPostStatus @default(DRAFT)
+  scheduledAt          DateTime?
+  postedAt             DateTime?
+  errorMessage         String?
+  retryCount           Int                 @default(0)
+  createdAt            DateTime            @default(now())
+  updatedAt            DateTime            @updatedAt
+  scheduledEntry       ScheduledPost?
+
+  @@index([connectionId, status])
+  @@map("instagram_posts")
+}
+
+model InstagramInsightSnapshot {
+  id                   String              @id @default(uuid())
+  connectionId         String
+  connection           InstagramConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+  mediaId              String?
+  scope                String
+  payload              Json
+  fetchedAt            DateTime            @default(now())
+
+  @@index([connectionId, scope, fetchedAt])
+  @@map("instagram_insight_snapshots")
+}
+
+model MediaAsset {
+  id          String      @id @default(cuid())
+  userId      String
+  key         String      @unique
+  filename    String
+  mimeType    String
+  size        Int
+  width       Int?
+  height      Int?
+  durationSec Float?
+  bucketName  String
+  status      MediaStatus @default(UPLOADING)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  libraryItems LibraryItem[]
+
+  @@index([userId, status])
+  @@map("media_assets")
+}
+
+model LibraryItem {
+  id        String        @id @default(cuid())
+  userId    String
+  assetId   String
+  asset     MediaAsset    @relation(fields: [assetId], references: [id], onDelete: Restrict)
+  caption   String?
+  hashtags  String[]
+  platforms String[]
+  status    LibraryStatus @default(DRAFT)
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  scheduledPosts ScheduledPost[]
+
+  @@index([userId, status])
+  @@map("library_items")
+}
+
+model ScheduledPost {
+  id              String         @id @default(cuid())
+  userId          String
+  libraryItemId   String
+  libraryItem     LibraryItem    @relation(fields: [libraryItemId], references: [id], onDelete: Cascade)
+  platform        String
+  captionOverride String?
+  scheduledAt     DateTime
+  status          ScheduleStatus @default(PENDING)
+  jobId           String?
+  publishedAt     DateTime?
+  errorMessage    String?
+  attemptCount    Int            @default(0)
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  instagramPostId String?        @unique
+  instagramPost   InstagramPost? @relation(fields: [instagramPostId], references: [id])
+
+  @@index([userId, status, scheduledAt])
+  @@map("scheduled_posts")
+}

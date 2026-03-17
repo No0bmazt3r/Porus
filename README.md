@@ -1,120 +1,125 @@
-# Porus AI Dashboard
+# Porus AI Monorepo
 
-Admin Dashboard UI crafted with Porus AI and Vite. Built with responsiveness and accessibility in mind.
+Welcome to the **Porus AI** monorepo. This project is a highly scalable, modern TypeScript workspace powered by **pnpm workspaces** and **Turborepo**.
 
-![alt text](public/images/porus-ai.png)
+## 🏗️ Project Structure
 
-I've been creating dashboard UIs at work and for my personal projects. I always wanted to make a reusable collection of dashboard UI for future projects; and here it is now. While I've created a few custom components, some of the code is directly adapted from Porus AI examples.
-
-> This is not a starter project (template) though. I'll probably make one in the future.
-
-## 📚 Documentation
-
-**New to the codebase?** Check out the **[Project Structure Guide](docs/STRUCTURE.md)** for a complete overview of:
-
-- File organization and architecture
-- How to add new pages and features
-- Common editing tasks
-- Quick reference for frequently edited files
-
-## Features
-
-- Light/dark mode
-- Responsive
-- Accessible
-- With built-in Sidebar component
-- Global search command
-- 10+ pages
-- Extra custom components
-- RTL support
-
-<details>
-<summary>Customized Components (click to expand)</summary>
-
-This project uses Porus AI components, but some have been slightly modified for better RTL (Right-to-Left) support and other improvements. These customized components differ from the original Porus AI versions.
-
-If you want to update components using the Porus AI CLI (e.g., `npx porus-ai@latest add <component>`), it's generally safe for non-customized components. For the listed customized ones, you may need to manually merge changes to preserve the project's modifications and avoid overwriting RTL support or other updates.
-
-> If you don't require RTL support, you can safely update the 'RTL Updated Components' via the Porus AI CLI, as these changes are primarily for RTL compatibility. The 'Modified Components' may have other customizations to consider.
-
-### Modified Components
-
-- scroll-area
-- sonner
-- separator
-
-### RTL Updated Components
-
-- alert-dialog
-- calendar
-- command
-- dialog
-- dropdown-menu
-- select
-- table
-- sheet
-- sidebar
-- switch
-
-**Notes:**
-
-- **Modified Components**: These have general updates, potentially including RTL adjustments.
-- **RTL Updated Components**: These have specific changes for RTL language support (e.g., layout, positioning).
-- For implementation details, check the source files in `src/components/ui/`.
-- All other Porus AI components in the project are standard and can be safely updated via the CLI.
-
-</details>
-
-## Tech Stack
-
-**UI:** [Porus AI](https://ui.porus-ai.com) (TailwindCSS + RadixUI)
-
-**Build Tool:** [Vite](https://vitejs.dev/)
-
-**Routing:** [TanStack Router](https://tanstack.com/router/latest)
-
-**Type Checking:** [TypeScript](https://www.typescriptlang.org/)
-
-**Linting/Formatting:** [ESLint](https://eslint.org/) & [Prettier](https://prettier.io/)
-
-**Icons:** [Lucide Icons](https://lucide.dev/icons/), [Tabler Icons](https://tabler.io/icons) (Brand icons only)
-
-## Run Locally
-
-Clone the project
-
-```bash
-  git clone https://github.com/No0bmazt3r/porus-ai.git
+```text
+.
+├── apps/
+│   ├── api/            # Express + Prisma backend APIs
+│   └── web/            # Main React (Vite) application
+├── packages/
+│   ├── config/         # Shared TypeScript and ESLint configurations
+│   ├── ui/             # Shared React components and utilities
+│   └── utils/          # Shared helper libraries
+└── turbo.json          # Turborepo task pipeline
 ```
 
-Go to the project directory
+## 🚀 Getting Started
+
+### Installation
 
 ```bash
-  cd porus-ai
+pnpm install
 ```
 
-Install dependencies
+### Development
 
 ```bash
-  pnpm install
+pnpm dev
 ```
 
-Start the server
+### Backend + Database (Local)
 
 ```bash
-  pnpm run dev
+# 1) Create API env
+cp apps/api/.env.example apps/api/.env
+
+# 2) Start PostgreSQL (Docker)
+pnpm db:up
+
+# 3) Run migrations and seed integrations catalog
+# Apply all existing Prisma migrations, including Instagram token refresh fields.
+pnpm db:migrate
+pnpm db:seed
+
+# 4) Start API
+pnpm dev:api
+
+# 5) Start background processes when testing scheduling or token refresh
+pnpm dev:api:worker
+pnpm dev:api:cron
+
+# 6) (Optional) Configure frontend API base URL
+cp apps/web/.env.example apps/web/.env
 ```
 
-## Sponsoring this project ❤️
+Integrations catalog endpoint:
 
-If you find this project helpful or use this in your own work, consider sponsoring to support development and maintenance. Don't worry, every penny helps. Thank you! 🙏
+```text
+GET http://localhost:4000/v1/integrations/catalog
+```
 
-For questions or sponsorship inquiries, feel free to reach out at [sharvinkanesan6@gmail.com](mailto:sharvinkanesan6@gmail.com).
+Instagram auth URL endpoint:
 
-## Author
+```text
+GET http://localhost:4000/v1/integrations/instagram/auth-url?userId=ACC001
+```
 
-Crafted with 🤍 by Sharvin Kanesan
+Instagram backend notes:
 
-## License
+- The API, queue worker, and cron scheduler now run as separate processes.
+- The token refresh job runs in the cron process at `03:00 UTC` and refreshes stored long-lived user tokens nearing expiry.
+- Existing Instagram connections created before the token refresh migration should reconnect once through OAuth so `encryptedUserToken` and `userTokenExpiresAt` are populated.
 
-Licensed under the [MIT License](https://choosealicense.com/licenses/mit/)
+---
+
+## 🛠️ Workflow
+
+### 1. Committing Changes
+
+We use **Commitizen** for professional, conventional commit messages.
+
+```bash
+git add .
+pnpm commit
+```
+
+### 2. Releasing
+
+To update the version and generate the **CHANGELOG.md**:
+
+```bash
+pnpm release
+```
+
+---
+
+## 🛰️ Future Backend Integration
+
+`apps/api` is now included for integrations catalog and PostgreSQL-backed data.
+Future domain modules can follow the same modular structure:
+
+1. `repository` (data access)
+2. `service` (business logic)
+3. `controller` (transport)
+
+### SOLID-Oriented Module Boundaries (Current)
+
+Instagram backend has been split into focused services for maintainability:
+
+1. `instagram-auth.service.ts`:
+OAuth URL generation, callback processing, account discovery, debug snapshot capture.
+2. `instagram-publishing.service.ts`:
+image/video/carousel/scheduled publishing flows.
+3. `instagram-analytics.service.ts`:
+post/account/follower insights, token refresh, connection listing.
+4. `instagram.service.ts`:
+facade kept as a stable interface for controllers.
+
+When adding new providers, follow the same split-by-responsibility pattern instead of growing a single large service file.
+
+## 📄 License
+
+MIT

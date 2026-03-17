@@ -1,0 +1,95 @@
+import type { ILibraryRepository } from '../../interfaces/library.interfaces.js'
+import type { ISchedulerRepository } from '../../interfaces/scheduler.interfaces.js'
+import { MediaService } from '../media/media.service.js'
+import { PublishStrategyRegistry } from '../../workers/strategies/strategy.registry.js'
+
+export class ScheduledPostProcessor {
+  constructor(
+    private readonly strategyRegistry: PublishStrategyRegistry,
+    private readonly schedulerRepository: ISchedulerRepository,
+    private readonly libraryRepository: ILibraryRepository,
+    private readonly mediaService: MediaService
+  ) {}
+
+  async processScheduledPost(
+    scheduledPostId: string,
+    options: { markFailureFinal?: boolean } = {}
+  ): Promise<boolean> {
+    const { markFailureFinal = true } = options
+    const claimed = await this.schedulerRepository.claimPending(scheduledPostId)
+
+    if (!claimed) {
+      return false
+    }
+
+    const post = await this.schedulerRepository.findWithRelations(scheduledPostId)
+
+    if (!post) {
+      throw new Error(`Scheduled post not found: ${scheduledPostId}`)
+    }
+
+    try {
+      await this.schedulerRepository.update(post.id, {
+        attemptCount: post.attemptCount + 1,
+      })
+
+      const strategy = this.strategyRegistry.get(post.platform)
+      const mediaUrl = await this.mediaService.getPresignedDownload(post.libraryItem.asset.key)
+
+      await strategy.publish({
+        userId: post.userId,
+        mediaUrl,
+        caption: post.captionOverride ?? post.libraryItem.caption ?? '',
+        mimeType: post.libraryItem.asset.mimeType,
+        platform: post.platform,
+      })
+
+      await this.schedulerRepository.update(post.id, {
+        status: 'DONE',
+        publishedAt: new Date(),
+        errorMessage: null,
+      })
+
+      await this.libraryRepository.updateStatus(post.libraryItemId, 'POSTED')
+      return true
+    } catch (error) {
+      if (markFailureFinal) {
+        const message = error instanceof Error ? error.message : 'Unknown publish error'
+
+        await this.schedulerRepository.update(post.id, {
+          status: 'FAILED',
+          errorMessage: message,
+        })
+
+        await this.libraryRepository.updateStatus(post.libraryItemId, 'FAILED')
+      }
+
+      throw error
+    }
+  }
+
+  async processDuePosts(limit: number, now = new Date()) {
+    const duePosts = await this.schedulerRepository.findDuePending(limit, now)
+    let processed = 0
+    let succeeded = 0
+    let failed = 0
+
+    for (const post of duePosts) {
+      processed += 1
+
+      try {
+        await this.processScheduledPost(post.id)
+        succeeded += 1
+      } catch {
+        failed += 1
+      }
+    }
+
+    return {
+      processed,
+      succeeded,
+      failed,
+      scanned: duePosts.length,
+    }
+  }
+}
