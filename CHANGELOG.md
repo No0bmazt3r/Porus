@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.51](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.50...v0.0.51) (2026-03-17)
+
+
+### Features
+
+* **api:** add database scheduler mode for free-tier deployment ([b409021](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/b409021a0819af2275daf15e760d87a7108083c8))
+
 ### [0.0.50](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.49...v0.0.50) (2026-03-17)
 
 ### [0.0.49](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.48...v0.0.49) (2026-03-17)
