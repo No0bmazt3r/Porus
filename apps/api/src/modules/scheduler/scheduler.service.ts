@@ -1,7 +1,6 @@
 import type { ILibraryRepository } from '../../interfaces/library.interfaces.js'
 import type { IPublishQueue, ISchedulerRepository } from '../../interfaces/scheduler.interfaces.js'
 
-const INSTAGRAM_MIN_SCHEDULE_MS = 10 * 60 * 1000
 const INSTAGRAM_MAX_SCHEDULE_MS = 75 * 24 * 60 * 60 * 1000
 
 export class SchedulerService {
@@ -37,7 +36,7 @@ export class SchedulerService {
       status: 'PENDING',
     })
 
-    const delayMs = dto.scheduledAt.getTime() - Date.now()
+    const delayMs = Math.max(0, dto.scheduledAt.getTime() - Date.now())
     const jobId = await this.queue.enqueue(
       {
         scheduledPostId: post.id,
@@ -68,7 +67,7 @@ export class SchedulerService {
       await this.queue.remove(post.jobId)
     }
 
-    const delayMs = newScheduledAt.getTime() - Date.now()
+    const delayMs = Math.max(0, newScheduledAt.getTime() - Date.now())
     const jobId = await this.queue.enqueue(
       {
         scheduledPostId: post.id,
@@ -122,12 +121,6 @@ export class SchedulerService {
   private validateScheduleTime(scheduledAt: Date) {
     const now = Date.now()
     const target = scheduledAt.getTime()
-
-    if (target - now < INSTAGRAM_MIN_SCHEDULE_MS) {
-      throw Object.assign(new Error('Post must be scheduled at least 10 minutes in the future'), {
-        statusCode: 422,
-      })
-    }
 
     if (target - now > INSTAGRAM_MAX_SCHEDULE_MS) {
       throw Object.assign(

@@ -5,6 +5,13 @@ import type { IMinioClient } from '../../interfaces/media.interfaces.js'
 export class MinioClient implements IMinioClient {
   private readonly client: Client
 
+  private async ensureBucketExists(): Promise<void> {
+    const exists = await this.client.bucketExists(env.MINIO_BUCKET)
+    if (!exists) {
+      await this.client.makeBucket(env.MINIO_BUCKET)
+    }
+  }
+
   constructor() {
     this.client = new Client({
       endPoint: env.MINIO_ENDPOINT,
@@ -16,15 +23,44 @@ export class MinioClient implements IMinioClient {
   }
 
   async presignPut(key: string, _mimeType: string, ttlSeconds: number): Promise<string> {
-    return this.client.presignedPutObject(env.MINIO_BUCKET, key, ttlSeconds)
+    try {
+      return await this.client.presignedPutObject(env.MINIO_BUCKET, key, ttlSeconds)
+    } catch (error) {
+      const code = (error as { code?: string }).code
+      if (code === 'NoSuchBucket') {
+        await this.ensureBucketExists()
+        return this.client.presignedPutObject(env.MINIO_BUCKET, key, ttlSeconds)
+      }
+
+      throw error
+    }
   }
 
   async presignGet(key: string, ttlSeconds: number): Promise<string> {
-    return this.client.presignedGetObject(env.MINIO_BUCKET, key, ttlSeconds)
+    try {
+      return await this.client.presignedGetObject(env.MINIO_BUCKET, key, ttlSeconds)
+    } catch (error) {
+      const code = (error as { code?: string }).code
+      if (code === 'NoSuchBucket') {
+        await this.ensureBucketExists()
+        return this.client.presignedGetObject(env.MINIO_BUCKET, key, ttlSeconds)
+      }
+
+      throw error
+    }
   }
 
   async deleteObject(key: string): Promise<void> {
-    await this.client.removeObject(env.MINIO_BUCKET, key)
+    try {
+      await this.client.removeObject(env.MINIO_BUCKET, key)
+    } catch (error) {
+      const code = (error as { code?: string }).code
+      if (code === 'NoSuchKey' || code === 'NoSuchBucket') {
+        return
+      }
+
+      throw error
+    }
   }
 
   async objectExists(key: string): Promise<boolean> {

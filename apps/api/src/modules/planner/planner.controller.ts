@@ -1,6 +1,7 @@
 import { Router } from 'express'
 import { z } from 'zod'
 import { getAuthUser } from '../../middleware/auth.middleware.js'
+import { asyncHandler } from '../../middleware/async-handler.js'
 import { SchedulerService } from '../scheduler/scheduler.service.js'
 
 const scheduleSchema = z.object({
@@ -17,7 +18,7 @@ const rescheduleSchema = z.object({
 export function createPlannerRouter(service: SchedulerService): Router {
   const router = Router()
 
-  router.get('/calendar', async (req, res) => {
+  router.get('/calendar', asyncHandler(async (req, res) => {
     const user = getAuthUser(res)
     const year = Number(req.query.year)
     const month = Number(req.query.month)
@@ -28,33 +29,33 @@ export function createPlannerRouter(service: SchedulerService): Router {
 
     const data = await service.getCalendarPosts(user.id, year, month)
     res.status(200).json({ data })
-  })
+  }))
 
-  router.post('/schedule', async (req, res) => {
+  router.post('/schedule', asyncHandler(async (req, res) => {
     const user = getAuthUser(res)
     const payload = scheduleSchema.parse(req.body)
     const data = await service.schedulePost(user.id, payload)
     res.status(201).json({ data })
-  })
+  }))
 
-  router.patch('/:id/reschedule', async (req, res) => {
+  router.patch('/:id/reschedule', asyncHandler(async (req, res) => {
     const user = getAuthUser(res)
     const payload = rescheduleSchema.parse(req.body)
     const data = await service.reschedulePost(req.params.id, user.id, payload.scheduledAt)
     res.status(200).json({ data })
-  })
+  }))
 
-  router.delete('/:id', async (req, res) => {
+  router.delete('/:id', asyncHandler(async (req, res) => {
     const user = getAuthUser(res)
     await service.cancelPost(req.params.id, user.id)
     res.status(204).send()
-  })
+  }))
 
-  router.get('/:id/status', async (req, res) => {
+  router.get('/:id/status', asyncHandler(async (req, res) => {
     const user = getAuthUser(res)
     const data = await service.getPostStatus(req.params.id, user.id)
     res.status(200).json({ data })
-  })
+  }))
 
   return router
 }

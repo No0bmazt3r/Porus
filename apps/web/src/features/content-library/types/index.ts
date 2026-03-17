@@ -17,6 +17,7 @@ export type ContentItem = {
   type: 'image' | 'video'
   gradient: string
   size: string
+  thumbnailUrl?: string | null
 }
 
 export type StatusFilter = 'All' | ContentItem['status']

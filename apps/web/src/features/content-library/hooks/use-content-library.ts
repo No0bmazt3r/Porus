@@ -1,9 +1,12 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { toast } from 'sonner'
 import { useAuthStore } from '@/stores/auth-store'
+import { getIntegrationsCatalog } from '@/features/settings/integrations/api/get-integrations-catalog'
 import {
   confirmMediaUpload,
   createLibraryItem,
+  deleteMediaAsset,
   deleteLibraryItem,
   listLibraryItems,
   listMediaAssets,
@@ -63,6 +66,31 @@ function titleFromFilename(filename: string): string {
     .trim()
 }
 
+function slugifyTitle(value: string): string {
+  return value
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+}
+
+function toApiPlatform(platform: PlatformName): string {
+  if (platform === 'Instagram') return 'instagram'
+  if (platform === 'TikTok') return 'tiktok'
+  if (platform === 'LinkedIn') return 'linkedin'
+  if (platform === 'Twitter') return 'twitter'
+  return 'facebook'
+}
+
+function platformFromSlug(slug: string): PlatformName | null {
+  if (slug === 'instagram') return 'Instagram'
+  if (slug === 'tiktok') return 'TikTok'
+  if (slug === 'linkedin') return 'LinkedIn'
+  if (slug === 'twitter') return 'Twitter'
+  if (slug === 'facebook') return 'Facebook'
+  return null
+}
+
 function toContentItem(item: LibraryItem, asset: MediaAsset | undefined): ContentItem {
   const mimeType = asset?.mimeType ?? 'image/jpeg'
   const fileType = mimeType.startsWith('video/') ? 'video' : 'image'
@@ -79,6 +107,7 @@ function toContentItem(item: LibraryItem, asset: MediaAsset | undefined): Conten
     type: fileType,
     gradient: gradientClasses[seed % gradientClasses.length],
     size: asset ? formatSize(asset.size) : '0 KB',
+    thumbnailUrl: asset?.previewUrl ?? null,
   }
 }
 
@@ -87,6 +116,8 @@ export function useContentLibrary() {
   const [filterStatus, setFilterStatus] = useState<StatusFilter>('All')
   const [filterPlatform, setFilterPlatform] = useState<PlatformFilter>('All')
   const [selected, setSelected] = useState<string[]>([])
+  const [pendingFiles, setPendingFiles] = useState<File[]>([])
+  const [isUploadDialogOpen, setIsUploadDialogOpen] = useState(false)
 
   const queryClient = useQueryClient()
   const { auth } = useAuthStore()
@@ -103,11 +134,26 @@ export function useContentLibrary() {
     queryFn: () => listLibraryItems(userId, plan),
   })
 
+  const integrationsQuery = useQuery({
+    queryKey: ['integrations', 'catalog', userId],
+    queryFn: () => getIntegrationsCatalog(userId),
+  })
+
   const uploadMutation = useMutation({
-    mutationFn: async (files: File[]) => {
-      for (const file of files) {
+    mutationFn: async (payload: {
+      files: File[]
+      title: string
+      caption: string
+      platforms: PlatformName[]
+    }) => {
+      for (const [index, file] of payload.files.entries()) {
+        const ext = file.name.split('.').pop() ?? 'bin'
+        const titleSlug = slugifyTitle(payload.title) || `upload-${Date.now()}`
+        const indexedFilename =
+          payload.files.length > 1 ? `${titleSlug}-${index + 1}.${ext}` : `${titleSlug}.${ext}`
+
         const presign = await requestMediaPresign(userId, plan, {
-          filename: file.name,
+          filename: indexedFilename,
           mimeType: file.type,
           size: file.size,
         })
@@ -117,35 +163,76 @@ export function useContentLibrary() {
 
         await createLibraryItem(userId, plan, {
           assetId: presign.assetId,
-          caption: titleFromFilename(file.name),
+          caption: payload.caption,
           hashtags: [],
-          platforms: ['instagram'],
+          platforms: payload.platforms.map(toApiPlatform),
         })
       }
     },
     onSuccess: async () => {
+      setPendingFiles([])
+      setIsUploadDialogOpen(false)
       await Promise.all([
         queryClient.invalidateQueries({
-          queryKey: ['content-library', 'media', userId],
+          queryKey: ['content-library', 'media', userId, plan],
         }),
         queryClient.invalidateQueries({
-          queryKey: ['content-library', 'items', userId],
+          queryKey: ['content-library', 'items', userId, plan],
         }),
       ])
+      await Promise.all([
+        queryClient.refetchQueries({
+          queryKey: ['content-library', 'media', userId, plan],
+          exact: true,
+        }),
+        queryClient.refetchQueries({
+          queryKey: ['content-library', 'items', userId, plan],
+          exact: true,
+        }),
+      ])
+
+      toast.success('Upload completed and library updated.')
+    },
+    onError: (error) => {
+      toast.error(error instanceof Error ? error.message : 'Upload failed')
     },
   })
 
   const deleteMutation = useMutation({
     mutationFn: async (ids: string[]) => {
+      const byId = new Map(contentItems.map((item) => [item.id, item]))
+
       for (const id of ids) {
+        const item = byId.get(id)
         await deleteLibraryItem(userId, plan, id)
+        if (item?.assetId) {
+          await deleteMediaAsset(userId, plan, item.assetId)
+        }
       }
     },
     onSuccess: async () => {
       setSelected([])
       await queryClient.invalidateQueries({
-        queryKey: ['content-library', 'items', userId],
+        queryKey: ['content-library', 'items', userId, plan],
       })
+      await queryClient.invalidateQueries({
+        queryKey: ['content-library', 'media', userId, plan],
+      })
+      await Promise.all([
+        queryClient.refetchQueries({
+          queryKey: ['content-library', 'items', userId, plan],
+          exact: true,
+        }),
+        queryClient.refetchQueries({
+          queryKey: ['content-library', 'media', userId, plan],
+          exact: true,
+        }),
+      ])
+
+      toast.success('Selected content deleted from library and storage.')
+    },
+    onError: (error) => {
+      toast.error(error instanceof Error ? error.message : 'Delete failed')
     },
   })
 
@@ -155,36 +242,47 @@ export function useContentLibrary() {
     )
   }
 
-  const contentItems = useMemo(() => {
-    const assets = mediaQuery.data?.data ?? []
-    const libraries = libraryQuery.data?.data ?? []
-    const assetsById = new Map(assets.map((asset) => [asset.id, asset]))
+  const assets = mediaQuery.data?.data ?? []
+  const libraries = libraryQuery.data?.data ?? []
+  const assetsById = new Map(assets.map((asset) => [asset.id, asset]))
+  const contentItems = libraries.map((item) => toContentItem(item, assetsById.get(item.assetId)))
 
-    return libraries.map((item) => toContentItem(item, assetsById.get(item.assetId)))
-  }, [libraryQuery.data?.data, mediaQuery.data?.data])
+  const filtered = contentItems.filter((item) => {
+    const statusOk = filterStatus === 'All' || item.status === filterStatus
+    const platformOk =
+      filterPlatform === 'All' ||
+      item.platforms.includes(
+        filterPlatform as ContentItem['platforms'][number]
+      )
 
-  const filtered = useMemo(
-    () =>
-      contentItems.filter((item) => {
-        const statusOk = filterStatus === 'All' || item.status === filterStatus
-        const platformOk =
-          filterPlatform === 'All' ||
-          item.platforms.includes(
-            filterPlatform as ContentItem['platforms'][number]
-          )
+    return statusOk && platformOk
+  })
 
-        return statusOk && platformOk
-      }),
-    [contentItems, filterStatus, filterPlatform]
-  )
+  const storageUsedBytes = assets.reduce((sum, asset) => sum + asset.size, 0)
 
-  const storageUsedBytes = useMemo(
-    () => (mediaQuery.data?.data ?? []).reduce((sum, asset) => sum + asset.size, 0),
-    [mediaQuery.data?.data]
-  )
+  const connectedPlatformOptions =
+    integrationsQuery.data?.data
+      .filter((item) => item.connected)
+      .map((item) => platformFromSlug(item.slug))
+      .filter((item): item is PlatformName => Boolean(item)) ?? []
 
-  const uploadFiles = async (files: File[]) => {
-    await uploadMutation.mutateAsync(files)
+  const prepareUpload = (files: File[]) => {
+    if (files.length === 0) return
+    setPendingFiles(files)
+    setIsUploadDialogOpen(true)
+  }
+
+  const submitUploadWithMetadata = async (payload: {
+    title: string
+    caption: string
+    platforms: PlatformName[]
+  }) => {
+    await uploadMutation.mutateAsync({
+      files: pendingFiles,
+      title: payload.title,
+      caption: payload.caption,
+      platforms: payload.platforms,
+    })
   }
 
   const deleteSelected = async () => {
@@ -202,12 +300,17 @@ export function useContentLibrary() {
     selected,
     setSelected,
     toggleSelect,
-    uploadFiles,
+    pendingFiles,
+    isUploadDialogOpen,
+    setIsUploadDialogOpen,
+    prepareUpload,
+    submitUploadWithMetadata,
     deleteSelected,
     isUploading: uploadMutation.isPending,
     isDeleting: deleteMutation.isPending,
     isLoading: mediaQuery.isLoading || libraryQuery.isLoading,
     filtered,
     storageUsedBytes,
+    connectedPlatformOptions,
   }
 }

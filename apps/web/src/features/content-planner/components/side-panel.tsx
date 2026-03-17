@@ -18,6 +18,7 @@ type SidePanelProps = {
   selectedDate: Date | null
   currentMonth: Date
   onNewPost: () => void
+  onViewFailedPosts: () => void
   onCancelPost: (postId: string) => void
   isCancelling: boolean
 }
@@ -27,6 +28,7 @@ export function SidePanel({
   selectedDate,
   currentMonth,
   onNewPost,
+  onViewFailedPosts,
   onCancelPost,
   isCancelling,
 }: SidePanelProps) {
@@ -75,6 +77,10 @@ export function SidePanel({
       {/* Schedule New Post Button */}
       <Button onClick={onNewPost} className='w-full gap-2'>
         <Plus className='size-4' /> Schedule New Post
+      </Button>
+
+      <Button variant='outline' onClick={onViewFailedPosts} className='w-full'>
+        View Failed Posts Details
       </Button>
 
       {/* Quick Stats */}
@@ -165,6 +171,14 @@ function PostCard({
         >
           Cancel
         </Button>
+      ) : null}
+      {post.status === 'FAILED' ? (
+        <div className='mt-2 rounded-md border border-destructive/20 bg-destructive/5 p-2'>
+          <p className='text-[11px] font-semibold text-destructive'>Publish failed</p>
+          <p className='text-[11px] text-muted-foreground'>
+            {post.errorMessage ?? 'No failure reason was provided by the server.'}
+          </p>
+        </div>
       ) : null}
     </div>
   )

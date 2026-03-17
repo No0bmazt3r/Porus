@@ -100,17 +100,23 @@ export function SettingsIntegrations() {
       ) : null}
 
       {!isLoading && !isError ? (
-        <AppList
-          apps={filteredApps}
-          onConnect={handleConnect}
-          connectingSlug={connectingSlug}
-        />
+        filteredApps.length > 0 ? (
+          <AppList
+            apps={filteredApps}
+            onConnect={handleConnect}
+            connectingSlug={connectingSlug}
+          />
+        ) : (
+          <div className='flex h-40 items-center justify-center rounded-lg border border-dashed'>
+            <p className='text-muted-foreground'>No apps match this filter.</p>
+          </div>
+        )
       ) : null}
 
       <Separator className='my-6 flex-none' />
 
       <div className='space-y-3'>
-        <h2 className='text-sm font-semibold'>Connected accounts</h2>
+        <h2 className='text-sm font-semibold'>Connected Instagram accounts</h2>
         <ConnectedAccounts />
       </div>
     </div>

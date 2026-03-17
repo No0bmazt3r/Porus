@@ -10,15 +10,6 @@ import {
 } from '../api/content-planner.api'
 import { type ScheduledPost } from '../types'
 
-const gradientClasses = [
-  'from-amber-200 to-orange-300',
-  'from-purple-200 to-pink-300',
-  'from-blue-200 to-indigo-300',
-  'from-emerald-200 to-teal-300',
-  'from-rose-200 to-red-300',
-  'from-cyan-200 to-sky-300',
-]
-
 function titleFromFilename(filename: string): string {
   const withoutExt = filename.replace(/\.[^/.]+$/, '')
   return withoutExt
@@ -29,14 +20,18 @@ function titleFromFilename(filename: string): string {
 
 function toPlannerPost(
   post: {
-  id: string
-  libraryItemId: string
-  platform: string
-  scheduledAt: string
-  status: 'PENDING' | 'PROCESSING' | 'DONE' | 'FAILED' | 'CANCELLED'
-  captionOverride: string | null
+    id: string
+    libraryItemId: string
+    platform: string
+    scheduledAt: string
+    status: 'PENDING' | 'PROCESSING' | 'DONE' | 'FAILED' | 'CANCELLED'
+    captionOverride: string | null
+    errorMessage: string | null
   },
-  libraryMetaById: Map<string, { title: string; type: 'image' | 'video'; caption: string }>
+  libraryMetaById: Map<
+    string,
+    { title: string; type: 'image' | 'video'; caption: string; thumbnailUrl: string | null }
+  >
 ): ScheduledPost {
   const date = new Date(post.scheduledAt)
   const meta = libraryMetaById.get(post.libraryItemId)
@@ -52,8 +47,11 @@ function toPlannerPost(
     platform: post.platform.toLowerCase() === 'instagram' ? 'Instagram' : 'Facebook',
     date,
     type: meta?.type ?? 'image',
+    caption: post.captionOverride ?? meta?.caption ?? '',
+    thumbnailUrl: meta?.thumbnailUrl ?? null,
     libraryItemId: post.libraryItemId,
     status: post.status,
+    errorMessage: post.errorMessage,
   }
 }
 
@@ -82,10 +80,27 @@ function combineDateAndTime(date: Date, timeLabel: string): Date {
 }
 
 export function useContentPlanner() {
-  const [view, setView] = useState<'month' | 'week'>('month')
+  const [view, setView] = useState<'month' | 'week' | 'failed'>('month')
   const [currentMonth, setCurrentMonth] = useState<Date>(new Date())
   const [selectedDate, setSelectedDate] = useState<Date | null>(new Date())
-  const [showNewPost, setShowNewPost] = useState(false)
+  const [showNewPost, setShowNewPost] = useState<boolean>(() => {
+    const shouldAutoOpen = sessionStorage.getItem('planner:auto-open')
+    if (shouldAutoOpen === '1') {
+      sessionStorage.removeItem('planner:auto-open')
+      return true
+    }
+
+    return false
+  })
+  const [selectedLibraryItemId, setSelectedLibraryItemId] = useState<string | null>(() => {
+    const id = sessionStorage.getItem('planner:selected-library-item-id')
+    if (id) {
+      sessionStorage.removeItem('planner:selected-library-item-id')
+      return id
+    }
+
+    return null
+  })
 
   const queryClient = useQueryClient()
   const { auth } = useAuthStore()
@@ -122,7 +137,6 @@ export function useContentPlanner() {
       const allMeta = libraries.data.map((item) => {
         const asset = assetsById.get(item.assetId)
         const mimeType = asset?.mimeType ?? 'image/jpeg'
-        const seed = item.id.charCodeAt(item.id.length - 1) ?? 0
         const title = asset ? titleFromFilename(asset.filename) : `Content ${item.id.slice(0, 6)}`
         const caption = item.caption ?? ''
         const mediaType: 'image' | 'video' = mimeType.startsWith('video/')
@@ -134,7 +148,7 @@ export function useContentPlanner() {
           title,
           caption,
           type: mediaType,
-          gradient: gradientClasses[seed % gradientClasses.length],
+          thumbnailUrl: asset?.previewUrl ?? null,
           status: item.status,
         }
       })
@@ -144,7 +158,12 @@ export function useContentPlanner() {
         libraryMetaById: new Map(
           allMeta.map((item) => [
             item.id,
-            { title: item.title, type: item.type, caption: item.caption },
+            {
+              title: item.title,
+              type: item.type,
+              caption: item.caption,
+              thumbnailUrl: item.thumbnailUrl,
+            },
           ])
         ),
       }
@@ -190,6 +209,7 @@ export function useContentPlanner() {
   const posts = (calendarQuery.data?.data ?? []).map((post) =>
     toPlannerPost(post, libraryMetaById)
   )
+  const failedPosts = posts.filter((post) => post.status === 'FAILED')
 
   const schedulePost = async (payload: {
     libraryItemId: string
@@ -199,6 +219,7 @@ export function useContentPlanner() {
   }) => {
     await scheduleMutation.mutateAsync(payload)
     setShowNewPost(false)
+    setSelectedLibraryItemId(null)
   }
 
   const cancelPost = async (postId: string) => {
@@ -214,7 +235,10 @@ export function useContentPlanner() {
     setSelectedDate,
     showNewPost,
     setShowNewPost,
+    selectedLibraryItemId,
+    setSelectedLibraryItemId,
     posts,
+    failedPosts,
     draftItems: libraryQuery.data?.draftItems ?? [],
     isLoading: calendarQuery.isLoading,
     isScheduling: scheduleMutation.isPending,

@@ -31,13 +31,14 @@ type DraftLibraryItem = {
   title: string
   caption: string
   type: 'image' | 'video'
-  gradient: string
+  thumbnailUrl?: string | null
 }
 
 type NewPostDialogProps = {
   open: boolean
   onOpenChange: (open: boolean) => void
   initialDate?: Date | null
+  initialLibraryItemId?: string | null
   draftItems: DraftLibraryItem[]
   onSchedule: (payload: {
     libraryItemId: string
@@ -71,19 +72,25 @@ export function NewPostDialog({
   open,
   onOpenChange,
   initialDate,
+  initialLibraryItemId,
   draftItems,
   onSchedule,
   isScheduling,
 }: NewPostDialogProps) {
+  const initialSelectedItem =
+    (initialLibraryItemId
+      ? draftItems.find((item) => item.id === initialLibraryItemId)
+      : null) ?? null
+
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(
     initialDate ?? new Date()
   )
   const [selectedTime, setSelectedTime] = useState<string>('09:00 AM')
   const [selectedPlatform, setSelectedPlatform] = useState<string>('Instagram')
   const [selectedLibraryItem, setSelectedLibraryItem] = useState<string | null>(
-    null
+    initialSelectedItem?.id ?? null
   )
-  const [caption, setCaption] = useState('')
+  const [caption, setCaption] = useState(initialSelectedItem?.caption ?? '')
 
   const handleSchedule = async () => {
     if (!selectedDate || !selectedLibraryItem) {
@@ -190,6 +197,9 @@ export function NewPostDialog({
                   ))}
                 </SelectContent>
               </Select>
+              <p className='text-xs text-muted-foreground'>
+                Immediate scheduling is allowed. Past or near-now times publish right away.
+              </p>
             </div>
           </div>
 
@@ -238,6 +248,8 @@ function LibraryItemOption({
   selected,
   onSelect,
 }: LibraryItemOptionProps) {
+  const showImageThumb = item.type === 'image' && Boolean(item.thumbnailUrl)
+
   return (
     <div
       onClick={onSelect}
@@ -248,20 +260,21 @@ function LibraryItemOption({
           : 'border-transparent hover:bg-muted/50'
       )}
     >
-      <div
-        className={cn(
-          'size-10 shrink-0 rounded-lg bg-gradient-to-br',
-          item.gradient
-        )}
-      >
-        <div className='flex size-full items-center justify-center text-white/80'>
+      {showImageThumb ? (
+        <img
+          src={item.thumbnailUrl ?? undefined}
+          alt={item.title}
+          className='size-10 shrink-0 rounded-lg object-cover'
+        />
+      ) : (
+        <div className='flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground'>
           {item.type === 'video' ? (
             <Video className='size-4' />
           ) : (
             <Image className='size-4' />
           )}
         </div>
-      </div>
+      )}
       <div className='min-w-0 flex-1'>
         <p className='truncate text-sm font-medium'>{item.title}</p>
         <p className='truncate text-xs text-muted-foreground'>{item.caption}</p>

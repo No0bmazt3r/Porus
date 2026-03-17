@@ -15,6 +15,7 @@ const mediaAssetSchema = z.object({
   status: z.enum(['UPLOADING', 'READY', 'DELETED']),
   createdAt: z.string(),
   updatedAt: z.string(),
+  previewUrl: z.string().url().nullable().optional(),
 })
 
 const libraryItemSchema = z.object({
@@ -54,6 +55,24 @@ const singleLibraryResponseSchema = z.object({
 export type MediaAsset = z.infer<typeof mediaAssetSchema>
 export type LibraryItem = z.infer<typeof libraryItemSchema>
 
+async function throwIfNotOk(response: Response, fallbackMessage: string) {
+  if (response.ok) return
+
+  let message = fallbackMessage
+  try {
+    const payload = (await response.json()) as { message?: string; error?: string }
+    if (typeof payload.message === 'string' && payload.message.trim().length > 0) {
+      message = payload.message
+    } else if (typeof payload.error === 'string' && payload.error.trim().length > 0) {
+      message = payload.error
+    }
+  } catch {
+    message = `${fallbackMessage} (${response.status})`
+  }
+
+  throw new Error(message)
+}
+
 function getAuthHeaders(userId: string, plan: 'free' | 'pro' | 'enterprise') {
   return {
     'Content-Type': 'application/json',
@@ -68,9 +87,7 @@ export async function listMediaAssets(userId: string, plan: 'free' | 'pro' | 'en
     headers: getAuthHeaders(userId, plan),
   })
 
-  if (!response.ok) {
-    throw new Error('Failed to fetch media assets')
-  }
+  await throwIfNotOk(response, 'Failed to fetch media assets')
 
   return listMediaResponseSchema.parse(await response.json())
 }
@@ -86,9 +103,7 @@ export async function requestMediaPresign(
     body: JSON.stringify(payload),
   })
 
-  if (!response.ok) {
-    throw new Error('Failed to create upload URL')
-  }
+  await throwIfNotOk(response, 'Failed to create upload URL')
 
   return presignResponseSchema.parse(await response.json())
 }
@@ -107,7 +122,7 @@ export async function uploadFileToPresignedUrl(
   })
 
   if (!response.ok) {
-    throw new Error('Failed to upload file to storage')
+    throw new Error(`Failed to upload file to storage (${response.status})`)
   }
 }
 
@@ -121,9 +136,7 @@ export async function confirmMediaUpload(
     headers: getAuthHeaders(userId, plan),
   })
 
-  if (!response.ok) {
-    throw new Error('Failed to confirm media upload')
-  }
+  await throwIfNotOk(response, 'Failed to confirm media upload')
 
   return singleMediaResponseSchema.parse(await response.json())
 }
@@ -138,9 +151,7 @@ export async function deleteMediaAsset(
     headers: getAuthHeaders(userId, plan),
   })
 
-  if (!response.ok) {
-    throw new Error('Failed to delete media asset')
-  }
+  await throwIfNotOk(response, 'Failed to delete media asset')
 }
 
 export async function listLibraryItems(
@@ -162,9 +173,7 @@ export async function listLibraryItems(
     headers: getAuthHeaders(userId, plan),
   })
 
-  if (!response.ok) {
-    throw new Error('Failed to fetch library items')
-  }
+  await throwIfNotOk(response, 'Failed to fetch library items')
 
   return listLibraryResponseSchema.parse(await response.json())
 }
@@ -185,9 +194,7 @@ export async function createLibraryItem(
     body: JSON.stringify(payload),
   })
 
-  if (!response.ok) {
-    throw new Error('Failed to create library item')
-  }
+  await throwIfNotOk(response, 'Failed to create library item')
 
   return singleLibraryResponseSchema.parse(await response.json())
 }
@@ -208,9 +215,7 @@ export async function updateLibraryItem(
     body: JSON.stringify(payload),
   })
 
-  if (!response.ok) {
-    throw new Error('Failed to update library item')
-  }
+  await throwIfNotOk(response, 'Failed to update library item')
 
   return singleLibraryResponseSchema.parse(await response.json())
 }
@@ -225,7 +230,5 @@ export async function deleteLibraryItem(
     headers: getAuthHeaders(userId, plan),
   })
 
-  if (!response.ok) {
-    throw new Error('Failed to delete library item')
-  }
+  await throwIfNotOk(response, 'Failed to delete library item')
 }

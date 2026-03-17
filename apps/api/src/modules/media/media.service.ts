@@ -46,7 +46,30 @@ export class MediaService {
   }
 
   async listAssets(userId: string) {
-    return this.repository.findByUserId(userId)
+    const assets = await this.repository.findByUserId(userId)
+
+    return Promise.all(
+      assets.map(async (asset) => {
+        if (asset.status !== 'READY') {
+          return {
+            ...asset,
+            previewUrl: null,
+          }
+        }
+
+        try {
+          return {
+            ...asset,
+            previewUrl: await this.getPresignedDownload(asset.key),
+          }
+        } catch {
+          return {
+            ...asset,
+            previewUrl: null,
+          }
+        }
+      })
+    )
   }
 
   async confirmUpload(assetId: string, userId: string) {
