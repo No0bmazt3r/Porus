@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.74](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.73...v0.0.74) (2026-03-18)
+
+
+### Bug Fixes
+
+* **ci:** handle proxy/cors in production and run prisma migrate on startup ([b1f565b](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/b1f565b420a85c2245fe186fed5451f5416872d4))
+
 ### [0.0.73](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.72...v0.0.73) (2026-03-18)
 
 
