@@ -10,7 +10,7 @@
     "build": "tsc -p tsconfig.json",
     "postinstall": "prisma generate",
     "start": "node dist/main.js",
-    "start:prod": "prisma migrate deploy && node dist/main.js",
+    "start:prod": "prisma migrate deploy && pnpm run db:seed && node dist/main.js",
     "start:worker": "node dist/worker.js",
     "start:cron": "node dist/cron.js",
     "start:cron:prod": "prisma migrate deploy && node dist/cron.js",
