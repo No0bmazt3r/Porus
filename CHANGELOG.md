@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.64](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.63...v0.0.64) (2026-03-18)
+
+
+### Bug Fixes
+
+* **ci:** fix deploy workflows for frontend and backend ([05529ed](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/05529ed744545204819bbb35c4a0c4a990e48963))
+
 ### [0.0.63](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.62...v0.0.63) (2026-03-18)
 
 
