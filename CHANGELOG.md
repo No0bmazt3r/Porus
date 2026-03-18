@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.68](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.67...v0.0.68) (2026-03-18)
+
+
+### Bug Fixes
+
+* **ci:** remove prebuilt deploy flag from frontend Vercel workflow ([914b006](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/914b00644b6d938253af4b5de490d44f46b10246))
+
 ### [0.0.67](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.66...v0.0.67) (2026-03-18)
 
 
