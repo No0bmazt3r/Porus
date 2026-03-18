@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.65](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.64...v0.0.65) (2026-03-18)
+
+
+### Bug Fixes
+
+* **ci:** use vercel build and set explicit Vite root for frontend deploy ([15df77a](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/15df77af575f9118ffb44bf4d0fd4f51222dc098))
+
 ### [0.0.64](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.63...v0.0.64) (2026-03-18)
 
 
