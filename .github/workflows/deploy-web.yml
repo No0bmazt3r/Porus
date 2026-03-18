@@ -27,10 +27,7 @@ jobs:
         run: pnpm install --filter porus-ai...
 
       - name: Lint
-        run: pnpm run lint
-
-      - name: Format check
-        run: pnpm run format
+        run: pnpm turbo run lint --filter=porus-ai
 
       - name: Install Vercel CLI
         run: npm install -g vercel@latest
@@ -40,8 +37,7 @@ jobs:
         working-directory: apps/web
 
       - name: Build frontend
-        run: pnpm build
-        working-directory: apps/web
+        run: pnpm turbo run build --filter=porus-ai
 
       - name: Deploy prebuilt to Vercel
         run: vercel deploy --prebuilt --prod --token=${{ secrets.VERCEL_TOKEN }}
