@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.76](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.75...v0.0.76) (2026-03-18)
+
+
+### Bug Fixes
+
+* **api:** run prisma seed during production startup after migrate deploy ([adcac06](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/adcac06cb329a430b48a2e0c7ea859a5369cd84d))
+
 ### [0.0.75](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.74...v0.0.75) (2026-03-18)
 
 
