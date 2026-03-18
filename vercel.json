@@ -1,5 +1,7 @@
 {
-  "buildCommand": "cd ../.. && pnpm --filter porus-ai build",
+  "framework": "vite",
+  "installCommand": "pnpm install --filter porus-ai...",
+  "buildCommand": "pnpm build",
   "outputDirectory": "dist",
   "rewrites": [
     {
