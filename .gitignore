@@ -61,6 +61,7 @@ report.xml
 *.tap
 *.xml
 *.html
+!apps/web/index.html
 
 # OS generated files
 .classpath
