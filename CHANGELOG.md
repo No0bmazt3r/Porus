@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.57](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.56...v0.0.57) (2026-03-18)
+
+
+### Bug Fixes
+
+* **ci:** set Vercel root directory and auto-generate Prisma client ([9ad10e0](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/9ad10e0b4b49651043291007465dd030dc14b005))
+
 ### [0.0.56](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.55...v0.0.56) (2026-03-18)
 
 
