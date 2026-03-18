@@ -12,10 +12,13 @@ export function useIntegrationsCatalog() {
   const query = useQuery({
     queryKey: ['integrations', 'catalog', userId],
     queryFn: () => getIntegrationsCatalog(userId),
-    staleTime: isDev ? 0 : 60 * 1000,
-    refetchOnMount: 'always',
-    refetchOnWindowFocus: true,
-    refetchInterval: isDev ? 2000 : false,
+    staleTime: isDev ? 30 * 1000 : 5 * 60 * 1000,
+    gcTime: 30 * 60 * 1000,
+    refetchOnMount: false,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+    refetchInterval: false,
+    retry: 1,
   })
 
   const apps = useMemo<App[]>(() => {
