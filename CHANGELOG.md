@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.67](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.66...v0.0.67) (2026-03-18)
+
+
+### Bug Fixes
+
+* **build:** track web index.html and allow it in gitignore for Vite CI builds ([ee13fd1](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/ee13fd139f06d306ddb95b1249d5ae8274bf9201))
+
 ### [0.0.66](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.65...v0.0.66) (2026-03-18)
 
 
