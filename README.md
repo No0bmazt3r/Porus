@@ -110,13 +110,13 @@ Future domain modules can follow the same modular structure:
 Instagram backend has been split into focused services for maintainability:
 
 1. `instagram-auth.service.ts`:
-OAuth URL generation, callback processing, account discovery, debug snapshot capture.
+   OAuth URL generation, callback processing, account discovery, debug snapshot capture.
 2. `instagram-publishing.service.ts`:
-image/video/carousel/scheduled publishing flows.
+   image/video/carousel/scheduled publishing flows.
 3. `instagram-analytics.service.ts`:
-post/account/follower insights, token refresh, connection listing.
+   post/account/follower insights, token refresh, connection listing.
 4. `instagram.service.ts`:
-facade kept as a stable interface for controllers.
+   facade kept as a stable interface for controllers.
 
 When adding new providers, follow the same split-by-responsibility pattern instead of growing a single large service file.
 
