@@ -4,8 +4,12 @@ import react from '@vitejs/plugin-react-swc'
 import tailwindcss from '@tailwindcss/vite'
 import { tanstackRouter } from '@tanstack/router-plugin/vite'
 
+import { fileURLToPath } from 'url'
+
+const __dirname = fileURLToPath(new URL('.', import.meta.url))
+
 export default defineConfig({
-  root: process.cwd(),
+  root: __dirname,
   plugins: [
     tanstackRouter({
       target: 'react',
@@ -16,11 +20,11 @@ export default defineConfig({
   ],
   resolve: {
     alias: {
-      '@': path.resolve(process.cwd(), './src'),
+      '@': path.resolve(__dirname, './src'),
     },
   },
   build: {
-    outDir: path.resolve(process.cwd(), 'dist'),
+    outDir: path.resolve(__dirname, 'dist'),
     emptyOutDir: true,
   },
 })
