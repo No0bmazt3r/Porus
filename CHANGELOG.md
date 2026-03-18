@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.53](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.52...v0.0.53) (2026-03-18)
+
+
+### Bug Fixes
+
+* **ci:** add detach flag to Railway deploy command ([3b0eae7](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/3b0eae7a744e9ef9f4d65431a084f4c560b94702))
+
 ### [0.0.52](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.51...v0.0.52) (2026-03-17)
 
 ### [0.0.51](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.50...v0.0.51) (2026-03-17)
