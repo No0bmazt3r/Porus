@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.56](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.55...v0.0.56) (2026-03-18)
+
+
+### Bug Fixes
+
+* **ci:** updated the pnpm command ([bb20796](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/bb20796286f6596169837482f64f714992066586))
+
 ### [0.0.55](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.54...v0.0.55) (2026-03-18)
 
 
