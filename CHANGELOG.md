@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.73](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.72...v0.0.73) (2026-03-18)
+
+
+### Bug Fixes
+
+* **ci:** use turbo filtered frontend build and apps/web dist output in vercel config ([daddb37](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/daddb37ed7e8c5694df90ed58707c6ad9ddf745e))
+
 ### [0.0.72](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.71...v0.0.72) (2026-03-18)
 
 
