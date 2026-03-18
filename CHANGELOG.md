@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.70](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.69...v0.0.70) (2026-03-18)
+
+
+### Bug Fixes
+
+* **build:** remove root directory in yml as it has been set on vercel ([736ebd0](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/736ebd033c484f13a571c203ea4052c0bac66c8a))
+
 ### [0.0.69](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.68...v0.0.69) (2026-03-18)
 
 
