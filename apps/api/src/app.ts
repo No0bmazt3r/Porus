@@ -20,6 +20,7 @@ import { ScheduledPostProcessor } from './modules/scheduler/scheduled-post.proce
 import { createPlannerRouter } from './modules/planner/planner.controller.js'
 import { authMiddleware } from './middleware/auth.middleware.js'
 import { errorMiddleware } from './middleware/error.middleware.js'
+import { requestContextMiddleware } from './middleware/request-context.middleware.js'
 import { env } from './shared/env.js'
 import { generalRateLimiter } from './shared/security/rate-limit.middleware.js'
 import { InstagramPublishStrategy } from './workers/strategies/instagram.strategy.js'
@@ -117,6 +118,7 @@ export function createApp() {
     })
   )
 
+  app.use(requestContextMiddleware)
   app.use(express.json())
   app.use(generalRateLimiter)
   app.use('/assets', express.static(resolve(process.cwd(), 'public')))

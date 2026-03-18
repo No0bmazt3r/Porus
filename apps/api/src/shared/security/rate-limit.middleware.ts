@@ -3,7 +3,8 @@ import rateLimit, { type RateLimitRequestHandler } from 'express-rate-limit'
 function createLimiter(
   windowMinutes: number,
   maxRequests: number,
-  message: string
+  message: string,
+  options: Partial<Parameters<typeof rateLimit>[0]> = {}
 ): RateLimitRequestHandler {
   return rateLimit({
     windowMs: windowMinutes * 60 * 1000,
@@ -11,6 +12,7 @@ function createLimiter(
     standardHeaders: true,
     legacyHeaders: false,
     message: { error: message },
+    ...options,
   })
 }
 
@@ -20,8 +22,17 @@ export const authRateLimiter = createLimiter(
   'Too many auth requests. Please try again later.'
 )
 
+export const catalogRateLimiter = createLimiter(
+  15,
+  300,
+  'Too many catalog requests. Please slow down.'
+)
+
 export const generalRateLimiter = createLimiter(
   1,
   60,
-  'Too many requests. Please slow down.'
+  'Too many requests. Please slow down.',
+  {
+    skip: (req) => req.path === '/v1/integrations/catalog',
+  }
 )
