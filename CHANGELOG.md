@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.77](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.76...v0.0.77) (2026-03-18)
+
+
+### Bug Fixes
+
+* **api:** stabilize integrations fetch and improve api request handling observability ([d602d7a](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/d602d7a1080bff8119a8d92d367d3709b2e0ba2f))
+
 ### [0.0.76](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.75...v0.0.76) (2026-03-18)
 
 
