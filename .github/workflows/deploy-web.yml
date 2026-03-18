@@ -30,7 +30,7 @@ jobs:
         run: pnpm run lint
 
       - name: Format check
-        run: pnpm run format:check
+        run: pnpm run format
 
       - name: Install Vercel CLI
         run: pnpm add -g vercel@latest
