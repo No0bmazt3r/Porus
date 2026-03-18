@@ -16,6 +16,7 @@
     "start:cron:prod": "prisma migrate deploy && node dist/cron.js",
     "lint": "eslint .",
     "prisma:generate": "prisma generate",
+    "prisma:check-migrations": "node scripts/check-migration-order.mjs",
     "prisma:migrate": "prisma migrate dev",
     "prisma:deploy": "prisma migrate deploy",
     "db:seed": "tsx prisma/seed.ts",

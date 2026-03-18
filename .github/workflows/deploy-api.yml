@@ -32,6 +32,9 @@ jobs:
       - name: Install dependencies
         run: pnpm install --filter @porus/api...
 
+      - name: Validate migration order
+        run: pnpm --filter @porus/api prisma:check-migrations
+
       - name: Lint API
         run: pnpm --filter @porus/api lint
 
