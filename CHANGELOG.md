@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.58](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.57...v0.0.58) (2026-03-18)
+
+
+### Bug Fixes
+
+* **build:** add explicit Vite root and Vercel build configuration for monorepo ([6851cbf](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/6851cbfca2e89082533ea9a883ddf5792899bd21))
+
 ### [0.0.57](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.56...v0.0.57) (2026-03-18)
 
 
