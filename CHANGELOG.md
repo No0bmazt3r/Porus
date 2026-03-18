@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.72](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.71...v0.0.72) (2026-03-18)
+
+
+### Bug Fixes
+
+* **ci:** scope Vercel build config to frontend app only ([836ef9f](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/836ef9fef056b39b5a5732f105a1b30481c0bd53))
+
 ### [0.0.71](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.70...v0.0.71) (2026-03-18)
 
 
