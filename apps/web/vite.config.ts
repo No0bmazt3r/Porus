@@ -6,6 +6,7 @@ import { tanstackRouter } from '@tanstack/router-plugin/vite'
 
 // https://vite.dev/config/
 export default defineConfig({
+  root: __dirname,
   plugins: [
     tanstackRouter({
       target: 'react',
