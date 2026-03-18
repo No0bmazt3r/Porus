@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.66](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.65...v0.0.66) (2026-03-18)
+
+
+### Bug Fixes
+
+* **ci:** harden railway deploy checks and switch frontend build back to pnpm ([372c534](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/372c534ae950b402ca220370189799e6d44c9e07))
+
 ### [0.0.65](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.64...v0.0.65) (2026-03-18)
 
 
