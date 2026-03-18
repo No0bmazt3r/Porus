@@ -28,6 +28,19 @@ import { PublishStrategyRegistry } from './workers/strategies/strategy.registry.
 export function createApp() {
   const app = express()
 
+  const parseBooleanEnv = (value: string | undefined, fallback: boolean) => {
+    if (value == null) return fallback
+    const normalized = value.trim().toLowerCase()
+    if (['1', 'true', 'yes', 'on'].includes(normalized)) return true
+    if (['0', 'false', 'no', 'off'].includes(normalized)) return false
+    return fallback
+  }
+
+  // Railway/Vercel sit behind reverse proxies; trust X-Forwarded-* for rate limiting/IP logic.
+  if (parseBooleanEnv(process.env.TRUST_PROXY, process.env.NODE_ENV === 'production')) {
+    app.set('trust proxy', 1)
+  }
+
   // Existing module kept intact; includes OAuth/auth + posting + insights + token refresh job.
   const instagramModule = createInstagramModule()
 
@@ -59,12 +72,41 @@ export function createApp() {
     mediaService
   )
 
-  const allowedOrigins = new Set([env.WEB_ORIGIN, 'http://localhost:5173', 'http://localhost:5174'])
+  const extraOrigins = (process.env.WEB_ORIGINS ?? '')
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter((origin) => origin.length > 0)
+
+  const allowVercelPreviewOrigins = parseBooleanEnv(
+    process.env.ALLOW_VERCEL_PREVIEW_ORIGINS,
+    true
+  )
+  const vercelPreviewSuffix = (process.env.VERCEL_PREVIEW_SUFFIX ?? '.vercel.app').trim()
+
+  const allowedOrigins = new Set([
+    env.WEB_ORIGIN,
+    ...extraOrigins,
+    'http://localhost:5173',
+    'http://localhost:5174',
+  ])
+
+  const isAllowedPreviewOrigin = (origin: string) => {
+    if (!allowVercelPreviewOrigins || !origin.startsWith('https://')) {
+      return false
+    }
+
+    try {
+      const host = new URL(origin).hostname
+      return host.endsWith(vercelPreviewSuffix)
+    } catch {
+      return false
+    }
+  }
 
   app.use(
     cors({
       origin(origin, callback) {
-        if (!origin || allowedOrigins.has(origin)) {
+        if (!origin || allowedOrigins.has(origin) || isAllowedPreviewOrigin(origin)) {
           callback(null, true)
           return
         }
