@@ -1,5 +1,4 @@
 {
-  "rootDirectory": "apps/web",
   "buildCommand": "cd ../.. && pnpm --filter porus-ai build",
   "outputDirectory": "dist",
   "rewrites": [
