@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.63](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.62...v0.0.63) (2026-03-18)
+
+
+### Bug Fixes
+
+* **build:** use process.cwd() for Vite root resolution ([61f2789](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/61f2789062a08527aca0af6304906bbd91d5e970))
+
 ### [0.0.62](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.61...v0.0.62) (2026-03-18)
 
 
