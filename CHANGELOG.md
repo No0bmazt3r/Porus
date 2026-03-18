@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.55](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.54...v0.0.55) (2026-03-18)
+
+
+### Bug Fixes
+
+* **format check:** formatted Readme with pnpm format ([f446a85](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/f446a8595bb5a4aefb5ab444b984c342093a967f))
+
 ### [0.0.54](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.53...v0.0.54) (2026-03-18)
 
 
