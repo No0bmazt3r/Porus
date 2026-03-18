@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.62](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.61...v0.0.62) (2026-03-18)
+
+
+### Bug Fixes
+
+* **build:** fix ESM __dirname resolution in Vite config ([4f7f4cb](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/4f7f4cb291029163b3f62cd36d78e40bcfdd37c1))
+
 ### [0.0.61](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.60...v0.0.61) (2026-03-18)
 
 ### [0.0.60](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.59...v0.0.60) (2026-03-18)
