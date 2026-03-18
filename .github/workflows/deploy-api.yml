@@ -3,6 +3,11 @@ name: Deploy Backend to Railway
 on:
   workflow_dispatch:
 
+env:
+  RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+  RAILWAY_API_SERVICE_ID: ${{ secrets.RAILWAY_API_SERVICE_ID }}
+  RAILWAY_CRON_SERVICE_ID: ${{ secrets.RAILWAY_CRON_SERVICE_ID }}
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -18,14 +23,26 @@ jobs:
           node-version: 20
           cache: pnpm
 
+      - name: Validate required secrets
+        run: |
+          test -n "$RAILWAY_TOKEN" || (echo "Missing secret: RAILWAY_TOKEN" && exit 1)
+          test -n "$RAILWAY_API_SERVICE_ID" || (echo "Missing secret: RAILWAY_API_SERVICE_ID" && exit 1)
+          test -n "$RAILWAY_CRON_SERVICE_ID" || (echo "Missing secret: RAILWAY_CRON_SERVICE_ID" && exit 1)
+
       - name: Install dependencies
         run: pnpm install --filter @porus/api...
+
+      - name: Lint API
+        run: pnpm --filter @porus/api lint
+
+      - name: Build API
+        run: pnpm --filter @porus/api build
 
       - name: Install Railway CLI
         run: npm install -g @railway/cli
 
-      - name: Deploy to Railway
-        run: railway up --service ${{ secrets.RAILWAY_SERVICE_ID }}
-        env:
-          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
-        working-directory: apps/api
+      - name: Deploy API service
+        run: railway up --service $RAILWAY_API_SERVICE_ID
+
+      - name: Deploy cron service
+        run: railway up --service $RAILWAY_CRON_SERVICE_ID
