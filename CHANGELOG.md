@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.71](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.70...v0.0.71) (2026-03-18)
+
+
+### Bug Fixes
+
+* **buid:** remove root directory from vercel.json ([81b74f1](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/81b74f1f0cd0a2b712238647ac92ee81e16615c0))
+
 ### [0.0.70](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.69...v0.0.70) (2026-03-18)
 
 
