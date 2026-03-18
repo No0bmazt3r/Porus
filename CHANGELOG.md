@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.54](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.53...v0.0.54) (2026-03-18)
+
+
+### Bug Fixes
+
+* **ci:** remove pinned pnpm version from frontend deploy workflow ([8a261d9](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/8a261d98cd5e481c92a4cba12daf94927c3592aa))
+
 ### [0.0.53](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.52...v0.0.53) (2026-03-18)
 
 
