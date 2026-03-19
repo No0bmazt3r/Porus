@@ -19,6 +19,7 @@ export type MediaMetadata = {
 export interface IMinioClient {
   presignPut(key: string, mimeType: string, ttlSeconds: number): Promise<string>
   presignGet(key: string, ttlSeconds: number): Promise<string>
+  getObjectBuffer(key: string): Promise<Buffer>
   deleteObject(key: string): Promise<void>
   objectExists(key: string): Promise<boolean>
 }

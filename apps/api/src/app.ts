@@ -8,6 +8,7 @@ import { createMediaRouter } from './modules/media/media.controller.js'
 import { MediaRepository } from './modules/media/media.repository.js'
 import { MediaService } from './modules/media/media.service.js'
 import { MinioClient } from './modules/media/minio.client.js'
+import { createCaptionModuleRouter } from './modules/captions/caption.module.js'
 import { createLibraryRouter } from './modules/library/library.controller.js'
 import { LibraryRepository } from './modules/library/library.repository.js'
 import { LibraryService } from './modules/library/library.service.js'
@@ -46,8 +47,9 @@ export function createApp() {
   const instagramModule = createInstagramModule()
 
   // Media domain: object storage + media metadata persistence.
+  const minioClient = new MinioClient()
   const mediaRepository = new MediaRepository()
-  const mediaService = new MediaService(new MinioClient(), mediaRepository)
+  const mediaService = new MediaService(minioClient, mediaRepository)
 
   // Library domain: content metadata and status transitions.
   const libraryRepository = new LibraryRepository()
@@ -131,6 +133,11 @@ export function createApp() {
   // New content pipeline modules.
   app.use('/v1/media', authMiddleware, createMediaRouter(mediaService))
   app.use('/v1/library', authMiddleware, createLibraryRouter(libraryService))
+  app.use(
+    '/v1/captions',
+    authMiddleware,
+    createCaptionModuleRouter({ mediaRepository, minioClient })
+  )
   app.use('/v1/planner', authMiddleware, createPlannerRouter(schedulerService))
   app.use('/v1/internal/scheduler', createInternalSchedulerRouter(scheduledPostProcessor))
 

@@ -27,12 +27,14 @@ export function ContentLibrary() {
     selected,
     pendingFiles,
     isUploadDialogOpen,
-    setIsUploadDialogOpen,
+    handleUploadDialogOpenChange,
     toggleSelect,
     prepareUpload,
     submitUploadWithMetadata,
+    generateCaptionForPendingFile,
     deleteSelected,
     isUploading,
+    isGeneratingCaption,
     isDeleting,
     isLoading,
     filtered,
@@ -121,7 +123,7 @@ export function ContentLibrary() {
       <UploadMetadataDialog
         key={`${pendingFiles[0]?.name ?? 'none'}-${pendingFiles.length}`}
         open={isUploadDialogOpen}
-        onOpenChange={setIsUploadDialogOpen}
+        onOpenChange={handleUploadDialogOpenChange}
         defaultTitle={
           pendingFiles[0]?.name
             ?.replace(/\.[^/.]+$/, '')
@@ -130,8 +132,11 @@ export function ContentLibrary() {
         }
         defaultCaption=''
         onConfirm={submitUploadWithMetadata}
+        onGenerateCaption={generateCaptionForPendingFile}
+        captionSourceFile={pendingFiles[0] ?? null}
         platformOptions={connectedPlatformOptions}
         isSubmitting={isUploading}
+        isGeneratingCaption={isGeneratingCaption}
       />
     </>
   )

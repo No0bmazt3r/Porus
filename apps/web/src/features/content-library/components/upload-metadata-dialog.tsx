@@ -1,11 +1,15 @@
 import { useMemo, useState } from 'react'
+import { Sparkles } from 'lucide-react'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
 import { type PlatformName } from '../types'
+import { type CaptionSuggestion } from '../api/content-library.api'
+import { UploadCaptionSuggestions } from './upload-caption-suggestions'
 
 type UploadMetadataDialogProps = {
   open: boolean
@@ -17,8 +21,11 @@ type UploadMetadataDialogProps = {
     caption: string
     platforms: PlatformName[]
   }) => Promise<void>
+  onGenerateCaption: (file: File) => Promise<CaptionSuggestion[]>
+  captionSourceFile: File | null
   platformOptions: PlatformName[]
   isSubmitting: boolean
+  isGeneratingCaption: boolean
 }
 
 export function UploadMetadataDialog({
@@ -27,11 +34,17 @@ export function UploadMetadataDialog({
   defaultTitle,
   defaultCaption,
   onConfirm,
+  onGenerateCaption,
+  captionSourceFile,
   platformOptions,
   isSubmitting,
+  isGeneratingCaption,
 }: UploadMetadataDialogProps) {
   const [title, setTitle] = useState(defaultTitle)
   const [caption, setCaption] = useState(defaultCaption)
+  const [captionError, setCaptionError] = useState<string | null>(null)
+  const [isAiCaptionSelected, setIsAiCaptionSelected] = useState(false)
+  const [suggestions, setSuggestions] = useState<CaptionSuggestion[]>([])
   const [selectedPlatforms, setSelectedPlatforms] = useState<PlatformName[]>(
     platformOptions.length > 0 ? [platformOptions[0]] : []
   )
@@ -60,6 +73,29 @@ export function UploadMetadataDialog({
       caption: caption.trim(),
       platforms: selectedPlatforms,
     })
+  }
+
+  const handleGenerateCaption = async () => {
+    if (!captionSourceFile) return
+    setCaptionError(null)
+    setSuggestions([])
+
+    try {
+      const generated = await onGenerateCaption(captionSourceFile)
+      setSuggestions(generated)
+
+      if (generated.length === 0) {
+        setCaptionError('No caption suggestions were returned.')
+      }
+    } catch {
+      setCaptionError('Could not generate captions. Please try again.')
+    }
+  }
+
+  const handlePickSuggestion = (suggestion: CaptionSuggestion) => {
+    setCaption(suggestion.caption)
+    setIsAiCaptionSelected(true)
+    setSuggestions([])
   }
 
   return (
@@ -104,13 +140,43 @@ export function UploadMetadataDialog({
           </div>
 
           <div className='space-y-2'>
-            <Label htmlFor='upload-caption'>Caption</Label>
+            <div className='flex items-center gap-2'>
+              <Label htmlFor='upload-caption'>Caption</Label>
+              {isAiCaptionSelected ? (
+                <Badge variant='secondary' className='text-[10px] uppercase'>
+                  AI generated
+                </Badge>
+              ) : null}
+            </div>
             <Textarea
               id='upload-caption'
               rows={4}
               value={caption}
-              onChange={(event) => setCaption(event.target.value)}
+              onChange={(event) => {
+                setCaption(event.target.value)
+                setIsAiCaptionSelected(false)
+              }}
               placeholder='Write your caption'
+            />
+
+            <Button
+              type='button'
+              variant='outline'
+              className='gap-2'
+              onClick={() => void handleGenerateCaption()}
+              disabled={!captionSourceFile || isSubmitting || isGeneratingCaption}
+            >
+              <Sparkles className='size-4' />
+              {isGeneratingCaption ? 'Generating...' : 'Generate caption with AI'}
+            </Button>
+
+            {captionError ? (
+              <p className='text-xs text-destructive'>{captionError}</p>
+            ) : null}
+
+            <UploadCaptionSuggestions
+              suggestions={suggestions}
+              onPickSuggestion={handlePickSuggestion}
             />
           </div>
         </div>
