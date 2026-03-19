@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.81](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.80...v0.0.81) (2026-03-19)
+
+
+### Features
+
+* **integrations:** revamp connected accounts UI and add live Instagram follower sync ([1b9433f](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/1b9433f3c8ddd27f249a19ca1becdedd7cf1368f))
+
 ### [0.0.80](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.79...v0.0.80) (2026-03-19)
 
 ### [0.0.79](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.78...v0.0.79) (2026-03-19)
