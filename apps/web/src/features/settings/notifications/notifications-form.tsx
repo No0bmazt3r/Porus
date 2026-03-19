@@ -5,6 +5,7 @@ import { EmailNotificationsForm } from './email-notifications-form'
 import { useNotificationsForm } from './hooks/use-notifications-form'
 import { MobileSettingsForm } from './mobile-settings-form'
 import { NotificationTypeForm } from './notification-type-form'
+import { PushNotificationsForm } from './push-notifications-form'
 
 export function NotificationsForm() {
   const { form } = useNotificationsForm()
@@ -17,6 +18,7 @@ export function NotificationsForm() {
       >
         <NotificationTypeForm control={form.control} />
         <EmailNotificationsForm control={form.control} />
+        <PushNotificationsForm />
         <MobileSettingsForm control={form.control} />
         <Button type='submit'>Update notifications</Button>
       </form>

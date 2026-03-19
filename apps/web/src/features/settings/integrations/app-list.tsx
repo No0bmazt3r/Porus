@@ -30,41 +30,58 @@ export function AppList({ apps, onConnect, connectingSlug }: AppListProps) {
             {category}
           </h3>
           <ul className='grid gap-4 md:grid-cols-2 lg:grid-cols-3'>
-            {categoryApps.map((app) => (
-              <li
-                key={app.name}
-                className='rounded-lg border bg-card p-4 transition-shadow hover:shadow-md'
-              >
-                <div className='mb-8 flex items-center justify-between'>
-                  <div className='flex size-10 items-center justify-center rounded-lg bg-muted p-2'>
-                    <IntegrationIcon app={app} className='size-full object-contain' />
+            {categoryApps.map((app) => {
+              const isConnectAvailable = app.slug === 'instagram'
+
+              return (
+                <li
+                  key={app.name}
+                  className='rounded-lg border bg-card p-4 transition-shadow hover:shadow-md'
+                >
+                  <div className='mb-8 flex items-center justify-between'>
+                    <div className='flex size-10 items-center justify-center rounded-lg bg-muted p-2'>
+                      <IntegrationIcon app={app} className='size-full object-contain' />
+                    </div>
+                    <Button
+                      variant='outline'
+                      size='sm'
+                      disabled={
+                        app.connected ||
+                        connectingSlug === app.slug ||
+                        !isConnectAvailable
+                      }
+                      onClick={() => onConnect(app)}
+                      className={
+                        app.connected
+                          ? 'border border-blue-300 bg-blue-50 hover:bg-blue-100 dark:border-blue-700 dark:bg-blue-950 dark:hover:bg-blue-900'
+                          : !isConnectAvailable
+                            ? 'cursor-not-allowed border border-dashed'
+                            : ''
+                      }
+                    >
+                      {app.connected
+                        ? 'Connected'
+                        : !isConnectAvailable
+                          ? 'Coming soon'
+                          : connectingSlug === app.slug
+                            ? 'Connecting...'
+                            : 'Connect'}
+                    </Button>
                   </div>
-                  <Button
-                    variant='outline'
-                    size='sm'
-                    disabled={app.connected || connectingSlug === app.slug}
-                    onClick={() => onConnect(app)}
-                    className={`${
-                      app.connected
-                        ? 'border border-blue-300 bg-blue-50 hover:bg-blue-100 dark:border-blue-700 dark:bg-blue-950 dark:hover:bg-blue-900'
-                        : ''
-                    }`}
-                  >
-                    {app.connected
-                      ? 'Connected'
-                      : connectingSlug === app.slug
-                        ? 'Connecting...'
-                        : 'Connect'}
-                  </Button>
-                </div>
-                <div>
-                  <h2 className='mb-1 font-semibold'>{app.name}</h2>
-                  <p className='line-clamp-2 text-sm text-muted-foreground'>
-                    {app.desc}
-                  </p>
-                </div>
-              </li>
-            ))}
+                  <div>
+                    <h2 className='mb-1 font-semibold'>{app.name}</h2>
+                    <p className='line-clamp-2 text-sm text-muted-foreground'>
+                      {app.desc}
+                    </p>
+                    {!isConnectAvailable && (
+                      <p className='mt-2 text-xs text-muted-foreground'>
+                        OAuth flow for this provider has not been implemented yet.
+                      </p>
+                    )}
+                  </div>
+                </li>
+              )
+            })}
           </ul>
         </div>
       ))}
