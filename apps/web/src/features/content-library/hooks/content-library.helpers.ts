@@ -35,11 +35,13 @@ export function toContentItem(item: LibraryItem, asset: MediaAsset | undefined):
   const mimeType = asset?.mimeType ?? 'image/jpeg'
   const fileType = mimeType.startsWith('video/') ? 'video' : 'image'
   const safePlatforms = item.platforms.length > 0 ? item.platforms : ['instagram']
+  const assetIds = item.assetIds.length > 0 ? item.assetIds : [item.assetId]
   const seed = item.id.charCodeAt(item.id.length - 1) ?? 0
 
   return {
     id: item.id,
     assetId: item.assetId,
+    assetIds,
     title: asset ? titleFromFilename(asset.filename) : `Content ${item.id.slice(0, 6)}`,
     caption: item.caption ?? '',
     platforms: safePlatforms.map(normalizePlatform),

@@ -98,13 +98,25 @@ export class ScheduledPostProcessor {
 
   private async publishAutomatically(post: ScheduledPostWithRelations) {
     const strategy = this.strategyRegistry.get(post.platform)
-    const mediaUrl = await this.mediaService.getPublishableUrl(post.libraryItem.asset.key)
+    const libraryAssetIds = post.libraryItem.assetIds.length > 0
+      ? post.libraryItem.assetIds
+      : [post.libraryItem.assetId]
+
+    const mediaItems = await this.mediaService.getPublishableMediaByAssetIds(
+      post.userId,
+      libraryAssetIds
+    )
+
+    const mediaUrl = mediaItems[0].url
+    const mimeType = mediaItems[0].mimeType
 
     await strategy.publish({
       userId: post.userId,
       mediaUrl,
+      mediaUrls: mediaItems.map((item) => item.url),
       caption: post.captionOverride ?? post.libraryItem.caption ?? '',
-      mimeType: post.libraryItem.asset.mimeType,
+      mimeType,
+      mimeTypes: mediaItems.map((item) => item.mimeType),
       platform: post.platform,
     })
 

@@ -28,6 +28,7 @@ type DraftLibraryItem = {
   caption: string
   type: 'image' | 'video'
   thumbnailUrl?: string | null
+  assetIds?: string[]
 }
 
 type NewPostDialogProps = {

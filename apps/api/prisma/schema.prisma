@@ -159,6 +159,7 @@ model LibraryItem {
   id        String        @id @default(cuid())
   userId    String
   assetId   String
+  assetIds  String[]      @default([])
   asset     MediaAsset    @relation(fields: [assetId], references: [id], onDelete: Restrict)
   caption   String?
   hashtags  String[]
@@ -179,12 +180,12 @@ model ScheduledPost {
   libraryItemId   String
   libraryItem     LibraryItem    @relation(fields: [libraryItemId], references: [id], onDelete: Cascade)
   platform        String
-  hasMusic        Boolean        @default(false)
+  hasMusic        Boolean        @default(false) @map("has_music")
   captionOverride String?
   scheduledAt     DateTime
   status          ScheduleStatus @default(PENDING)
   jobId           String?
-  notifiedAt      DateTime?
+  notifiedAt      DateTime?      @map("notified_at")
   publishedAt     DateTime?
   errorMessage    String?
   attemptCount    Int            @default(0)

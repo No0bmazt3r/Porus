@@ -2,8 +2,10 @@ export type PublishContext = {
   userId: string
   igUserId?: string
   mediaUrl: string
+  mediaUrls?: string[]
   caption: string
   mimeType: string
+  mimeTypes?: string[]
   platform: string
 }
 

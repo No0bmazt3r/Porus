@@ -10,6 +10,7 @@ export type LibraryItemStatus = 'Draft' | 'Scheduled' | 'Posted' | 'Failed'
 export type ContentItem = {
   id: string
   assetId?: string
+  assetIds: string[]
   title: string
   caption: string
   platforms: PlatformName[]

@@ -58,8 +58,10 @@ export function useContentLibrary() {
       for (const id of ids) {
         const item = byId.get(id)
         await deleteLibraryItem(userId, plan, id)
-        if (item?.assetId) {
-          await deleteMediaAsset(userId, plan, item.assetId)
+
+        const assetIds = item?.assetIds ?? []
+        for (const assetId of assetIds) {
+          await deleteMediaAsset(userId, plan, assetId)
         }
       }
     },
@@ -98,7 +100,10 @@ export function useContentLibrary() {
   const assets = mediaQuery.data?.data ?? []
   const libraries = libraryQuery.data?.data ?? []
   const assetsById = new Map(assets.map((asset) => [asset.id, asset]))
-  const contentItems = libraries.map((item) => toContentItem(item, assetsById.get(item.assetId)))
+  const contentItems = libraries.map((item) => {
+    const primaryAssetId = item.assetIds.length > 0 ? item.assetIds[0] : item.assetId
+    return toContentItem(item, assetsById.get(primaryAssetId))
+  })
 
   const filtered = contentItems.filter((item) => {
     const statusOk = filterStatus === 'All' || item.status === filterStatus
@@ -113,15 +118,19 @@ export function useContentLibrary() {
 
   const seenAssetIds = new Set<string>()
   const storageUsedBytes = libraries.reduce((sum, item) => {
-    if (seenAssetIds.has(item.assetId)) {
-      return sum
-    }
+    const assetIds = item.assetIds.length > 0 ? item.assetIds : [item.assetId]
 
-    const asset = assetsById.get(item.assetId)
-    if (!asset) return sum
+    return sum + assetIds.reduce((assetSum, assetId) => {
+      if (seenAssetIds.has(assetId)) {
+        return assetSum
+      }
 
-    seenAssetIds.add(item.assetId)
-    return sum + asset.size
+      const asset = assetsById.get(assetId)
+      if (!asset) return assetSum
+
+      seenAssetIds.add(assetId)
+      return assetSum + asset.size
+    }, 0)
   }, 0)
 
   const connectedPlatformOptions =

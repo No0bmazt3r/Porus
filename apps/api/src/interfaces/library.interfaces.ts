@@ -8,6 +8,7 @@ export type LibraryFilters = {
 export type CreateLibraryItemDto = {
   userId: string
   assetId: string
+  assetIds: string[]
   caption?: string
   hashtags: string[]
   platforms: string[]

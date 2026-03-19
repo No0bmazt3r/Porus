@@ -140,7 +140,8 @@ export function useContentPlanner() {
 
       const assetsById = new Map(assets.data.map((asset) => [asset.id, asset]))
       const allMeta = libraries.data.map((item) => {
-        const asset = assetsById.get(item.assetId)
+        const primaryAssetId = item.assetIds.length > 0 ? item.assetIds[0] : item.assetId
+        const asset = assetsById.get(primaryAssetId)
         const mimeType = asset?.mimeType ?? 'image/jpeg'
         const title = asset ? titleFromFilename(asset.filename) : `Content ${item.id.slice(0, 6)}`
         const caption = item.caption ?? ''
@@ -155,6 +156,7 @@ export function useContentPlanner() {
           type: mediaType,
           thumbnailUrl: asset?.previewUrl ?? null,
           status: item.status,
+          assetIds: item.assetIds,
         }
       })
 
@@ -168,6 +170,7 @@ export function useContentPlanner() {
               type: item.type,
               caption: item.caption,
               thumbnailUrl: item.thumbnailUrl,
+              assetIds: item.assetIds,
             },
           ])
         ),

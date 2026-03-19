@@ -72,7 +72,7 @@ export function UploadMetadataDialog({
           <DialogTitle>Post Metadata</DialogTitle>
           <p className='text-sm text-muted-foreground'>
             {pendingFileCount > 1
-              ? `${pendingFileCount} files will be uploaded as separate library items.`
+              ? `${pendingFileCount} files will be uploaded as a single carousel post.`
               : '1 file will be uploaded as a library item.'}
           </p>
         </DialogHeader>

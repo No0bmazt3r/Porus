@@ -101,7 +101,7 @@ export function ContentGrid({
             <div className='absolute bottom-2 left-2'>
               <StatusBadge status={item.status} />
             </div>
-            <div className='absolute top-2 left-2'>
+            <div className='absolute top-2 left-2 flex gap-1'>
               <Badge
                 variant='secondary'
                 className='gap-1 bg-black/30 text-white'
@@ -118,6 +118,14 @@ export function ContentGrid({
                   </>
                 )}
               </Badge>
+              {item.assetIds.length > 1 && (
+                <Badge
+                  variant='secondary'
+                  className='gap-1 bg-primary/80 text-primary-foreground border-none'
+                >
+                  Carousel ({item.assetIds.length})
+                </Badge>
+              )}
             </div>
           </div>
 

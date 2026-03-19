@@ -37,16 +37,19 @@ export function useContentLibraryUploadWorkflow({
       caption: string
       platforms: PlatformName[]
     }) => {
+      const uploadedAssetIds: string[] = []
+
       for (const [index, file] of payload.files.entries()) {
         const assetId = await resolveAssetIdForUpload(file, index, payload)
-
-        await createLibraryItem(userId, plan, {
-          assetId,
-          caption: payload.caption,
-          hashtags: [],
-          platforms: payload.platforms.map(toApiPlatform),
-        })
+        uploadedAssetIds.push(assetId)
       }
+
+      await createLibraryItem(userId, plan, {
+        assetIds: uploadedAssetIds,
+        caption: payload.caption,
+        hashtags: [],
+        platforms: payload.platforms.map(toApiPlatform),
+      })
     },
     onSuccess: async () => {
       setPendingFiles([])

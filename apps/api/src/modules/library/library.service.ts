@@ -1,5 +1,4 @@
 import type {
-  CreateLibraryItemDto,
   ILibraryRepository,
   LibraryFilters,
   UpdateLibraryItemDto,
@@ -12,19 +11,41 @@ export class LibraryService {
     private readonly mediaRepository: IMediaRepository
   ) {}
 
-  async createItem(userId: string, dto: Omit<CreateLibraryItemDto, 'userId' | 'status'>) {
-    const asset = await this.mediaRepository.findById(dto.assetId)
+  async createItem(
+    userId: string,
+    dto: {
+      assetId?: string
+      assetIds?: string[]
+      caption?: string
+      hashtags: string[]
+      platforms: string[]
+    }
+  ) {
+    const rawAssetIds = dto.assetIds && dto.assetIds.length > 0
+      ? dto.assetIds
+      : dto.assetId
+        ? [dto.assetId]
+        : []
 
-    if (!asset || asset.userId !== userId) {
+    if (rawAssetIds.length === 0) {
       throw new Error('Asset not found')
     }
 
-    if (asset.status !== 'READY') {
+    const assetIds = Array.from(new Set(rawAssetIds))
+    const resolvedAssets = await Promise.all(assetIds.map((assetId) => this.mediaRepository.findById(assetId)))
+
+    if (resolvedAssets.some((asset) => !asset || asset.userId !== userId)) {
+      throw new Error('Asset not found')
+    }
+
+    if (resolvedAssets.some((asset) => asset?.status !== 'READY')) {
       throw new Error('Asset is not ready')
     }
 
     return this.repository.create({
       ...dto,
+      assetId: assetIds[0],
+      assetIds,
       userId,
       status: 'DRAFT',
     })

@@ -22,6 +22,7 @@ const libraryItemSchema = z.object({
   id: z.string(),
   userId: z.string(),
   assetId: z.string(),
+  assetIds: z.array(z.string()).optional().default([]),
   caption: z.string().nullable(),
   hashtags: z.array(z.string()),
   platforms: z.array(z.string()),
@@ -192,7 +193,8 @@ export async function createLibraryItem(
   userId: string,
   plan: 'free' | 'pro' | 'enterprise',
   payload: {
-    assetId: string
+    assetId?: string
+    assetIds?: string[]
     caption?: string
     hashtags?: string[]
     platforms: string[]
