@@ -4,6 +4,13 @@ export type NotificationPayload = {
   platform: string
   caption: string
   scheduledAtIso: string
+  subscription: {
+    endpoint: string
+    keys: {
+      p256dh: string
+      auth: string
+    }
+  }
 }
 
 export type NotificationDeliveryResult = {
@@ -13,6 +20,14 @@ export type NotificationDeliveryResult = {
 
 export interface INotificationService {
   sendMusicPostReminder(payload: NotificationPayload): Promise<NotificationDeliveryResult>
+}
+
+export interface IPushSubscriptionRepository {
+  upsertUserPushSubscription(
+    userId: string,
+    subscription: NotificationPayload['subscription']
+  ): Promise<void>
+  getUserPushSubscription(userId: string): Promise<NotificationPayload['subscription'] | null>
 }
 
 export interface INotificationRepository {

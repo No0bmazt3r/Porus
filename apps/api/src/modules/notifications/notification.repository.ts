@@ -1,4 +1,4 @@
-import { PrismaClient } from '@prisma/client'
+import { Prisma, PrismaClient } from '@prisma/client'
 import type { INotificationRepository, NotificationPayload } from '../../interfaces/notification.interfaces.js'
 import { env } from '../../shared/env.js'
 
@@ -15,7 +15,7 @@ export class NotificationRepository implements INotificationRepository {
       data: {
         scheduledPostId,
         userId,
-        payload,
+        payload: payload as unknown as Prisma.InputJsonValue,
         lastError: error,
         status: 'PENDING_RETRY',
         attemptCount: 0,

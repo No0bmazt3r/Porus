@@ -10,6 +10,7 @@ import { ScheduledPostProcessor } from '../modules/scheduler/scheduled-post.proc
 import { NotificationRepository } from '../modules/notifications/notification.repository.js'
 import { ReliableNotificationService } from '../modules/notifications/reliable-notification.service.js'
 import { createCloudflareNotificationAdapter } from '../modules/notifications/cloudflare-worker.adapter.js'
+import { PushSubscriptionRepository } from '../modules/notifications/push-subscription.repository.js'
 import { createInstagramBackgroundJobs } from '../modules/instagram/instagram.module.js'
 import { PublishWorker } from '../workers/publish.worker.js'
 import { InstagramPublishStrategy } from '../workers/strategies/instagram.strategy.js'
@@ -36,6 +37,7 @@ export function startWorkerProcess() {
     notificationAdapter,
     notificationRepository
   )
+  const pushSubscriptionRepository = new PushSubscriptionRepository(prisma)
 
   const worker = new PublishWorker(
     new ScheduledPostProcessor(
@@ -43,7 +45,8 @@ export function startWorkerProcess() {
       schedulerRepository,
       libraryRepository,
       mediaService,
-      notificationService
+      notificationService,
+      pushSubscriptionRepository
     )
   )
 
@@ -69,13 +72,15 @@ export function startCronProcess() {
     notificationAdapter,
     notificationRepository
   )
+  const pushSubscriptionRepository = new PushSubscriptionRepository(prisma)
 
   const scheduledPostProcessor = new ScheduledPostProcessor(
     strategies,
     schedulerRepository,
     libraryRepository,
     mediaService,
-    notificationService
+    notificationService,
+    pushSubscriptionRepository
   )
 
   const statusSyncJob = scheduleStatusSyncJob()

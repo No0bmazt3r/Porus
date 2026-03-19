@@ -1,6 +1,9 @@
 import type { ILibraryRepository } from '../../interfaces/library.interfaces.js'
 import type { ISchedulerRepository, ScheduledPostWithRelations } from '../../interfaces/scheduler.interfaces.js'
-import type { INotificationService } from '../../interfaces/notification.interfaces.js'
+import type {
+  INotificationService,
+  IPushSubscriptionRepository,
+} from '../../interfaces/notification.interfaces.js'
 import { MediaService } from '../media/media.service.js'
 import { PublishStrategyRegistry } from '../../workers/strategies/strategy.registry.js'
 
@@ -10,7 +13,8 @@ export class ScheduledPostProcessor {
     private readonly schedulerRepository: ISchedulerRepository,
     private readonly libraryRepository: ILibraryRepository,
     private readonly mediaService: MediaService,
-    private readonly notificationService: INotificationService
+    private readonly notificationService: INotificationService,
+    private readonly pushSubscriptionRepository: IPushSubscriptionRepository
   ) {}
 
   async processScheduledPost(
@@ -81,12 +85,19 @@ export class ScheduledPostProcessor {
   }
 
   private async processMusicReminderPost(post: ScheduledPostWithRelations) {
+    const subscription = await this.pushSubscriptionRepository.getUserPushSubscription(post.userId)
+
+    if (!subscription) {
+      throw new Error(`No push subscription found for user ${post.userId}`)
+    }
+
     const result = await this.notificationService.sendMusicPostReminder({
       scheduledPostId: post.id,
       userId: post.userId,
       platform: post.platform,
       caption: post.captionOverride ?? post.libraryItem.caption ?? '',
       scheduledAtIso: post.scheduledAt.toISOString(),
+      subscription,
     })
 
     if (result.status === 'SKIPPED') {

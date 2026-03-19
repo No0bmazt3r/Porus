@@ -22,6 +22,8 @@ import { createPlannerRouter } from './modules/planner/planner.controller.js'
 import { NotificationRepository } from './modules/notifications/notification.repository.js'
 import { ReliableNotificationService } from './modules/notifications/reliable-notification.service.js'
 import { createCloudflareNotificationAdapter } from './modules/notifications/cloudflare-worker.adapter.js'
+import { PushSubscriptionRepository } from './modules/notifications/push-subscription.repository.js'
+import { createUserPushSubscriptionRouter } from './modules/notifications/push-subscription.controller.js'
 import { authMiddleware } from './middleware/auth.middleware.js'
 import { errorMiddleware } from './middleware/error.middleware.js'
 import { requestContextMiddleware } from './middleware/request-context.middleware.js'
@@ -72,6 +74,7 @@ export function createApp() {
     notificationAdapter,
     notificationRepository
   )
+  const pushSubscriptionRepository = new PushSubscriptionRepository(prisma)
 
   // Scheduler domain: delayed jobs + schedule lifecycle.
   const schedulerRepository = new SchedulerRepository()
@@ -85,7 +88,8 @@ export function createApp() {
     schedulerRepository,
     libraryRepository,
     mediaService,
-    notificationService
+    notificationService,
+    pushSubscriptionRepository
   )
 
   const extraOrigins = (process.env.WEB_ORIGINS ?? '')
@@ -152,6 +156,7 @@ export function createApp() {
     createCaptionModuleRouter({ mediaRepository, minioClient })
   )
   app.use('/v1/planner', authMiddleware, createPlannerRouter(schedulerService))
+  app.use('/v1/user', authMiddleware, createUserPushSubscriptionRouter(pushSubscriptionRepository))
   app.use('/v1/internal/scheduler', createInternalSchedulerRouter(scheduledPostProcessor))
 
   app.use(errorMiddleware)

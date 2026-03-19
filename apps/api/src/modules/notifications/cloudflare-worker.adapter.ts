@@ -62,7 +62,10 @@ export class CloudflareWorkerNotificationAdapter implements INotificationService
         type: 'music_post_reminder',
         title: 'Time to post',
         body: 'Your scheduled post is ready. Open Instagram to add music and publish.',
-        data: payload,
+        data: {
+          ...payload,
+          subscription: payload.subscription,
+        },
       }),
     })
 
