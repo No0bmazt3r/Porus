@@ -1,0 +1,82 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Node.js
+node_modules/
+dist/
+dist-ssr/
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+*.bak
+*.code-workspace
+*.sublime-project
+*.sublime-workspace
+
+# Build outputs
+build/
+coverage/
+temp/
+tmp/
+out/
+.next/
+.nuxt/
+.parcel-cache/
+.vuepress/dist/
+.turbo/
+.cache/
+.vite/
+.output/
+
+# Dependency caches
+.npm/
+.pnpm-store/
+.yarn-cache/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Test results
+junit/
+report.xml
+*.tap
+*.xml
+*.html
+
+# OS generated files
+.classpath
+.project
+.settings
+.factorypath
+*.seed
+*.log.*
+Thumbs.db
+ehthumbs.db
+[Dd]esktop.ini
+
+# Deployment specific
+apps/web/
+apps/web/node_modules/
+apps/web/dist/
+apps/api/.env
+apps/api/.env.production
+apps/api/deploy/.env.vm
+.github/
+.git/
