@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.83](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.82...v0.0.83) (2026-03-19)
+
+
+### Features
+
+* **ai-caption:** added a caption generator feature when user upload picture ([61b38b7](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/61b38b7bb72197464577819bcb63ab30ff484ad0))
+
 ### [0.0.82](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.81...v0.0.82) (2026-03-19)
 
 
