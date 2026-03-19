@@ -20,14 +20,13 @@ I've been creating dashboard UIs at work and for my personal projects. I always 
 ## Features
 
 - Light/dark mode
-- Responsive
-- Accessible
-- With built-in Sidebar component
+- Responsive & Accessible
+- **Porus Nexus**: AI-powered Pulse (Consultant), Canvas (Image Gen), and Motion (Video Gen)
+- **Content Planner**: Interactive calendar for scheduling social media posts
+- **Content Library**: Media asset management and content drafting
 - Global search command
-- 10+ pages
-- Extra custom components
-- RTL support
 - API-driven integrations settings (catalog, connect callback, connected accounts)
+- Built-in Sidebar with multi-brand support
 
 <details>
 <summary>Customized Components (click to expand)</summary>

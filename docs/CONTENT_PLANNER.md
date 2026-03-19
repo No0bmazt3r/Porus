@@ -40,8 +40,8 @@ The "New Post" flow bridges the Content Library and the Planner.
     - **Date/Time:** User picks a future slot (e.g., Friday at 03:00 PM).
     - **Caption Override:** The user can refine the caption specifically for this scheduled instance.
 3.  **Persistence:**
-    - On "Schedule", the backend creates an `InstagramPost` record (or equivalent platform record) with `status: SCHEDULED`.
-    - The `scheduledAt` timestamp is saved in UTC.
+    - On "Schedule", the backend creates a `ScheduledPost` record linked to the `LibraryItem`.
+    - The `scheduledAt` timestamp is saved in UTC, and a BullMQ job is enqueued with the corresponding delay.
 
 ---
 

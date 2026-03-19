@@ -96,16 +96,22 @@ pnpm release
 
 ---
 
-## 🛰️ Future Backend Integration
+## 🏗️ Domain Module Architecture
 
-`apps/api` is now included for integrations catalog and PostgreSQL-backed data.
-Future domain modules can follow the same modular structure:
+Backend domain modules follow a strict **SOLID-oriented controller/service/repository** separation for maintainability and testability.
 
-1. `repository` (data access)
-2. `service` (business logic)
-3. `controller` (transport)
+### Content Pipeline Modules
 
-### SOLID-Oriented Module Boundaries (Current)
+The core content pipeline is split into focused domains:
+
+1.  **Media (`/v1/media`)**:
+    Handles object storage (via MinIO/S3), presigned upload URLs, and asset metadata persistence.
+2.  **Library (`/v1/library`)**:
+    Manages content drafts, metadata (captions, hashtags), and state transitions before scheduling.
+3.  **Planner & Scheduler (`/v1/planner`)**:
+    Visual calendar logic and BullMQ-backed job scheduling with status tracking and failure handling.
+
+### Platform Integrations (Instagram Example)
 
 Instagram backend has been split into focused services for maintainability:
 

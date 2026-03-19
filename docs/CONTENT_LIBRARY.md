@@ -81,8 +81,8 @@ The `IntegrationService` on the backend checks which providers are linked:
 - **`StorageIndicator`**: Displays visual progress of storage usage based on plan limits.
 
 ### Backend (Node.js/Express/Prisma)
-- **`InstagramPost` Model**: While specifically named for Instagram in the current schema, this acts as the template for multi-platform post records.
-- **Media URLs**: Stored as a JSON array in the database to support Carousels (multiple images/videos).
+- **`MediaAsset` & `LibraryItem` Models**: The core of the content library. `MediaAsset` tracks raw files in storage, while `LibraryItem` holds the platform-agnostic content (caption, hashtags).
+- **Media URLs**: Stored as a JSON array in the database to support Carousels (multiple images/videos) and multi-platform publishing.
 - **Public Hosting**: All media must be hosted on public HTTPS URLs (e.g., `https://assets.porus.ai/...`) because social media APIs fetch content from your servers rather than accepting binary uploads directly.
 
 ---

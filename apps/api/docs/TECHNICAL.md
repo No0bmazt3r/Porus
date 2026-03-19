@@ -47,6 +47,21 @@ Stores periodic snapshots of Instagram analytics.
 - **Purpose:** Historical tracking of impressions, reach, and engagement.
 - **Fields:** `scope` (post or account), `payload` (JSON), `fetchedAt`.
 
+#### `MediaAsset`
+Stores metadata about raw files uploaded to object storage (MinIO/S3).
+- **Purpose**: Persistent tracking of assets before they are used in posts.
+- **Fields**: `key`, `filename`, `mimeType`, `size`, `status` (UPLOADING, READY, DELETED).
+
+#### `LibraryItem`
+Represents a content draft created from a media asset.
+- **Purpose**: Centralized content management before scheduling.
+- **Fields**: `userId`, `assetId`, `caption`, `hashtags`, `platforms`, `status` (DRAFT, SCHEDULED, POSTED, FAILED).
+
+#### `ScheduledPost`
+Represents an instance of a library item scheduled for a specific time/platform.
+- **Purpose**: Tracks the execution of scheduled publishing jobs.
+- **Fields**: `libraryItemId`, `platform`, `scheduledAt`, `status` (PENDING, PROCESSING, DONE, FAILED), `jobId`.
+
 ### Prisma Commands
 Run these commands from the **root directory** to manage the database:
 
@@ -59,7 +74,24 @@ Run these commands from the **root directory** to manage the database:
 
 ---
 
-## 3. Instagram Integration
+## 3. Content Pipeline Architecture
+
+The platform follows a three-stage pipeline to transform raw files into social media posts:
+
+### 1. Media Ingestion
+Users upload files via **presigned URLs** to MinIO/S3. The backend tracks these assets with `MediaAsset` records.
+
+### 2. Library Management
+Assets are promoted to `LibraryItem` drafts where users add captions, hashtags, and target platforms.
+
+### 3. Scheduling & Publishing
+Library items are scheduled via the `Planner`, creating `ScheduledPost` records.
+- **Scheduler Engine**: Uses **BullMQ** (Redis) or a fallback **PostgreSQL** queue.
+- **Worker Process**: Picks up jobs, resolves the `PublishStrategy` for the platform (e.g., `InstagramPublishStrategy`), and executes the publishing logic using domain-specific clients.
+
+---
+
+## 4. Instagram Integration
 
 The Instagram integration is the most complex module in the backend, utilizing the **Instagram Graph API v25.0**.
 

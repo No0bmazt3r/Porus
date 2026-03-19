@@ -130,13 +130,14 @@ Base shadcn/ui components. **Usually don't need to edit these.**
 | Folder | Purpose | Main Files |
 |--------|---------|------------|
 | `dashboard/` | Main dashboard page | `index.tsx`, `components/` |
-| `users/` | User management | `index.tsx`, `components/`, `data/` |
-| `tasks/` | Task management | `index.tsx`, `components/` |
-| `chats/` | Chat feature | `index.tsx`, `components/` |
-| `apps/` | Apps/integrations | `index.tsx` |
-| `settings/` | Settings pages | `index.tsx`, `appearance/`, `profile/`, `notifications/` |
-| `auth/` | Authentication pages | `sign-in/`, `sign-up/`, `forgot-password/` |
-| `errors/` | Error pages | `401/`, `403/`, `404/`, `500/` |
+| `content-planner/` | Calendar-based post scheduling | `index.tsx`, `components/` |
+| `content-library/` | Media asset and draft management | `index.tsx`, `components/` |
+| `ai-consultant/` | Porus Pulse (AI insights) | `index.tsx` |
+| `image-generator/` | Porus Canvas (AI image gen) | `index.tsx` |
+| `video-generator/` | Porus Motion (AI video gen) | `index.tsx` |
+| `settings/` | Settings pages | `index.tsx`, `integrations/`, `billing/` |
+| `auth/` | Authentication pages | `sign-in/`, `sign-up/` |
+| `errors/` | Error pages | `404/index.tsx` |
 | `notifications/` | Notifications feature | `index.tsx` |
 | `reports/` | Reports feature | `index.tsx` |
 
@@ -181,14 +182,16 @@ feature-name/
 |------|------|---------|
 | `index.tsx` | `/` | Dashboard |
 | `route.tsx` | Layout wrapper | Authenticated layout |
-| `users/index.tsx` | `/users` | Users list |
-| `tasks/index.tsx` | `/tasks` | Tasks list |
-| `chats/index.tsx` | `/chats` | Chats |
-| `apps/index.tsx` | `/apps` | Apps |
+| `content-planner.tsx` | `/content-planner` | Content Planner |
+| `content-library.tsx` | `/content-library` | Content Library |
+| `ai-consultant.tsx` | `/ai-consultant` | Porus Pulse |
+| `image-generator.tsx` | `/image-generator` | Porus Canvas |
+| `video-generator.tsx` | `/video-generator` | Porus Motion |
 | `settings/` | `/settings/*` | Settings pages |
 | `help-center/index.tsx` | `/help-center` | Help center |
 | `notifications/index.tsx` | `/notifications` | Notifications |
 | `reports/index.tsx` | `/reports` | Reports |
+
 
 ### To add a new route:
 1. Create file in `routes/_authenticated/your-route.tsx`

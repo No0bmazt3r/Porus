@@ -62,18 +62,40 @@ For the lowest-cost clean deployment, run the backend on a single small VM with 
 
 Deployment files are in `apps/api/deploy/`.
 
-## Database Notes
+## Endpoints
 
-- Apply Prisma migrations before running the API so the Instagram connection schema matches the code.
-- The token refresh update adds `encryptedUserToken`, `userTokenExpiresAt`, and the `REFRESH_FAILED` connection status.
-
-## Endpoint
-
-- GET /v1/integrations/catalog
+- **Integrations**: `GET /v1/integrations/catalog`
+- **Instagram**: `GET /v1/integrations/instagram/auth-url`
+- **Media**: `POST /v1/media/presign`, `PATCH /v1/media/:id/confirm`, `GET /v1/media`
+- **Library**: `GET /v1/library`, `POST /v1/library`, `PATCH /v1/library/:id`
+- **Planner**: `POST /v1/planner/schedule`, `GET /v1/planner/calendar`
 
 ## Module Architecture
 
-Domain modules follow controller/service/repository separation.
+Domain modules follow **Controller/Service/Repository** separation.
+
+### Core Content Pipeline
+
+1. **Media Module (`src/modules/media/`)**
+   Manages object storage interactions (MinIO/S3) and asset metadata.
+    - `media.controller.ts`: Presigned URL generation, upload confirmation.
+    - `media.service.ts`: Orchestrates storage and persistence.
+    - `minio.client.ts`: Low-level S3/MinIO client.
+
+2. **Library Module (`src/modules/library/`)**
+   Manages the transition from raw assets to platform-ready content drafts.
+    - `library.controller.ts`: CRUD operations for library items.
+    - `library.service.ts`: Handles metadata association and status updates.
+
+3. **Scheduler Module (`src/modules/scheduler/`)**
+   The engine behind delayed publishing.
+    - `scheduler.service.ts`: Enqueues jobs and manages schedule lifecycle.
+    - `publish.queue.ts`: BullMQ (Redis) or database-backed queue driver.
+    - `scheduled-post.processor.ts`: Worker logic that executes the publishing strategy.
+
+4. **Planner Module (`src/modules/planner/`)**
+   Provides a calendar-oriented interface over the scheduler.
+    - `planner.controller.ts`: Time-based queries (calendar view) and scheduling.
 
 ### Instagram Module
 
