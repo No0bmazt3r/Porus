@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.82](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.81...v0.0.82) (2026-03-19)
+
+
+### Bug Fixes
+
+* **content planner:** adjusted frontend feature ([3d04a23](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/3d04a2362cba41dc822d45dc3396177782a21c47))
+
 ### [0.0.81](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.80...v0.0.81) (2026-03-19)
 
 
