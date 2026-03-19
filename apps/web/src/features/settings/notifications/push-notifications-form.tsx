@@ -87,8 +87,7 @@ export function PushNotificationsForm() {
           toast.error('Push permission was not granted')
         }
       }
-    } catch (error) {
-      console.error('Error enabling push notifications:', error)
+    } catch {
       toast.error('Failed to enable push notifications')
     } finally {
       setIsLoading(false)
