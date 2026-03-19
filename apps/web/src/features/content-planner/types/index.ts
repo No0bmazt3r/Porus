@@ -8,7 +8,8 @@ export type ScheduledPost = {
   caption?: string
   thumbnailUrl?: string | null
   libraryItemId?: string
-  status?: 'PENDING' | 'PROCESSING' | 'DONE' | 'FAILED' | 'CANCELLED'
+  status?: 'PENDING' | 'PROCESSING' | 'NOTIFIED' | 'DONE' | 'FAILED' | 'CANCELLED'
+  hasMusic?: boolean
   errorMessage?: string | null
 }
 

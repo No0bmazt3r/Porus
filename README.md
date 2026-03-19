@@ -1,131 +1,81 @@
 # Porus AI Monorepo
 
-Welcome to the **Porus AI** monorepo. This project is a highly scalable, modern TypeScript workspace powered by **pnpm workspaces** and **Turborepo**.
+Porus is a monorepo for social content planning, publishing, and analytics.
 
-## 🏗️ Project Structure
+## Workspace Layout
 
 ```text
 .
 ├── apps/
-│   ├── api/            # Express + Prisma backend APIs
-│   └── web/            # Main React (Vite) application
+│   ├── api/            # Express + Prisma backend
+│   └── web/            # React + Vite frontend
 ├── packages/
-│   ├── config/         # Shared TypeScript and ESLint configurations
-│   ├── ui/             # Shared React components and utilities
-│   └── utils/          # Shared helper libraries
-└── turbo.json          # Turborepo task pipeline
+│   ├── config/         # Shared ESLint and TypeScript configs
+│   └── ui/             # Shared UI utilities
+├── docs/               # Product and operations docs
+└── turbo.json          # Turborepo pipeline
 ```
 
-## 🚀 Getting Started
-
-### Installation
+## Quick Start
 
 ```bash
 pnpm install
-```
-
-### Development
-
-```bash
 pnpm dev
 ```
 
-### Backend + Database (Local)
+Run services individually:
 
 ```bash
-# 1) Create API env
-cp apps/api/.env.example apps/api/.env
-
-# 2) Start PostgreSQL (Docker)
-pnpm db:up
-
-# 3) Run migrations and seed integrations catalog
-# Apply all existing Prisma migrations, including Instagram token refresh fields.
-pnpm db:migrate
-pnpm db:seed
-
-# 4) Start API
 pnpm dev:api
-
-# 5) Start background processes when testing scheduling or token refresh
+pnpm dev:web
 pnpm dev:api:worker
 pnpm dev:api:cron
-
-# 6) (Optional) Configure frontend API base URL
-cp apps/web/.env.example apps/web/.env
 ```
 
-Integrations catalog endpoint:
-
-```text
-GET http://localhost:4000/v1/integrations/catalog
-```
-
-Instagram auth URL endpoint:
-
-```text
-GET http://localhost:4000/v1/integrations/instagram/auth-url?userId=ACC001
-```
-
-Instagram backend notes:
-
-- The API, queue worker, and cron scheduler now run as separate processes.
-- The token refresh job runs in the cron process at `03:00 UTC` and refreshes stored long-lived user tokens nearing expiry.
-- Existing Instagram connections created before the token refresh migration should reconnect once through OAuth so `encryptedUserToken` and `userTokenExpiresAt` are populated.
-
----
-
-## 🛠️ Workflow
-
-### 1. Committing Changes
-
-We use **Commitizen** for professional, conventional commit messages.
+## Local Backend Setup
 
 ```bash
-git add .
-pnpm commit
+cp apps/api/.env.example apps/api/.env
+pnpm db:up
+pnpm db:migrate
+pnpm db:seed
 ```
 
-### 2. Releasing
+## Core Scheduling Modes
 
-To update the version and generate the **CHANGELOG.md**:
+1. Standard auto-publish mode
+
+- When hasMusic is false, the scheduler runs the normal Instagram publish flow.
+
+2. Manual music mode
+
+- When hasMusic is true, the scheduler sends a reminder event to a Cloudflare Worker and marks the post as NOTIFIED after success.
+- The final publish action is completed by the user inside the Instagram app (to add licensed music).
+
+## Notification Reliability
+
+- Scheduler calls a provider-agnostic notification contract.
+- Cloudflare Worker is the default transport endpoint.
+- Failed sends are captured in NotificationDeadLetter and retried with exponential backoff.
+- Terminal dead-letter statuses are DELIVERED and FAILED_MAX_RETRIES.
+
+## Documentation Index
+
+- docs/CLOUDFLARE_NOTIFICATIONS.md: Cloudflare Worker setup and verification for notify-me flow
+- instagram-integration-architecture.md: end-to-end Instagram integration blueprint
+- docs/CONTENT_PLANNER.md: planner and scheduler behavior
+- docs/CONTENT_LIBRARY.md: media and content library model
+- apps/api/docs/INSTAGRAM_INTEGRATION.md: Graph API implementation reference
+- apps/api/docs/AI_CAPTION_GENERATION.md: AI caption endpoint contract
+
+## Commands
 
 ```bash
-pnpm release
+pnpm lint
+pnpm typecheck
+pnpm test
 ```
 
----
-
-## 🏗️ Domain Module Architecture
-
-Backend domain modules follow a strict **SOLID-oriented controller/service/repository** separation for maintainability and testability.
-
-### Content Pipeline Modules
-
-The core content pipeline is split into focused domains:
-
-1.  **Media (`/v1/media`)**:
-    Handles object storage (via MinIO/S3), presigned upload URLs, and asset metadata persistence.
-2.  **Library (`/v1/library`)**:
-    Manages content drafts, metadata (captions, hashtags), and state transitions before scheduling.
-3.  **Planner & Scheduler (`/v1/planner`)**:
-    Visual calendar logic and BullMQ-backed job scheduling with status tracking and failure handling.
-
-### Platform Integrations (Instagram Example)
-
-Instagram backend has been split into focused services for maintainability:
-
-1. `instagram-auth.service.ts`:
-   OAuth URL generation, callback processing, account discovery, debug snapshot capture.
-2. `instagram-publishing.service.ts`:
-   image/video/carousel/scheduled publishing flows.
-3. `instagram-analytics.service.ts`:
-   post/account/follower insights, token refresh, connection listing.
-4. `instagram.service.ts`:
-   facade kept as a stable interface for controllers.
-
-When adding new providers, follow the same split-by-responsibility pattern instead of growing a single large service file.
-
-## 📄 License
+## License
 
 MIT

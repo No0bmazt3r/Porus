@@ -23,8 +23,9 @@ function toPlannerPost(
     id: string
     libraryItemId: string
     platform: string
+    hasMusic: boolean
     scheduledAt: string
-    status: 'PENDING' | 'PROCESSING' | 'DONE' | 'FAILED' | 'CANCELLED'
+    status: 'PENDING' | 'PROCESSING' | 'NOTIFIED' | 'DONE' | 'FAILED' | 'CANCELLED'
     captionOverride: string | null
     errorMessage: string | null
   },
@@ -51,6 +52,7 @@ function toPlannerPost(
     thumbnailUrl: meta?.thumbnailUrl ?? null,
     libraryItemId: post.libraryItemId,
     status: post.status,
+    hasMusic: post.hasMusic,
     errorMessage: post.errorMessage,
   }
 }
@@ -80,6 +82,7 @@ function combineDateAndTime(date: Date, timeLabel: string): Date {
 }
 
 export function useContentPlanner() {
+  const browserTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
   const [view, setView] = useState<'month' | 'week' | 'failed'>('month')
   const [currentMonth, setCurrentMonth] = useState<Date>(new Date())
   const [selectedDate, setSelectedDate] = useState<Date | null>(new Date())
@@ -115,13 +118,15 @@ export function useContentPlanner() {
       plan,
       currentMonth.getFullYear(),
       currentMonth.getMonth() + 1,
+      browserTimeZone,
     ],
     queryFn: () =>
       getCalendarPosts(
         userId,
         plan,
         currentMonth.getFullYear(),
-        currentMonth.getMonth() + 1
+        currentMonth.getMonth() + 1,
+        browserTimeZone
       ),
   })
 
@@ -135,7 +140,8 @@ export function useContentPlanner() {
 
       const assetsById = new Map(assets.data.map((asset) => [asset.id, asset]))
       const allMeta = libraries.data.map((item) => {
-        const asset = assetsById.get(item.assetId)
+        const primaryAssetId = item.assetIds.length > 0 ? item.assetIds[0] : item.assetId
+        const asset = assetsById.get(primaryAssetId)
         const mimeType = asset?.mimeType ?? 'image/jpeg'
         const title = asset ? titleFromFilename(asset.filename) : `Content ${item.id.slice(0, 6)}`
         const caption = item.caption ?? ''
@@ -150,6 +156,7 @@ export function useContentPlanner() {
           type: mediaType,
           thumbnailUrl: asset?.previewUrl ?? null,
           status: item.status,
+          assetIds: item.assetIds,
         }
       })
 
@@ -163,6 +170,7 @@ export function useContentPlanner() {
               type: item.type,
               caption: item.caption,
               thumbnailUrl: item.thumbnailUrl,
+              assetIds: item.assetIds,
             },
           ])
         ),
@@ -175,15 +183,24 @@ export function useContentPlanner() {
       libraryItemId: string
       date: Date
       timeLabel: string
+      platform?: string
+      hasMusic?: boolean
       captionOverride?: string
     }) => {
       const scheduledAt = combineDateAndTime(payload.date, payload.timeLabel)
+      const normalizedPlatform = payload.platform?.toLowerCase() ?? 'instagram'
+
+      if (normalizedPlatform !== 'instagram') {
+        throw new Error('Only Instagram scheduling is currently supported.')
+      }
 
       return schedulePlannerPost(userId, plan, {
         libraryItemId: payload.libraryItemId,
         platform: 'instagram',
         scheduledAt: scheduledAt.toISOString(),
+        hasMusic: payload.hasMusic ?? false,
         captionOverride: payload.captionOverride?.trim() || undefined,
+        timeZone: browserTimeZone,
       })
     },
     onSuccess: async () => {
@@ -215,6 +232,8 @@ export function useContentPlanner() {
     libraryItemId: string
     date: Date
     timeLabel: string
+    platform?: string
+    hasMusic?: boolean
     captionOverride?: string
   }) => {
     await scheduleMutation.mutateAsync(payload)
@@ -240,9 +259,11 @@ export function useContentPlanner() {
     posts,
     failedPosts,
     draftItems: libraryQuery.data?.draftItems ?? [],
+    platformOptions: ['Instagram'],
     isLoading: calendarQuery.isLoading,
     isScheduling: scheduleMutation.isPending,
     isCancelling: cancelMutation.isPending,
+    browserTimeZone,
     schedulePost,
     cancelPost,
   }

@@ -11,6 +11,25 @@ export class InstagramPublishStrategy implements IPublishStrategy {
   }
 
   async publish(context: PublishContext): Promise<string> {
+    if (context.mediaUrls && context.mediaUrls.length > 1) {
+      const items = context.mediaUrls.map((url, index) => {
+        const mimeType = context.mimeTypes?.[index] ?? context.mimeType
+        return {
+          url,
+          type: mimeType.startsWith('video/') ? 'VIDEO' : 'IMAGE',
+        } as const
+      })
+
+      const result = await this.service.postCarousel({
+        userId: context.userId,
+        igUserId: context.igUserId,
+        items,
+        caption: context.caption,
+      })
+
+      return result.mediaId
+    }
+
     if (context.mimeType.startsWith('video/')) {
       const result = await this.service.postVideo({
         userId: context.userId,

@@ -57,12 +57,13 @@ export function UploadZone({
       </div>
       <p className='text-sm font-semibold'>Drag & drop files here</p>
       <p className='mt-1 text-xs text-muted-foreground'>
-        Supports JPG, PNG, GIF · MP4 for Pro users
+        Supports multiple images per upload (JPG, PNG, GIF, WEBP) · MP4 for Pro users
       </p>
       <div className='mt-4 flex items-center gap-3'>
         <input
           ref={fileInputRef}
           type='file'
+          multiple
           className='hidden'
           accept='image/jpeg,image/png,image/gif,image/webp,video/mp4,video/quicktime'
           onChange={(event) => {
@@ -78,7 +79,7 @@ export function UploadZone({
         >
           {isUploading ? 'Uploading...' : 'Browse Files'}
         </Button>
-        <span className='text-xs text-muted-foreground'>or paste a URL</span>
+        <span className='text-xs text-muted-foreground'>or drag many files at once</span>
       </div>
     </div>
   )

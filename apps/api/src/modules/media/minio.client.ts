@@ -50,6 +50,17 @@ export class MinioClient implements IMinioClient {
     }
   }
 
+  async getObjectBuffer(key: string): Promise<Buffer> {
+    const stream = await this.client.getObject(env.MINIO_BUCKET, key)
+    const chunks: Buffer[] = []
+
+    for await (const chunk of stream) {
+      chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk))
+    }
+
+    return Buffer.concat(chunks)
+  }
+
   async deleteObject(key: string): Promise<void> {
     try {
       await this.client.removeObject(env.MINIO_BUCKET, key)

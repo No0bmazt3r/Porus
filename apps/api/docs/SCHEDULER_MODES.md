@@ -1,10 +1,10 @@
 # Scheduling Modes: Queue vs Database
 
-Your backend supports two scheduling modes for Instagram content publishing. Choose based on your deployment environment.
+Your backend supports two scheduler drivers. Choose based on your deployment environment.
 
 ## Queue Mode (SCHEDULER_DRIVER=queue)
 
-Uses Redis + BullMQ to queue scheduled posts.
+Uses Redis + BullMQ to execute scheduled posts with near-exact timing.
 
 **Best for:**
 - Local development
@@ -15,7 +15,9 @@ Uses Redis + BullMQ to queue scheduled posts.
 1. User schedules a post for time T
 2. Post enqueued to Redis with delay = T - now
 3. Worker process polls Redis
-4. When time arrives, worker publishes to Instagram
+4. When time arrives, worker executes scheduling branch:
+  - hasMusic=false: auto-publish path
+  - hasMusic=true: send music_post_reminder and set NOTIFIED on success
 
 **Setup:**
 ```env
@@ -40,7 +42,7 @@ pnpm dev:api:cron
 
 ## Database Mode (SCHEDULER_DRIVER=database)
 
-Uses PostgreSQL to store pending posts. A cron job polls every minute and publishes due posts.
+Uses PostgreSQL scheduling records. A cron job polls periodically and processes due posts.
 
 **Best for:**
 - Free-tier production (no Redis)
@@ -51,8 +53,10 @@ Uses PostgreSQL to store pending posts. A cron job polls every minute and publis
 1. User schedules a post for time T
 2. Post stored in `scheduled_posts` table with status=PENDING
 3. Cron job runs every 60 seconds
-4. Checks for posts where `scheduledAt <= now()` and status=PENDING
-5. Publishes all due posts in batch (up to `SCHEDULER_PROCESS_BATCH_SIZE`)
+4. Finds due posts where `scheduledAt <= now()`
+5. Processes in batch (up to `SCHEDULER_PROCESS_BATCH_SIZE`) using the same branch logic:
+  - hasMusic=false: auto-publish path
+  - hasMusic=true: send music_post_reminder and set NOTIFIED on success
 
 **Setup:**
 ```env
@@ -76,7 +80,7 @@ docker compose -f apps/api/deploy/docker-compose.free.yml --env-file .env.vm up 
 
 ## Manual Trigger (Optional)
 
-With database mode, you can also trigger post processing manually:
+With database mode, you can trigger due-post processing manually:
 
 ```bash
 curl -X POST https://api.example.com/v1/internal/scheduler/process-due \
@@ -97,6 +101,16 @@ Response:
 
 This is useful if you want to use GitHub Actions, cron-job.org, or another external scheduler instead of the built-in cron.
 
+## Notification Reliability Behavior
+
+For hasMusic=true reminders, scheduler uses a reliability wrapper:
+
+- first send attempt runs at due time
+- failures are persisted in NotificationDeadLetter
+- retry loop applies exponential backoff
+- terminal outcomes are DELIVERED or FAILED_MAX_RETRIES
+- non-retriable skips are marked SKIPPED
+
 ## Recommendations
 
 | Environment | Mode | Why |
@@ -108,14 +122,14 @@ This is useful if you want to use GitHub Actions, cron-job.org, or another exter
 
 ## Switching Modes
 
-Both modes store data the same way — in the `scheduled_posts` table. You can switch modes without data loss:
+Both modes use the same scheduling data. You can switch modes without data loss:
 
 1. Change `SCHEDULER_DRIVER=database` in your env
 2. Restart the `api` and `cron` processes
 3. Already-scheduled posts stay in the database
 4. Next cron tick will pick them up
 
-The queue mode still needs the database for post persistence, so switching is always safe.
+Queue mode still relies on database persistence, so switching is safe.
 
 ## No-Domain Option: Railway or Render
 

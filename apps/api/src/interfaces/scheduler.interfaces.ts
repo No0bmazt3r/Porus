@@ -11,6 +11,7 @@ export type CreateScheduledPostDto = {
   userId: string
   libraryItemId: string
   platform: string
+  hasMusic?: boolean
   captionOverride?: string
   scheduledAt: Date
   status: ScheduleStatus
@@ -31,7 +32,7 @@ export interface IPublishQueue {
 export interface ISchedulerRepository {
   create(data: CreateScheduledPostDto): Promise<ScheduledPost>
   findById(id: string): Promise<ScheduledPost | null>
-  findByMonth(userId: string, year: number, month: number): Promise<ScheduledPost[]>
+  findByMonth(userId: string, year: number, month: number, timeZone: string): Promise<ScheduledPost[]>
   findDuePending(limit: number, now: Date): Promise<ScheduledPost[]>
   update(id: string, data: Partial<ScheduledPost>): Promise<ScheduledPost>
   claimPending(id: string): Promise<boolean>

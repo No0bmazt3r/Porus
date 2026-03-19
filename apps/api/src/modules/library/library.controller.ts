@@ -4,10 +4,14 @@ import { getAuthUser } from '../../middleware/auth.middleware.js'
 import { LibraryService } from './library.service.js'
 
 const createItemSchema = z.object({
-  assetId: z.string().cuid(),
+  assetId: z.string().cuid().optional(),
+  assetIds: z.array(z.string().cuid()).min(1).optional(),
   caption: z.string().max(2200).optional(),
   hashtags: z.array(z.string()).default([]),
   platforms: z.array(z.string()).min(1),
+}).refine((value) => Boolean(value.assetId || value.assetIds?.length), {
+  message: 'Either assetId or assetIds is required',
+  path: ['assetId'],
 })
 
 const updateItemSchema = z.object({

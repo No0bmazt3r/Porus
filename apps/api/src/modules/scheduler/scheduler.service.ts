@@ -16,6 +16,7 @@ export class SchedulerService {
     dto: {
       libraryItemId: string
       platform: string
+      hasMusic?: boolean
       captionOverride?: string
       scheduledAt: Date
     }
@@ -101,8 +102,8 @@ export class SchedulerService {
     await this.libraryRepository.updateStatus(post.libraryItemId, 'DRAFT')
   }
 
-  async getCalendarPosts(userId: string, year: number, month: number) {
-    return this.repository.findByMonth(userId, year, month)
+  async getCalendarPosts(userId: string, year: number, month: number, timeZone: string) {
+    return this.repository.findByMonth(userId, year, month, timeZone)
   }
 
   async getPostStatus(postId: string, userId: string) {

@@ -117,6 +117,11 @@ export function ContentList({
               <Image className='size-3' />
             )}
             {item.type}
+            {item.assetIds.length > 1 && (
+              <span className='ml-1 text-[10px] font-bold text-primary'>
+                (Carousel)
+              </span>
+            )}
           </div>
           <div className='col-span-1 text-xs text-muted-foreground'>
             {item.size}

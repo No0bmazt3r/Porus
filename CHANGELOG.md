@@ -2,6 +2,43 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.88](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.87...v0.0.88) (2026-03-19)
+
+
+### Features
+
+* **notification:** harden reminder retries with strict delivery states and 5m fail-safe ([7c313d9](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/7c313d9aa60604ffd05e624678f1dc291a28d9dd))
+
+### [0.0.87](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.86...v0.0.87) (2026-03-19)
+
+
+### Features
+
+* **library:** implement multi-upload carousel support and fix library validation ([237c041](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/237c0416f9c1571ebadfec6fa7ffe985df6bb21d))
+
+### [0.0.86](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.85...v0.0.86) (2026-03-19)
+
+### [0.0.85](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.84...v0.0.85) (2026-03-19)
+
+
+### Bug Fixes
+
+* **planner:** prevent schedule dialog overflow and improve scheduling UX ([5967af5](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/5967af543563a3facb49059339ab56c75d88e17a))
+
+### [0.0.84](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.83...v0.0.84) (2026-03-19)
+
+
+### Features
+
+* **notifications:** add reliable notification service with retry and dead-letter handling ([e23b820](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/e23b8201f00092f68175a504da4e762eb685c42a))
+
+### [0.0.83](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.82...v0.0.83) (2026-03-19)
+
+
+### Features
+
+* **ai-caption:** added a caption generator feature when user upload picture ([61b38b7](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/61b38b7bb72197464577819bcb63ab30ff484ad0))
+
 ### [0.0.82](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.81...v0.0.82) (2026-03-19)
 
 

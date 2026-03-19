@@ -102,6 +102,54 @@ export class MediaService {
     return this.minioClient.presignGet(key, env.PUBLISH_PRESIGN_TTL_SECONDS)
   }
 
+  async getPublishableUrl(key: string): Promise<string> {
+    const publicUrl = this.buildPublicObjectUrl(key)
+    if (publicUrl) {
+      return publicUrl
+    }
+
+    return this.getPresignedDownload(key)
+  }
+
+  async getPublishableMediaByAssetIds(userId: string, assetIds: string[]) {
+    if (assetIds.length === 0) {
+      throw new Error('No assets provided for publish')
+    }
+
+    const uniqueIds = Array.from(new Set(assetIds))
+    const assets = await Promise.all(uniqueIds.map((assetId) => this.repository.findById(assetId)))
+
+    if (assets.some((asset) => !asset || asset.userId !== userId)) {
+      throw new Error('Asset not found')
+    }
+
+    if (assets.some((asset) => asset?.status !== 'READY')) {
+      throw new Error('Asset is not ready')
+    }
+
+    return Promise.all(
+      assets.map(async (asset) => ({
+        url: await this.getPublishableUrl(asset!.key),
+        mimeType: asset!.mimeType,
+      }))
+    )
+  }
+
+  private buildPublicObjectUrl(key: string): string | null {
+    const base = env.MINIO_PUBLIC_BASE_URL?.trim()
+    if (!base) {
+      return null
+    }
+
+    const normalizedBase = base.endsWith('/') ? base.slice(0, -1) : base
+    const encodedKey = key
+      .split('/')
+      .map((segment) => encodeURIComponent(segment))
+      .join('/')
+
+    return `${normalizedBase}/${env.MINIO_BUCKET}/${encodedKey}`
+  }
+
   private async enforceQuota(
     userId: string,
     plan: 'free' | 'pro' | 'enterprise',

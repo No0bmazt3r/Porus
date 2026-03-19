@@ -1,150 +1,90 @@
 # API Service
 
-Backend service for Porus integrations and future domain APIs.
+Backend service for Porus integrations, media, library, planner, and scheduling.
 
 ## Stack
 
 - Node.js + Express + TypeScript
 - Prisma ORM
-- PostgreSQL (Docker)
+- PostgreSQL
+- Redis (BullMQ)
 
 ## Quick Start
 
-1. Copy env:
+From repository root:
 
-   cp .env.example .env
+~~~bash
+pnpm install
+cp apps/api/.env.example apps/api/.env
+pnpm db:up
+pnpm --filter @porus/api prisma:generate
+pnpm --filter @porus/api prisma:migrate
+pnpm --filter @porus/api db:seed
+~~~
 
-2. Start PostgreSQL:
+Run processes:
 
-   docker compose up -d
+~~~bash
+pnpm --filter @porus/api dev
+pnpm --filter @porus/api dev:worker
+pnpm --filter @porus/api dev:cron
+~~~
 
-3. Install dependencies from repository root:
+## Runtime Model
 
-   pnpm install
+Production runs three API workloads:
 
-4. Generate Prisma client and migrate:
+- api: HTTP request handling
+- worker: queue execution for scheduled publishing jobs
+- cron: recurring jobs (token refresh, quota checks, notification retries)
 
-   pnpm --filter @porus/api prisma:generate
-   pnpm --filter @porus/api prisma:migrate
+## Scheduling Behavior
 
-5. Seed providers:
+1. hasMusic = false
+- Standard auto-publish path through the Instagram publishing services.
 
-   pnpm --filter @porus/api db:seed
+2. hasMusic = true
+- Skip auto-publish.
+- Dispatch music_post_reminder notification to Cloudflare Worker.
+- Update schedule status to NOTIFIED on successful dispatch.
 
-6. Run API:
+## Notification Reliability
 
-   pnpm --filter @porus/api dev
+- Notification gateway uses INotificationService abstractions.
+- ReliableNotificationService handles retries and dead-letter persistence.
+- NotificationDeadLetterStatus values:
+  - PENDING_RETRY
+  - DELIVERED
+  - FAILED_MAX_RETRIES
+  - SKIPPED
 
-7. Run background processes when testing scheduling or token refresh locally:
+## Required Environment Variables (Music Notify)
 
-   pnpm --filter @porus/api dev:worker
-   pnpm --filter @porus/api dev:cron
+- PUSH_NOTIFY_WORKER_URL
+- PUSH_NOTIFY_AUTH_TOKEN (optional but recommended)
 
-## Runtime Notes
+See docs:
 
-- Production should run three separate processes: API, worker, and cron.
-- The cron process runs the Instagram token refresh job every day at `03:00 UTC`.
-- The cron process also owns quota checks and stale schedule recovery.
-- The worker process owns BullMQ job execution for scheduled publishing.
-- Existing Instagram connections created before the token-refresh migration should reconnect once so the new `encryptedUserToken` and `userTokenExpiresAt` fields are backfilled.
+- ../../docs/CLOUDFLARE_NOTIFICATIONS.md
+- ../../instagram-integration-architecture.md
 
-## Production Deployment
+## Key Endpoints
 
-For the lowest-cost clean deployment, run the backend on a single small VM with Docker Compose using:
+- GET /v1/integrations/catalog
+- GET /v1/integrations/instagram/auth-url
+- GET /v1/integrations/instagram/connections
+- POST /v1/media/presign
+- PATCH /v1/media/:id/confirm
+- GET /v1/library
+- POST /v1/library
+- POST /v1/planner/schedule
+- GET /v1/planner/calendar
+- POST /v1/captions/generate
 
-- one `api` container for HTTP traffic
-- one `worker` container for BullMQ jobs
-- one `cron` container for scheduled tasks
-- one `postgres` container
-- one `redis` container
-- one `minio` container
-- one `caddy` container for HTTPS
+## Additional Docs
 
-Deployment files are in `apps/api/deploy/`.
-
-## Endpoints
-
-- **Integrations**: `GET /v1/integrations/catalog`
-- **Instagram**: `GET /v1/integrations/instagram/auth-url`
-- **Media**: `POST /v1/media/presign`, `PATCH /v1/media/:id/confirm`, `GET /v1/media`
-- **Library**: `GET /v1/library`, `POST /v1/library`, `PATCH /v1/library/:id`
-- **Planner**: `POST /v1/planner/schedule`, `GET /v1/planner/calendar`
-
-## Module Architecture
-
-Domain modules follow **Controller/Service/Repository** separation.
-
-### Core Content Pipeline
-
-1. **Media Module (`src/modules/media/`)**
-   Manages object storage interactions (MinIO/S3) and asset metadata.
-    - `media.controller.ts`: Presigned URL generation, upload confirmation.
-    - `media.service.ts`: Orchestrates storage and persistence.
-    - `minio.client.ts`: Low-level S3/MinIO client.
-
-2. **Library Module (`src/modules/library/`)**
-   Manages the transition from raw assets to platform-ready content drafts.
-    - `library.controller.ts`: CRUD operations for library items.
-    - `library.service.ts`: Handles metadata association and status updates.
-
-3. **Scheduler Module (`src/modules/scheduler/`)**
-   The engine behind delayed publishing.
-    - `scheduler.service.ts`: Enqueues jobs and manages schedule lifecycle.
-    - `publish.queue.ts`: BullMQ (Redis) or database-backed queue driver.
-    - `scheduled-post.processor.ts`: Worker logic that executes the publishing strategy.
-
-4. **Planner Module (`src/modules/planner/`)**
-   Provides a calendar-oriented interface over the scheduler.
-    - `planner.controller.ts`: Time-based queries (calendar view) and scheduling.
-
-### Instagram Module
-
-`src/modules/instagram/` is split by responsibility:
-
-1. `instagram.controller.ts`
-HTTP transport, request parsing, response mapping.
-    - Internally composed from `routes/auth.routes.ts`,
-       `routes/connections.routes.ts`,
-       `routes/publishing.routes.ts`, and
-       `routes/analytics.routes.ts`.
-2. `instagram.service.ts`
-Facade layer for stable controller integration.
-3. `instagram-auth.service.ts`
-OAuth URL generation + callback handling + account discovery.
-4. `instagram-publishing.service.ts`
-Posting flows (image/video/carousel/scheduled).
-5. `instagram-analytics.service.ts`
-Insights, follower stats, token refresh, connection listing.
-6. `instagram-access.ts`
-Shared access-token resolution utilities.
-7. `instagram.repository.ts`
-Prisma persistence logic.
-8. `instagram.client.ts`
-Raw Graph API HTTP client.
-
-This split keeps each file focused and testable, and prevents service files from growing into large mixed-responsibility classes.
-
-## Add A New Integration Provider
-
-1. Add provider JSON object to `prisma/data/integration-providers.json`
-2. Add SVG asset in `public/integrations/<iconKey>.svg`
-3. Rerun seed:
-
-   pnpm --filter @porus/api db:seed
-
-Once seeded, the settings integrations page and dashboard consume the new provider automatically via API and load the icon from the backend asset URL.
-
-## Local Debugging Tips
-
-1. OAuth start:
-   GET `/v1/integrations/instagram/auth-url?userId=ACC001`
-2. Last callback snapshot (dev diagnostics):
-   GET `/v1/integrations/instagram/debug/last-oauth?userId=ACC001`
-
-The debug snapshot helps verify whether Meta returned pages and whether each page includes `instagram_business_account`.
-
-## QA Checklist
-
-For manual QA of the new content pipeline endpoints and worker flow, use:
-
-- `docs/API_TEST_CHECKLIST.md`
+- docs/INSTAGRAM_INTEGRATION.md
+- docs/AI_CAPTION_GENERATION.md
+- docs/API_TEST_CHECKLIST.md
+- docs/SCHEDULER_MODES.md
+- docs/TECHNICAL.md

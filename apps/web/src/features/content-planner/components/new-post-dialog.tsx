@@ -1,6 +1,5 @@
-import { useState } from 'react'
 import { format } from 'date-fns'
-import { CalendarIcon, Image, Video, Check } from 'lucide-react'
+import { CalendarIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Calendar } from '@/components/ui/calendar'
@@ -17,14 +16,11 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover'
 import { ScrollArea } from '@/components/ui/scroll-area'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
+import { Checkbox } from '@/components/ui/checkbox'
+import { LibraryItemOption } from './library-item-option'
+import { useNewPostDialogState } from '../hooks/use-new-post-dialog-state'
 
 type DraftLibraryItem = {
   id: string
@@ -32,6 +28,7 @@ type DraftLibraryItem = {
   caption: string
   type: 'image' | 'video'
   thumbnailUrl?: string | null
+  assetIds?: string[]
 }
 
 type NewPostDialogProps = {
@@ -39,17 +36,27 @@ type NewPostDialogProps = {
   onOpenChange: (open: boolean) => void
   initialDate?: Date | null
   initialLibraryItemId?: string | null
+  timeZone: string
+  platformOptions?: string[]
   draftItems: DraftLibraryItem[]
   onSchedule: (payload: {
     libraryItemId: string
     date: Date
     timeLabel: string
+    platform?: string
+    hasMusic?: boolean
     captionOverride?: string
   }) => Promise<void>
   isScheduling: boolean
 }
 
 const timeSlots = [
+  '12:00 AM',
+  '01:00 AM',
+  '02:00 AM',
+  '03:00 AM',
+  '04:00 AM',
+  '05:00 AM',
   '06:00 AM',
   '07:00 AM',
   '08:00 AM',
@@ -66,6 +73,8 @@ const timeSlots = [
   '07:00 PM',
   '08:00 PM',
   '09:00 PM',
+  '10:00 PM',
+  '11:00 PM',
 ]
 
 export function NewPostDialog({
@@ -73,47 +82,44 @@ export function NewPostDialog({
   onOpenChange,
   initialDate,
   initialLibraryItemId,
+  timeZone,
+  platformOptions = ['Instagram'],
   draftItems,
   onSchedule,
   isScheduling,
 }: NewPostDialogProps) {
-  const initialSelectedItem =
-    (initialLibraryItemId
-      ? draftItems.find((item) => item.id === initialLibraryItemId)
-      : null) ?? null
-
-  const [selectedDate, setSelectedDate] = useState<Date | undefined>(
-    initialDate ?? new Date()
-  )
-  const [selectedTime, setSelectedTime] = useState<string>('09:00 AM')
-  const [selectedPlatform, setSelectedPlatform] = useState<string>('Instagram')
-  const [selectedLibraryItem, setSelectedLibraryItem] = useState<string | null>(
-    initialSelectedItem?.id ?? null
-  )
-  const [caption, setCaption] = useState(initialSelectedItem?.caption ?? '')
-
-  const handleSchedule = async () => {
-    if (!selectedDate || !selectedLibraryItem) {
-      return
-    }
-
-    await onSchedule({
-      libraryItemId: selectedLibraryItem,
-      date: selectedDate,
-      timeLabel: selectedTime,
-      captionOverride: caption,
-    })
-  }
+  const {
+    selectedDate,
+    setSelectedDate,
+    selectedTime,
+    setSelectedTime,
+    selectedPlatforms,
+    togglePlatform,
+    selectedLibraryItem,
+    hasMusic,
+    setHasMusic,
+    caption,
+    setCaption,
+    canSchedule,
+    pickLibraryItem,
+    handleSchedule,
+  } = useNewPostDialogState({
+    initialDate,
+    initialLibraryItemId,
+    draftItems,
+    platformOptions,
+    onSchedule,
+  })
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className='max-w-lg'>
+      <DialogContent className='max-w-lg overflow-x-hidden'>
         <DialogHeader>
           <DialogTitle>Schedule New Post</DialogTitle>
         </DialogHeader>
-        <div className='space-y-4'>
-          {/* Library Selection */}
-          <div className='space-y-2'>
+
+        <div className='space-y-4 min-w-0'>
+          <div className='space-y-2 min-w-0'>
             <Label>Select from Library</Label>
             <ScrollArea className='h-40 rounded-lg border'>
               <div className='space-y-1 p-2'>
@@ -123,10 +129,7 @@ export function NewPostDialog({
                       key={item.id}
                       item={item}
                       selected={selectedLibraryItem === item.id}
-                      onSelect={() => {
-                        setSelectedLibraryItem(item.id)
-                        setCaption(item.caption)
-                      }}
+                      onSelect={() => pickLibraryItem(item)}
                     />
                   ))
                 ) : (
@@ -138,25 +141,29 @@ export function NewPostDialog({
             </ScrollArea>
           </div>
 
-          {/* Platform */}
-          <div className='space-y-2'>
+          <div className='space-y-2 min-w-0'>
             <Label>Select Platform</Label>
-            <Select
-              value={selectedPlatform}
-              onValueChange={setSelectedPlatform}
-            >
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value='Instagram'>Instagram</SelectItem>
-              </SelectContent>
-            </Select>
+            <div className='space-y-2 rounded-md border p-2'>
+              {platformOptions.map((platform) => {
+                const checked = selectedPlatforms.includes(platform)
+                const platformId = `schedule-platform-${platform.toLowerCase().replace(/\s+/g, '-')}`
+
+                return (
+                  <div key={platform} className='flex items-center gap-2'>
+                    <Checkbox
+                      id={platformId}
+                      checked={checked}
+                      onCheckedChange={(value) => togglePlatform(platform, value === true)}
+                    />
+                    <Label htmlFor={platformId}>{platform}</Label>
+                  </div>
+                )
+              })}
+            </div>
           </div>
 
-          {/* Date and Time */}
-          <div className='grid grid-cols-2 gap-3'>
-            <div className='space-y-2'>
+          <div className='grid grid-cols-2 gap-3 min-w-0'>
+            <div className='space-y-2 min-w-0'>
               <Label>Date</Label>
               <Popover>
                 <PopoverTrigger asChild>
@@ -183,7 +190,7 @@ export function NewPostDialog({
                 </PopoverContent>
               </Popover>
             </div>
-            <div className='space-y-2'>
+            <div className='space-y-2 min-w-0'>
               <Label>Time</Label>
               <Select value={selectedTime} onValueChange={setSelectedTime}>
                 <SelectTrigger>
@@ -198,92 +205,58 @@ export function NewPostDialog({
                 </SelectContent>
               </Select>
               <p className='text-xs text-muted-foreground'>
-                Immediate scheduling is allowed. Past or near-now times publish right away.
+                Times are in your local timezone: {timeZone}. Immediate scheduling is allowed.
               </p>
             </div>
           </div>
 
-          {/* Caption */}
-          <div className='space-y-2'>
+          <div className='space-y-2 min-w-0'>
             <Label>Caption</Label>
             <Textarea
               rows={3}
               placeholder='Write your caption here...'
               value={caption}
               onChange={(e) => setCaption(e.target.value)}
+              className='w-full resize-y overflow-hidden break-words'
             />
+          </div>
+
+          <div className='space-y-2 min-w-0'>
+            <div className='flex items-center gap-2'>
+              <Checkbox
+                id='schedule-music-toggle'
+                checked={hasMusic}
+                onCheckedChange={(checked) => setHasMusic(checked === true)}
+              />
+              <Label htmlFor='schedule-music-toggle'>Add music</Label>
+            </div>
+            {hasMusic ? (
+              <div className='rounded-md border border-amber-300 bg-amber-50 p-2 text-xs text-amber-900'>
+                Music cannot be auto-published through Instagram API. At scheduled time, we send a
+                reminder notification so you can open Instagram, add music, and publish manually.
+              </div>
+            ) : null}
           </div>
         </div>
 
-        <div className='mt-4 flex gap-3'>
+        <div className='mt-4 flex w-full gap-3'>
           <Button
             variant='outline'
-            className='flex-1'
+            className='min-w-0 flex-1'
             disabled={isScheduling}
             onClick={() => onOpenChange(false)}
           >
             Cancel
           </Button>
           <Button
-            className='flex-1'
-            disabled={isScheduling || !selectedDate || !selectedLibraryItem}
+            className='min-w-0 flex-1'
+            disabled={isScheduling || !canSchedule}
             onClick={() => void handleSchedule()}
           >
-            {isScheduling ? 'Scheduling...' : 'Schedule Post'}
+            {isScheduling ? 'Scheduling...' : hasMusic ? 'Schedule (notify me)' : 'Schedule Post'}
           </Button>
         </div>
       </DialogContent>
     </Dialog>
-  )
-}
-
-type LibraryItemOptionProps = {
-  item: DraftLibraryItem
-  selected: boolean
-  onSelect: () => void
-}
-
-function LibraryItemOption({
-  item,
-  selected,
-  onSelect,
-}: LibraryItemOptionProps) {
-  const showImageThumb = item.type === 'image' && Boolean(item.thumbnailUrl)
-
-  return (
-    <div
-      onClick={onSelect}
-      className={cn(
-        'flex cursor-pointer items-center gap-3 rounded-lg border p-2.5 transition-colors',
-        selected
-          ? 'border-primary bg-primary/5'
-          : 'border-transparent hover:bg-muted/50'
-      )}
-    >
-      {showImageThumb ? (
-        <img
-          src={item.thumbnailUrl ?? undefined}
-          alt={item.title}
-          className='size-10 shrink-0 rounded-lg object-cover'
-        />
-      ) : (
-        <div className='flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground'>
-          {item.type === 'video' ? (
-            <Video className='size-4' />
-          ) : (
-            <Image className='size-4' />
-          )}
-        </div>
-      )}
-      <div className='min-w-0 flex-1'>
-        <p className='truncate text-sm font-medium'>{item.title}</p>
-        <p className='truncate text-xs text-muted-foreground'>{item.caption}</p>
-      </div>
-      {selected && (
-        <div className='flex size-5 shrink-0 items-center justify-center rounded-full bg-primary'>
-          <Check className='size-3 text-primary-foreground' />
-        </div>
-      )}
-    </div>
   )
 }

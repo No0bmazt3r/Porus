@@ -22,6 +22,7 @@ const libraryItemSchema = z.object({
   id: z.string(),
   userId: z.string(),
   assetId: z.string(),
+  assetIds: z.array(z.string()).optional().default([]),
   caption: z.string().nullable(),
   hashtags: z.array(z.string()),
   platforms: z.array(z.string()),
@@ -52,8 +53,18 @@ const singleLibraryResponseSchema = z.object({
   data: libraryItemSchema,
 })
 
+const captionSuggestionSchema = z.object({
+  style: z.string(),
+  caption: z.string(),
+})
+
+const captionSuggestionsResponseSchema = z.object({
+  suggestions: z.array(captionSuggestionSchema),
+})
+
 export type MediaAsset = z.infer<typeof mediaAssetSchema>
 export type LibraryItem = z.infer<typeof libraryItemSchema>
+export type CaptionSuggestion = z.infer<typeof captionSuggestionSchema>
 
 async function throwIfNotOk(response: Response, fallbackMessage: string) {
   if (response.ok) return
@@ -182,7 +193,8 @@ export async function createLibraryItem(
   userId: string,
   plan: 'free' | 'pro' | 'enterprise',
   payload: {
-    assetId: string
+    assetId?: string
+    assetIds?: string[]
     caption?: string
     hashtags?: string[]
     platforms: string[]
@@ -231,4 +243,26 @@ export async function deleteLibraryItem(
   })
 
   await throwIfNotOk(response, 'Failed to delete library item')
+}
+
+export async function generateCaptionSuggestions(
+  userId: string,
+  plan: 'free' | 'pro' | 'enterprise',
+  payload: {
+    assetId?: string
+    objectKey?: string
+    bucketName?: string
+    mimeType?: string
+    filename?: string
+  }
+) {
+  const response = await fetch(`${getApiBaseUrl()}/v1/captions/generate`, {
+    method: 'POST',
+    headers: getAuthHeaders(userId, plan),
+    body: JSON.stringify(payload),
+  })
+
+  await throwIfNotOk(response, 'Failed to generate captions')
+
+  return captionSuggestionsResponseSchema.parse(await response.json())
 }
