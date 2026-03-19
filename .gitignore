@@ -50,10 +50,8 @@ out/
 
 # Environment variables
 .env
-.env.development.local
-.env.test.local
-.env.production.local
-.env.local
+.env.*
+!.env.example
 
 # Test results
 junit/
@@ -97,8 +95,4 @@ ehthumbs.db
 .npmrc
 .yarnrc
 .yarn-integrity
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
 .DS_Store

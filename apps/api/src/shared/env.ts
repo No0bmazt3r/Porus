@@ -1,7 +1,30 @@
 import { config } from 'dotenv'
 import { z } from 'zod'
+import path from 'path'
+import fs from 'fs'
 
-config()
+const NODE_ENV = process.env.NODE_ENV || 'development'
+
+/**
+ * Load environment variables from multiple files.
+ * The order of loading determines priority: first loaded values are NOT overwritten by subsequent loads.
+ * Priority (highest to lowest):
+ * 1. .env.local
+ * 2. .env.production (if NODE_ENV=production) or .env.development
+ * 3. .env
+ */
+const envFiles = [
+  '.env.local',
+  `.env.${NODE_ENV}`,
+  '.env'
+]
+
+for (const file of envFiles) {
+  const filePath = path.resolve(process.cwd(), file)
+  if (fs.existsSync(filePath)) {
+    config({ path: filePath })
+  }
+}
 
 const booleanFromEnv = z.preprocess((value) => {
   if (typeof value === 'boolean') return value
