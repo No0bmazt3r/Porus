@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.87](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.86...v0.0.87) (2026-03-19)
+
+
+### Features
+
+* **library:** implement multi-upload carousel support and fix library validation ([237c041](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/237c0416f9c1571ebadfec6fa7ffe985df6bb21d))
+
 ### [0.0.86](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.85...v0.0.86) (2026-03-19)
 
 ### [0.0.85](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.84...v0.0.85) (2026-03-19)
