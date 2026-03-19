@@ -1,11 +1,16 @@
 import { getApiBaseUrl } from './get-integrations-catalog'
 
-export async function getInstagramAuthUrl(userId: string) {
+export async function getInstagramAuthUrl(userId: string, redirectTo?: string) {
   const apiBaseUrl = getApiBaseUrl()
+  const url = new URL(`${apiBaseUrl}/v1/integrations/instagram/auth-url`)
+  url.searchParams.set('userId', userId)
+
+  if (redirectTo) {
+    url.searchParams.set('redirectTo', redirectTo)
+  }
+
   const response = await fetch(
-    `${apiBaseUrl}/v1/integrations/instagram/auth-url?userId=${encodeURIComponent(
-      userId
-    )}`
+    url.toString()
   )
 
   if (!response.ok) {

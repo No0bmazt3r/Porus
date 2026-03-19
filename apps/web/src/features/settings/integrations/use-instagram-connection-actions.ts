@@ -18,7 +18,8 @@ export function useInstagramConnectionActions(userId: string, refetch: RefetchCo
         setIsConnectingAnother(true)
       }
 
-      const authUrl = await getInstagramAuthUrl(userId)
+      const redirectTo = `${window.location.pathname}${window.location.search}`
+      const authUrl = await getInstagramAuthUrl(userId, redirectTo)
       window.location.href = authUrl
     } catch {
       if (connectionId) {

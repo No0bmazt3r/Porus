@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { Separator } from '@/components/ui/separator'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
@@ -17,6 +18,7 @@ import { useAuthStore } from '@/stores/auth-store'
 
 export function SettingsIntegrations() {
   const [connectingSlug, setConnectingSlug] = useState<string | null>(null)
+  const queryClient = useQueryClient()
   const { auth } = useAuthStore()
   const userId = auth.user?.accountNo ?? 'ACC001'
 
@@ -27,6 +29,9 @@ export function SettingsIntegrations() {
     onSuccess: () => {
       refetchCatalog()
       refetchConnections()
+      void queryClient.invalidateQueries({ queryKey: ['integrations', 'catalog', userId] })
+      void queryClient.invalidateQueries({ queryKey: ['instagram', 'connections', userId] })
+      void queryClient.invalidateQueries({ queryKey: ['instagram', 'followers-stats', userId] })
     },
   })
 
@@ -56,7 +61,8 @@ export function SettingsIntegrations() {
 
     try {
       setConnectingSlug(app.slug)
-      const authUrl = await getInstagramAuthUrl(userId)
+      const redirectTo = `${window.location.pathname}${window.location.search}`
+      const authUrl = await getInstagramAuthUrl(userId, redirectTo)
       window.location.href = authUrl
     } catch {
       toast.error('Unable to start Instagram connection flow.')
@@ -116,7 +122,7 @@ export function SettingsIntegrations() {
       <Separator className='my-6 flex-none' />
 
       <div className='space-y-3'>
-        <h2 className='text-sm font-semibold'>Connected Instagram accounts</h2>
+        <h2 className='text-sm font-semibold'>Connected accounts</h2>
         <ConnectedAccounts />
       </div>
     </div>

@@ -1,19 +1,8 @@
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { IntegrationIcon } from './integration-icon'
 import { type InstagramConnection } from './api/get-instagram-connections'
-
-function statusVariant(status: 'CONNECTED' | 'DISCONNECTED' | 'TOKEN_EXPIRED') {
-  if (status === 'CONNECTED') return 'default'
-  if (status === 'TOKEN_EXPIRED') return 'destructive'
-  return 'secondary'
-}
-
-function statusLabel(status: 'CONNECTED' | 'DISCONNECTED' | 'TOKEN_EXPIRED') {
-  if (status === 'CONNECTED') return 'Connected'
-  if (status === 'TOKEN_EXPIRED') return 'Token expired'
-  return 'Disconnected'
-}
+import { ActivePill, ConnectionStatePill } from './connected-account-badges'
+import { formatFollowerLastUpdated } from './follower-last-updated'
 
 function actionLabel(isWorking: boolean, defaultLabel: string) {
   return isWorking ? 'Working...' : defaultLabel
@@ -22,6 +11,8 @@ function actionLabel(isWorking: boolean, defaultLabel: string) {
 type InstagramConnectionRowProps = {
   connection: InstagramConnection
   instagramIconUrl: string
+  followerCount?: number
+  followerUpdatedAt?: string
   isBusy: boolean
   isFetching: boolean
   onReconnect: (connectionId: string) => void
@@ -32,12 +23,19 @@ type InstagramConnectionRowProps = {
 export function InstagramConnectionRow({
   connection,
   instagramIconUrl,
+  followerCount,
+  followerUpdatedAt,
   isBusy,
   isFetching,
   onReconnect,
   onDisconnect,
   onSetPrimary,
 }: InstagramConnectionRowProps) {
+  const resolvedFollowerCount = followerCount ?? connection.followersCount
+  const followerUpdatedLabel = followerUpdatedAt
+    ? formatFollowerLastUpdated(followerUpdatedAt)
+    : null
+
   return (
     <li className='flex items-center gap-3 rounded-lg border bg-card px-4 py-3'>
       <div className='flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted p-1.5'>
@@ -59,16 +57,21 @@ export function InstagramConnectionRow({
         {connection.pageName ? (
           <p className='truncate text-xs text-muted-foreground'>{connection.pageName}</p>
         ) : null}
-        {connection.followersCount != null ? (
+        {resolvedFollowerCount != null ? (
           <p className='text-xs text-muted-foreground'>
-            {connection.followersCount.toLocaleString()} followers
+            {resolvedFollowerCount.toLocaleString()} followers
+            {followerUpdatedLabel ? ` • Updated ${followerUpdatedLabel}` : ''}
           </p>
         ) : null}
       </div>
 
       <div className='flex shrink-0 items-center gap-2'>
-        {connection.isPrimary ? <Badge variant='outline'>Active</Badge> : null}
-        <Badge variant={statusVariant(connection.status)}>{statusLabel(connection.status)}</Badge>
+        {connection.isPrimary ? <ActivePill /> : null}
+        <ConnectionStatePill
+          state={connection.status === 'CONNECTED' ? 'connected' : 'issue'}
+          label={connection.status === 'CONNECTED' ? 'Connected' : 'Issue'}
+          className='h-6'
+        />
         {!connection.isPrimary && connection.status === 'CONNECTED' ? (
           <Button
             size='sm'

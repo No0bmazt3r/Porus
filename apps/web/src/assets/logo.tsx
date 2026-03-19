@@ -7,6 +7,9 @@ interface LogoProps extends React.ImgHTMLAttributes<HTMLImageElement> {
 
 export function Logo({ className, ...props }: LogoProps) {
   const { resolvedTheme } = useTheme()
+
+  // favicon_light.png is the light-colored logo for Dark Theme
+  // favicon.png is the dark-colored logo for Light Theme
   const logoSrc =
     resolvedTheme === 'dark'
       ? '/images/favicon_light.png'
@@ -16,7 +19,7 @@ export function Logo({ className, ...props }: LogoProps) {
     <img
       src={logoSrc}
       alt='Porus AI'
-      className={cn('size-6', className)}
+      className={cn('object-contain', className || 'size-8')}
       {...props}
     />
   )

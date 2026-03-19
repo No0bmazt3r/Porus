@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Package } from 'lucide-react'
+import { cn } from '@/lib/utils'
 import { type App } from './types'
 
 interface IntegrationIconProps {
@@ -15,7 +16,10 @@ export function IntegrationIcon({ app, className }: IntegrationIconProps) {
       <img
         src={app.iconUrl}
         alt={app.name}
-        className={className ?? 'size-full object-contain'}
+        className={cn(
+          'object-contain dark:brightness-0 dark:invert',
+          className ?? 'size-full'
+        )}
         loading='lazy'
         onError={() => setHasImageError(true)}
       />

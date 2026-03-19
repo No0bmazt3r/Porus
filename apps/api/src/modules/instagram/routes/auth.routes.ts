@@ -10,6 +10,18 @@ import {
 
 const webOrigin = env.WEB_ORIGIN.replace(/\/$/, '')
 
+function buildSafeRedirectUrl(redirectTo: string | undefined, webOriginValue: string) {
+  if (!redirectTo) {
+    return new URL('/settings/integrations', webOriginValue)
+  }
+
+  if (redirectTo.startsWith('/')) {
+    return new URL(redirectTo, webOriginValue)
+  }
+
+  return new URL('/settings/integrations', webOriginValue)
+}
+
 export function createInstagramAuthRouter(service: InstagramService) {
   const router = Router()
 
@@ -68,9 +80,13 @@ export function createInstagramAuthRouter(service: InstagramService) {
       console.info('[instagram] callback success redirect', {
         userId: result.userId,
         connections: result.connections.length,
+        redirectTo: result.redirectTo,
       })
 
-      return res.redirect(`${webOrigin}/settings/integrations?connected=instagram`)
+      const successUrl = buildSafeRedirectUrl(result.redirectTo, webOrigin)
+      successUrl.searchParams.set('connected', 'instagram')
+
+      return res.redirect(successUrl.toString())
     } catch (error) {
       console.error('Instagram OAuth callback error:', error)
       return res.redirect(`${webOrigin}/settings/integrations?error=instagram_auth_failed`)
