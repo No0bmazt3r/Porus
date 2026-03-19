@@ -1,185 +1,110 @@
-# Instagram Integration Architecture: Comprehensive Technical Blueprint
+# Instagram Integration Architecture
 
-This document provides an exhaustive, low-level technical breakdown of the Instagram integration. It is designed to be ingested by a chatbot or engineering team to plan a **Centralized Integration System** that can easily accommodate other platforms (LinkedIn, TikTok, Twitter, etc.).
+Technical blueprint for Instagram authentication, publishing, analytics, and music reminder delivery.
 
----
+## 1. Authentication and Token Model
 
-## 1. Authentication & OAuth Architecture
+Instagram integration uses OAuth through Facebook Login.
 
-The system uses **OAuth 2.0 via Facebook Login**, essential for Instagram Business/Creator accounts.
+Token hierarchy:
 
-### A. The Three-Token Hierarchy
-1.  **Short-Lived User Token:** Exchanged for the auth code (valid ~1-2 hours).
-2.  **Long-Lived User Token:** Exchanged for the short-lived token (valid 60 days).
-3.  **Page Access Token:** Retrieved for each Facebook Page linked to an IG account. **Crucial:** Page tokens do not expire and are used for all automated posting.
+1. short-lived user token
+2. long-lived user token
+3. page access token for the page linked to instagram_business_account
 
-### B. Core Services
--   **`InstagramAuthService`**: Generates the Meta OAuth URL.
--   **`InstagramOauthCallbackService`**: Orchestrates the multi-step token exchange.
--   **`InstagramOauthPageProcessorService`**: Bridges FB and IG. It finds the linked `instagram_business_account` on a page and upserts the connection.
--   **`InstagramTokenRefreshService`**: A background job that rotates the 60-day user tokens to prevent connection loss.
+Core services:
 
----
+- InstagramAuthService: builds OAuth URL
+- InstagramOauthCallbackService: handles code exchange and account linking
+- InstagramOauthPageProcessorService: maps Facebook page to Instagram account
+- InstagramTokenRefreshService: refreshes long-lived user tokens
 
-## 2. Publishing Engine: The "3-Step" Strategy
+## 2. Publishing Pipeline
 
-Instagram uses a **Pull-based Media Container** system, which differs from platforms that allow direct binary uploads.
+Publishing uses container-based flow:
 
-### Step 1: Create Container (`POST /media`)
--   **Service**: `InstagramImagePostService`, `InstagramVideoPostService`, `InstagramCarouselPostService`.
--   **Logic**: Sends a public URL (S3/Minio) of the media to Meta.
--   **Code**: `client.createMediaContainer(igUserId, { image_url, caption })`.
+1. create media container
+2. poll container status until FINISHED
+3. publish container via media_publish
 
-### Step 2: Poll for Readiness
--   **Service**: `InstagramMediaPollingService`.
--   **Strategy**: Exponential backoff.
--   **Detail**: Meta processes the media (transcoding video, resizing images). You **must** wait for a `status_code: 'FINISHED'` before publishing.
+Services are split by responsibility:
 
-### Step 3: Publish (`POST /media_publish`)
--   **Service**: `InstagramPostPublishingService`.
--   **Logic**: Sends the `container_id` (creation ID) to finalize the post.
+- InstagramImagePostService
+- InstagramVideoPostService
+- InstagramCarouselPostService
+- InstagramMediaPollingService
+- InstagramPostPublishingService
 
----
+## 3. Scheduling Modes
 
-## 3. Analytics & Insights: The "Snapshot" Pattern
+### Mode A: Auto Publish (hasMusic=false)
 
-Rather than just displaying live data, the system persists data points for historical tracking.
+- ScheduledPostProcessor executes normal publish strategy.
+- On success, post status transitions to posted state.
 
-### A. Execution Flow
-1.  **Metric Selection**: `getMetricsByMediaType(type)` determines which strings to send to Meta (e.g., `impressions,reach,engagement`).
-2.  **Dual Fetching**: 
-    -   `client.getPostInsights`: Fetches complex metrics (reach, impressions).
-    -   `client.getMediaDetails`: Fetches basic counts (likes, comments).
-3.  **Normalization**: The `InstagramPostInsightsService` maps raw Meta JSON into a clean `payload`.
+### Mode B: Manual Music Flow (hasMusic=true)
 
-### B. Data Persistence (`InstagramInsightSnapshot`)
--   Every time an insight is fetched, a "Snapshot" is saved in the DB.
--   **Fields**: `connectionId`, `mediaId` (optional), `scope` (post/account), and `payload` (JSON).
+- Scheduler skips auto-publish.
+- Sends music_post_reminder to notification service.
+- On success, schedule status is set to NOTIFIED and notifiedAt is recorded.
+- User completes publish in Instagram app after adding music.
 
----
+## 4. Notification Gateway Design
 
-## 4. Component Responsibility Map (Class-Level)
+Notification path is abstracted behind INotificationService.
 
-| Component | Responsibility | Centralization Hook |
-| :--- | :--- | :--- |
-| `InstagramClient` | Raw API calls (Auth, Media, Account). | Interface: `IBaseApiClient` |
-| `InstagramRepository` | SQL/Prisma operations. | Interface: `IIntegrationRepository` |
-| `InstagramMediaPollingService` | Async status checking. | Generic: `AsyncStatusPoller` |
-| `resolveAccessContext` | Token decryption & account selection. | Shared Utility: `AuthContextResolver` |
-| `InstagramInsightsService` | Orchestrates 3 sub-services for analytics. | Interface: `IAnalyticsStrategy` |
-| `ScheduledPostProcessor` | Branching flow: auto-publish vs manual-notify path. | Interface injection: `INotificationService` |
-| `ReliableNotificationService` | Delivery reliability (retry + dead-letter orchestration). | Interface: `INotificationService` wrapper |
-| `CloudflareWorkerNotificationAdapter` | Sends webhook payloads to Cloudflare Worker endpoint. | Adapter pattern |
-| `NotificationRepository` | Persists dead-letter state and retry metadata. | Interface: `INotificationRepository` |
+Default adapter:
+- CloudflareWorkerNotificationAdapter
 
----
+Reliability wrapper:
+- ReliableNotificationService
 
-## 5. Sequence Diagram: Data Flow
+Persistence:
+- NotificationRepository (dead-letter storage)
 
-### A. Posting Sequence
-`Trigger` -> `resolveAccessContext` -> `POST /media` -> `Polling Loop` -> `POST /media_publish` -> `Save Post Record`.
+Payload includes:
+- scheduledPostId
+- userId
+- platform
+- caption
+- scheduledAtIso
 
-### B. Analytics Sequence
-`Trigger` -> `resolveAccessContext` -> `GET /insights` -> `Normalize Data` -> `Create Insight Snapshot` -> `Return to UI`.
+## 5. Retry and Dead-Letter Behavior
 
-### C. Music Notification Sequence (Manual Publish Path)
-`Trigger` -> `ScheduledPostProcessor` -> `hasMusic === true` -> `ReliableNotificationService` -> `CloudflareWorkerNotificationAdapter` -> `POST Cloudflare Worker` -> `mark status NOTIFIED`.
+If notification delivery fails:
 
-### D. Notification Retry Sequence
-`Cron` -> `ReliableNotificationService.processPendingRetries()` -> `find pending dead letters` -> `attempt delivery` -> (`DELIVERED` or `PENDING_RETRY` with exponential backoff or `FAILED_MAX_RETRIES`).
+1. payload is stored in NotificationDeadLetter
+2. retry job processes entries where nextRetryAt <= now
+3. backoff increases between attempts
+4. status transitions to one of:
+- PENDING_RETRY
+- DELIVERED
+- FAILED_MAX_RETRIES
+- SKIPPED
 
----
+This keeps notification reliability isolated from publishing logic.
 
-## 6. Music Posts & Manual Publish Strategy
+## 6. Analytics Pattern
 
-Instagram API does not support adding licensed music automatically during publish. The architecture supports this using a deliberate split:
+Insights use snapshot persistence for historical trend analysis:
 
-1. **No music (`hasMusic=false`)**
-     - Standard automated publish flow.
-     - Uses publishing strategies (container/poll/publish).
-2. **Music requested (`hasMusic=true`)**
-     - Skip auto-publish.
-     - Trigger reminder notification at scheduled time.
-     - Mark record as `NOTIFIED` and hand off final post action to user in Instagram app.
+- normalize provider response
+- persist snapshot payload
+- return normalized response to API consumers
 
-### A. Data Model Implications
-- `ScheduledPost.hasMusic` controls publish path.
-- `ScheduledPost.status` includes `NOTIFIED`.
-- `ScheduledPost.notifiedAt` tracks reminder dispatch time.
+The same pattern can be reused for additional providers later.
 
-### B. UI/UX Implications
-- Scheduler UI exposes an **Add music** toggle.
-- If enabled, user sees a warning that publish is manual (notify-me mode).
+## 7. Extensibility Direction
 
----
+To scale beyond Instagram:
 
-## 7. Cloudflare Worker Notification Architecture
+- keep provider-specific API clients isolated
+- keep scheduler platform-agnostic through strategy interfaces
+- keep notification transport provider-agnostic via adapters
+- keep credential encryption and token utilities shared
 
-Cloudflare Worker is used as a provider-neutral notification gateway.
+## 8. Source of Truth Docs
 
-### A. Why Worker-First
-- Keeps backend independent from specific push vendors.
-- Allows free-tier operation for low/medium volume.
-- Enables routing logic and auth checks at edge.
-
-### B. Backend Contract
-Scheduler sends JSON payload:
-
-```json
-{
-    "type": "music_post_reminder",
-    "title": "Time to post",
-    "body": "Your scheduled post is ready. Open Instagram to add music and publish.",
-    "data": {
-        "scheduledPostId": "...",
-        "userId": "...",
-        "platform": "instagram",
-        "caption": "...",
-        "scheduledAtIso": "..."
-    }
-}
-```
-
-Worker then routes to your chosen downstream provider (FCM, OneSignal, custom service, etc.).
-
-### C. Security Model
-- Optional bearer token from backend (`PUSH_NOTIFY_AUTH_TOKEN`).
-- Worker validates token before forwarding.
-
----
-
-## 8. Reliability Layer: Retry + Dead Letter
-
-Notification delivery is treated as eventually consistent and non-blocking for scheduler throughput.
-
-### A. Immediate Attempt
-- First attempt is made when schedule becomes due.
-- Failures are captured, not dropped.
-
-### B. Dead-Letter Persistence
-`NotificationDeadLetter` tracks:
-- payload
-- attemptCount
-- maxRetries
-- nextRetryAt
-- lastError
-- terminal status (`DELIVERED` / `FAILED_MAX_RETRIES`)
-
-### C. Retry Policy
-- Exponential backoff between retries.
-- Separate retry cron loop processes pending entries.
-- Hard cap prevents infinite retry loops.
-
-This isolates notification reliability concerns from posting concerns and aligns with SRP/DIP.
-
----
-
-## 9. Recommendations for Centralization
-
-To avoid "re-writing from scratch" for new integrations:
-
-1.  **The "Common Connection" Model**: Create a table that stores `provider` (slug) and `credentials` (encrypted JSON). This replaces `InstagramConnection`.
-2.  **The Publishing Interface**: Define a `PublishingStrategy` with methods like `upload()`, `checkStatus()`, and `finalize()`. For Twitter (1-step), `checkStatus` returns `FINISHED` immediately.
-3.  **The Analytics Interface**: Define a `FetchInsights()` method that returns a normalized `UniversalMetrics` object.
-4.  **Notification Gateway Interface**: Keep `INotificationService` provider-agnostic and route provider-specific logic behind adapters.
-5.  **Shared Security**: Reuse the `token-cipher.ts` for all platforms to ensure consistent encryption.
+- docs/CLOUDFLARE_NOTIFICATIONS.md
+- apps/api/docs/INSTAGRAM_INTEGRATION.md
+- apps/api/docs/SCHEDULER_MODES.md

@@ -124,6 +124,7 @@ export function ContentLibrary() {
         key={`${pendingFiles[0]?.name ?? 'none'}-${pendingFiles.length}`}
         open={isUploadDialogOpen}
         onOpenChange={handleUploadDialogOpenChange}
+        pendingFileCount={pendingFiles.length}
         defaultTitle={
           pendingFiles[0]?.name
             ?.replace(/\.[^/.]+$/, '')

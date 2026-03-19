@@ -14,6 +14,7 @@ import { useUploadMetadataForm } from '../hooks/use-upload-metadata-form'
 type UploadMetadataDialogProps = {
   open: boolean
   onOpenChange: (open: boolean) => void
+  pendingFileCount: number
   defaultTitle: string
   defaultCaption: string
   onConfirm: (payload: {
@@ -31,6 +32,7 @@ type UploadMetadataDialogProps = {
 export function UploadMetadataDialog({
   open,
   onOpenChange,
+  pendingFileCount,
   defaultTitle,
   defaultCaption,
   onConfirm,
@@ -68,6 +70,11 @@ export function UploadMetadataDialog({
       <DialogContent className='max-w-lg'>
         <DialogHeader>
           <DialogTitle>Post Metadata</DialogTitle>
+          <p className='text-sm text-muted-foreground'>
+            {pendingFileCount > 1
+              ? `${pendingFileCount} files will be uploaded as separate library items.`
+              : '1 file will be uploaded as a library item.'}
+          </p>
         </DialogHeader>
 
         <div className='space-y-4'>
