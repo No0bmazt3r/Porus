@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.88](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.87...v0.0.88) (2026-03-19)
+
+
+### Features
+
+* **notification:** harden reminder retries with strict delivery states and 5m fail-safe ([7c313d9](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/7c313d9aa60604ffd05e624678f1dc291a28d9dd))
+
 ### [0.0.87](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.86...v0.0.87) (2026-03-19)
 
 
