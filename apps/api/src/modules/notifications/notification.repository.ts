@@ -1,5 +1,6 @@
 import { PrismaClient } from '@prisma/client'
 import type { INotificationRepository, NotificationPayload } from '../../interfaces/notification.interfaces.js'
+import { env } from '../../shared/env.js'
 
 export class NotificationRepository implements INotificationRepository {
   constructor(private readonly prisma: PrismaClient) {}
@@ -18,7 +19,8 @@ export class NotificationRepository implements INotificationRepository {
         lastError: error,
         status: 'PENDING_RETRY',
         attemptCount: 0,
-        nextRetryAt: new Date(Date.now() + 5000), // Retry in 5 seconds
+        maxRetries: env.NOTIFICATION_MAX_RETRIES,
+        nextRetryAt: new Date(Date.now() + env.NOTIFICATION_RETRY_BASE_DELAY_MS),
       },
     })
 
@@ -28,7 +30,7 @@ export class NotificationRepository implements INotificationRepository {
   async updateDeadLetterStatus(
     deadLetterId: string,
     status: 'DELIVERED' | 'FAILED_MAX_RETRIES' | 'SKIPPED',
-    options?: { deliveredAt?: Date; failedAt?: Date }
+    options?: { deliveredAt?: Date; failedAt?: Date; attemptCount?: number; lastError?: string }
   ): Promise<void> {
     await this.prisma.notificationDeadLetter.update({
       where: { id: deadLetterId },
@@ -36,6 +38,8 @@ export class NotificationRepository implements INotificationRepository {
         status,
         deliveredAt: options?.deliveredAt,
         failedAt: options?.failedAt,
+        ...(typeof options?.attemptCount === 'number' ? { attemptCount: options.attemptCount } : {}),
+        ...(typeof options?.lastError === 'string' ? { lastError: options.lastError } : {}),
       },
     })
   }
@@ -47,6 +51,7 @@ export class NotificationRepository implements INotificationRepository {
     payload: NotificationPayload
     attemptCount: number
     maxRetries: number
+    createdAt: Date
   }>> {
     const records = await this.prisma.notificationDeadLetter.findMany({
       where: {
@@ -66,6 +71,7 @@ export class NotificationRepository implements INotificationRepository {
       payload: record.payload as unknown as NotificationPayload,
       attemptCount: record.attemptCount,
       maxRetries: record.maxRetries,
+      createdAt: record.createdAt,
     }))
   }
 
@@ -79,6 +85,45 @@ export class NotificationRepository implements INotificationRepository {
         lastError: error,
         nextRetryAt,
       },
+    })
+  }
+
+  async markScheduledPostAsNotified(scheduledPostId: string): Promise<void> {
+    await this.prisma.scheduledPost.update({
+      where: { id: scheduledPostId },
+      data: {
+        status: 'NOTIFIED',
+        notifiedAt: new Date(),
+        errorMessage: null,
+      },
+    })
+  }
+
+  async markScheduledPostAsRetrying(scheduledPostId: string, error: string): Promise<void> {
+    await this.prisma.scheduledPost.update({
+      where: { id: scheduledPostId },
+      data: {
+        status: 'PROCESSING',
+        errorMessage: error,
+      },
+    })
+  }
+
+  async markScheduledPostAsFailed(scheduledPostId: string, error: string): Promise<void> {
+    const post = await this.prisma.scheduledPost.update({
+      where: { id: scheduledPostId },
+      data: {
+        status: 'FAILED',
+        errorMessage: error,
+      },
+      select: {
+        libraryItemId: true,
+      },
+    })
+
+    await this.prisma.libraryItem.update({
+      where: { id: post.libraryItemId },
+      data: { status: 'FAILED' },
     })
   }
 }

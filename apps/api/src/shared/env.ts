@@ -82,6 +82,11 @@ const envSchema = z.object({
   PUSH_NOTIFY_WEBHOOK_TOKEN: z.string().min(1).optional(),
   PUSH_NOTIFY_WORKER_URL: z.string().url().optional(),
   PUSH_NOTIFY_AUTH_TOKEN: z.string().min(1).optional(),
+  NOTIFICATION_MAX_RETRIES: z.coerce.number().int().positive().default(3),
+  NOTIFICATION_RETRY_WINDOW_MINUTES: z.coerce.number().int().positive().default(5),
+  NOTIFICATION_RETRY_BASE_DELAY_MS: z.coerce.number().int().positive().default(5000),
+  NOTIFICATION_ADAPTER_MAX_ATTEMPTS: z.coerce.number().int().positive().default(3),
+  NOTIFICATION_ADAPTER_BASE_DELAY_MS: z.coerce.number().int().positive().default(1000),
 })
 
 const parsed = envSchema.safeParse(process.env)

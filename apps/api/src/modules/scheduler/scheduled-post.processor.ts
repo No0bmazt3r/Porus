@@ -81,13 +81,25 @@ export class ScheduledPostProcessor {
   }
 
   private async processMusicReminderPost(post: ScheduledPostWithRelations) {
-    await this.notificationService.sendMusicPostReminder({
+    const result = await this.notificationService.sendMusicPostReminder({
       scheduledPostId: post.id,
       userId: post.userId,
       platform: post.platform,
       caption: post.captionOverride ?? post.libraryItem.caption ?? '',
       scheduledAtIso: post.scheduledAt.toISOString(),
     })
+
+    if (result.status === 'SKIPPED') {
+      throw new Error(result.message ?? 'Notification channel is not configured')
+    }
+
+    if (result.status === 'QUEUED_RETRY') {
+      await this.schedulerRepository.update(post.id, {
+        status: 'PROCESSING',
+        errorMessage: result.message ?? 'Reminder delivery queued for retry',
+      })
+      return
+    }
 
     await this.schedulerRepository.update(post.id, {
       status: 'NOTIFIED',

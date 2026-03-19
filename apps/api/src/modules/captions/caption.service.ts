@@ -110,7 +110,7 @@ export class CaptionService {
 
 function detectMimeType(filename: string): string {
   const extension = path.extname(filename).replace('.', '').toLowerCase()
-  return mimeTypeByExtension[extension] ?? 'image/jpeg'
+  return mimeTypeByExtension[extension] ?? 'application/octet-stream'
 }
 
 export function createCaptionService(deps: {

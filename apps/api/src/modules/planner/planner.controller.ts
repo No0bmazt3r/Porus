@@ -54,7 +54,14 @@ export function createPlannerRouter(service: SchedulerService): Router {
   router.post('/schedule', asyncHandler(async (req, res) => {
     const user = getAuthUser(res)
     const payload = scheduleSchema.parse(req.body)
-    const data = await service.schedulePost(user.id, payload)
+    const scheduleInput = {
+      libraryItemId: payload.libraryItemId,
+      platform: payload.platform,
+      scheduledAt: payload.scheduledAt,
+      captionOverride: payload.captionOverride,
+      hasMusic: payload.hasMusic,
+    }
+    const data = await service.schedulePost(user.id, scheduleInput)
     res.status(201).json({ data })
   }))
 

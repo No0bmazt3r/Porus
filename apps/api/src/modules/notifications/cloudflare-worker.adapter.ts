@@ -1,5 +1,9 @@
 import { env } from '../../shared/env.js'
-import type { INotificationService, NotificationPayload } from '../../interfaces/notification.interfaces.js'
+import type {
+  INotificationService,
+  NotificationDeliveryResult,
+  NotificationPayload,
+} from '../../interfaces/notification.interfaces.js'
 
 /**
  * Cloudflare Worker adapter for sending push notifications.
@@ -16,12 +20,13 @@ export class CloudflareWorkerNotificationAdapter implements INotificationService
     }
   }
 
-  async sendMusicPostReminder(payload: NotificationPayload): Promise<void> {
+  async sendMusicPostReminder(payload: NotificationPayload): Promise<NotificationDeliveryResult> {
     const attempt = 0
-    const maxAttempts = 3
-    const baseDelayMs = 1000
+    const maxAttempts = env.NOTIFICATION_ADAPTER_MAX_ATTEMPTS
+    const baseDelayMs = env.NOTIFICATION_ADAPTER_BASE_DELAY_MS
 
-    return this.sendWithBackoff(payload, attempt, maxAttempts, baseDelayMs)
+    await this.sendWithBackoff(payload, attempt, maxAttempts, baseDelayMs)
+    return { status: 'DELIVERED' }
   }
 
   private async sendWithBackoff(
@@ -75,10 +80,15 @@ export class CloudflareWorkerNotificationAdapter implements INotificationService
  * All notifications are silently dropped.
  */
 class NoOpNotificationAdapter implements INotificationService {
-  async sendMusicPostReminder(payload: NotificationPayload): Promise<void> {
-    console.warn(
-      `Notification not sent (unconfigured) for post ${payload.scheduledPostId}. Set PUSH_NOTIFY_WORKER_URL to enable.`
-    )
+  async sendMusicPostReminder(payload: NotificationPayload): Promise<NotificationDeliveryResult> {
+    const message =
+      `Notification not sent (unconfigured) for post ${payload.scheduledPostId}. ` +
+      'Set PUSH_NOTIFY_WORKER_URL to enable.'
+    console.warn(message)
+    return {
+      status: 'SKIPPED',
+      message,
+    }
   }
 }
 

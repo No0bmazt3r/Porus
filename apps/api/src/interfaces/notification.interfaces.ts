@@ -6,8 +6,13 @@ export type NotificationPayload = {
   scheduledAtIso: string
 }
 
+export type NotificationDeliveryResult = {
+  status: 'DELIVERED' | 'QUEUED_RETRY' | 'SKIPPED'
+  message?: string
+}
+
 export interface INotificationService {
-  sendMusicPostReminder(payload: NotificationPayload): Promise<void>
+  sendMusicPostReminder(payload: NotificationPayload): Promise<NotificationDeliveryResult>
 }
 
 export interface INotificationRepository {
@@ -21,7 +26,7 @@ export interface INotificationRepository {
   updateDeadLetterStatus(
     deadLetterId: string,
     status: 'DELIVERED' | 'FAILED_MAX_RETRIES' | 'SKIPPED',
-    options?: { deliveredAt?: Date; failedAt?: Date }
+    options?: { deliveredAt?: Date; failedAt?: Date; attemptCount?: number; lastError?: string }
   ): Promise<void>
 
   findPendingRetries(limit: number, now?: Date): Promise<Array<{
@@ -31,7 +36,14 @@ export interface INotificationRepository {
     payload: NotificationPayload
     attemptCount: number
     maxRetries: number
+    createdAt: Date
   }>>
 
   incrementAttempt(deadLetterId: string, nextRetryAt: Date, error: string): Promise<void>
+
+  markScheduledPostAsNotified(scheduledPostId: string): Promise<void>
+
+  markScheduledPostAsRetrying(scheduledPostId: string, error: string): Promise<void>
+
+  markScheduledPostAsFailed(scheduledPostId: string, error: string): Promise<void>
 }

@@ -43,8 +43,7 @@ export function SidePanel({
   const scheduledCount = posts.filter(
     (post) =>
       post.status === 'PENDING' ||
-      post.status === 'PROCESSING' ||
-      post.status === 'NOTIFIED'
+      post.status === 'PROCESSING'
   ).length
   const notifiedCount = posts.filter((post) => post.status === 'NOTIFIED').length
   const postedCount = posts.filter((post) => post.status === 'DONE').length
@@ -186,6 +185,14 @@ function PostCard({
           <p className='text-[11px] font-semibold text-destructive'>Publish failed</p>
           <p className='text-[11px] text-muted-foreground'>
             {post.errorMessage ?? 'No failure reason was provided by the server.'}
+          </p>
+        </div>
+      ) : null}
+      {post.status === 'PROCESSING' && post.hasMusic ? (
+        <div className='mt-2 rounded-md border border-blue-300 bg-blue-50 p-2'>
+          <p className='text-[11px] font-semibold text-blue-900'>Reminder delivery in progress</p>
+          <p className='text-[11px] text-blue-800'>
+            {post.errorMessage ?? 'Reminder is queued for retry. We will mark this as notified once sent.'}
           </p>
         </div>
       ) : null}

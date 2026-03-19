@@ -15,8 +15,8 @@ export class InstagramPublishStrategy implements IPublishStrategy {
       const items = context.mediaUrls.map((url, index) => {
         const mimeType = context.mimeTypes?.[index] ?? context.mimeType
         return {
-          mediaUrl: url,
-          mediaType: mimeType.startsWith('video/') ? 'VIDEO' : 'IMAGE',
+          url,
+          type: mimeType.startsWith('video/') ? 'VIDEO' : 'IMAGE',
         } as const
       })
 

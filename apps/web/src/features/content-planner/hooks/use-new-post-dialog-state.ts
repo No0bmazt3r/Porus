@@ -71,17 +71,7 @@ export function useNewPostDialogState({
   }
 
   const togglePlatform = (platform: string, checked: boolean) => {
-    setSelectedPlatforms((prev) => {
-      if (!checked) {
-        return prev.filter((item) => item !== platform)
-      }
-
-      if (prev.includes(platform)) {
-        return prev
-      }
-
-      return [...prev, platform]
-    })
+    setSelectedPlatforms(checked ? [platform] : [])
   }
 
   const handleSchedule = async () => {
