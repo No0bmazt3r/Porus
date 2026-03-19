@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.92](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.91...v0.0.92) (2026-03-19)
+
+
+### Bug Fixes
+
+* solve lint and build issue ([2a301e0](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/2a301e070f37e4ca2cdb8b85e16bb9ed13416409))
+
 ### [0.0.91](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.90...v0.0.91) (2026-03-19)
 
 
