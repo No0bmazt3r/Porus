@@ -1,6 +1,7 @@
 import { Image, Video } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
+import { Checkbox } from '@/components/ui/checkbox'
 import { type ContentItem } from '../types'
 import { StatusBadge } from './status-badge'
 
@@ -48,8 +49,9 @@ export function ContentList({
   return (
     <div className='overflow-hidden rounded-2xl border bg-card'>
       <div className='grid grid-cols-12 gap-4 border-b bg-muted/50 px-5 py-3 text-xs font-semibold tracking-wider text-muted-foreground uppercase'>
-        <div className='col-span-1'></div>
-        <div className='col-span-4'>Content</div>
+        <div className='col-span-1'>Select</div>
+        <div className='col-span-1'>Image</div>
+        <div className='col-span-3'>Content</div>
         <div className='col-span-2'>Platforms</div>
         <div className='col-span-2'>Status</div>
         <div className='col-span-1'>Type</div>
@@ -66,9 +68,17 @@ export function ContentList({
           )}
         >
           <div className='col-span-1'>
+            <Checkbox
+              checked={selected.includes(item.id)}
+              onCheckedChange={() => onToggleSelect(item.id)}
+              onClick={(event) => event.stopPropagation()}
+              aria-label={`Select ${item.title}`}
+            />
+          </div>
+          <div className='col-span-1'>
             <div
               className={cn(
-                'size-8 overflow-hidden rounded-lg bg-gradient-to-br',
+                'flex size-10 items-center justify-center overflow-hidden rounded-lg bg-gradient-to-br',
                 item.thumbnailUrl && item.type === 'image' ? '' : item.gradient
               )}
             >
@@ -79,10 +89,14 @@ export function ContentList({
                   className='h-full w-full object-cover'
                   loading='lazy'
                 />
-              ) : null}
+              ) : item.type === 'video' ? (
+                <Video className='size-4 text-white/90' />
+              ) : (
+                <Image className='size-4 text-white/90' />
+              )}
             </div>
           </div>
-          <div className='col-span-4'>
+          <div className='col-span-3'>
             <p className='truncate text-sm font-medium'>{item.title}</p>
             <p className='truncate text-xs text-muted-foreground'>
               {item.caption}
@@ -108,15 +122,19 @@ export function ContentList({
             {item.size}
           </div>
           <div className='col-span-1'>
-            <button
-              onClick={(e) => {
-                e.stopPropagation()
-                onOpenPlannerForItem(item.id)
-              }}
-              className='text-xs font-medium text-primary hover:underline'
-            >
-              Schedule
-            </button>
+            {item.status !== 'Posted' ? (
+              <button
+                onClick={(e) => {
+                  e.stopPropagation()
+                  onOpenPlannerForItem(item.id)
+                }}
+                className='text-xs font-medium text-primary hover:underline'
+              >
+                Schedule
+              </button>
+            ) : (
+              <span className='text-xs text-muted-foreground'>Posted</span>
+            )}
           </div>
         </div>
       ))}

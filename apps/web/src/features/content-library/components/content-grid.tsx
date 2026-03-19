@@ -151,15 +151,19 @@ export function ContentGrid({
               )}
             >
               <span className='text-xs text-muted-foreground'>{item.size}</span>
-              <button
-                onClick={(e) => {
-                  e.stopPropagation()
-                  onOpenPlannerForItem(item.id)
-                }}
-                className='text-xs font-medium text-primary hover:underline'
-              >
-                → Planner
-              </button>
+              {item.status !== 'Posted' ? (
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    onOpenPlannerForItem(item.id)
+                  }}
+                  className='text-xs font-medium text-primary hover:underline'
+                >
+                  → Planner
+                </button>
+              ) : (
+                <span className='text-xs text-muted-foreground'>Posted</span>
+              )}
             </div>
           </div>
         </div>
