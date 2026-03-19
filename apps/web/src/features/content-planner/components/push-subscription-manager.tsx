@@ -32,6 +32,11 @@ export function PushSubscriptionManager() {
       return
     }
 
+    if (Notification.permission === 'denied') {
+      toast.error('Notifications are blocked by your browser. Please click the lock icon in the address bar and reset permissions to enable music reminders.')
+      return
+    }
+
     setIsSubscribing(true)
     try {
       const subscription = await registerPushSubscription(user.accountNo, 'free')
