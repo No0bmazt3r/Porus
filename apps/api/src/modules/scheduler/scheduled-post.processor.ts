@@ -133,6 +133,8 @@ export class ScheduledPostProcessor {
     const mediaUrl = mediaItems[0].url
     const mimeType = mediaItems[0].mimeType
 
+    console.log(`[Publishing] Platform: ${post.platform}, URLs: ${mediaItems.map(m => m.url).join(', ')}, MIME types: ${mediaItems.map(m => m.mimeType).join(', ')}`)
+
     await strategy.publish({
       userId: post.userId,
       mediaUrl,

@@ -147,6 +147,14 @@ export class MediaService {
       .map((segment) => encodeURIComponent(segment))
       .join('/')
 
+    // If the base URL is a custom domain or R2 public bucket, it usually points to the bucket root.
+    // We omit the bucket name in these cases.
+    const isCustomDomain = !normalizedBase.includes('localhost') && !normalizedBase.includes('127.0.0.1')
+    
+    if (isCustomDomain) {
+      return `${normalizedBase}/${encodedKey}`
+    }
+
     return `${normalizedBase}/${env.MINIO_BUCKET}/${encodedKey}`
   }
 
@@ -173,8 +181,6 @@ export class MediaService {
     const allowed = new Set([
       'image/jpeg',
       'image/png',
-      'image/gif',
-      'image/webp',
       'video/mp4',
       'video/quicktime',
     ])
