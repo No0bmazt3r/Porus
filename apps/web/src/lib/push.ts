@@ -3,6 +3,12 @@ import { getApiBaseUrl } from './api-base-url'
 type UserPlan = 'free' | 'pro' | 'enterprise'
 
 export type PushPermissionState = 'granted' | 'denied' | 'default' | 'unsupported'
+export type RemotePushResult = {
+  ok: boolean
+  status: number
+  message?: string
+  requestId?: string
+}
 
 function getServiceWorkerSupport() {
   return 'serviceWorker' in navigator && 'PushManager' in window
@@ -102,14 +108,58 @@ export async function sendLocalTestNotification(): Promise<boolean> {
     return false
   }
 
-  await registration.showNotification('Push test successful', {
-    body: 'Your browser can display reminders. Music post notifications should work.',
+  await registration.showNotification('Notifications are enabled', {
+    body: 'You will receive reminders when your music-required post is due.',
     icon: '/images/favicon_light.svg',
     data: {
-      source: 'settings-test',
-      test: true,
+      source: 'settings-sample',
+      sample: true,
     },
   })
 
   return true
+}
+
+export async function sendRemoteTestPush(
+  userId: string,
+  plan: UserPlan
+): Promise<RemotePushResult> {
+  const response = await fetch(`${getApiBaseUrl()}/v1/user/push-subscription/test-remote`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-user-id': userId,
+      'x-user-plan': plan,
+    },
+    body: JSON.stringify({
+      title: 'Music reminder test',
+      body: 'Remote test push request sent through Cloudflare worker.',
+    }),
+  })
+
+  let message: string | undefined
+  let requestId: string | undefined
+
+  const raw = await response.text().catch(() => '')
+  if (raw) {
+    try {
+      const payload = JSON.parse(raw) as {
+        message?: string
+        error?: string
+        requestId?: string
+      }
+
+      message = payload.message ?? payload.error
+      requestId = payload.requestId
+    } catch {
+      message = raw
+    }
+  }
+
+  return {
+    ok: response.ok,
+    status: response.status,
+    message,
+    requestId,
+  }
 }

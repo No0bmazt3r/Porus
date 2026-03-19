@@ -1,7 +1,6 @@
 import { Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { PushSubscriptionManager } from './push-subscription-manager'
 
 interface PlannerHeaderProps {
   view: 'month' | 'week' | 'failed'
@@ -23,7 +22,6 @@ export function PlannerHeader({
         </p>
       </div>
       <div className='flex items-center gap-3'>
-        <PushSubscriptionManager />
         <Tabs
           value={view}
           onValueChange={(v) => setView(v as 'month' | 'week' | 'failed')}

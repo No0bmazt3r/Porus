@@ -70,11 +70,73 @@ export class CloudflareWorkerNotificationAdapter implements INotificationService
     })
 
     if (!response.ok) {
-      const details = await response.text().catch(() => '')
+      const details = await this.readErrorDetails(response)
       throw new Error(
         `Notification delivery failed: ${response.status}${details ? ` - ${details}` : ''}`
       )
     }
+
+    await this.validateSuccessPayload(response)
+  }
+
+  private async validateSuccessPayload(response: Response): Promise<void> {
+    const contentType = response.headers.get('content-type') ?? ''
+    if (!contentType.toLowerCase().includes('application/json')) {
+      return
+    }
+
+    const raw = await response.text().catch(() => '')
+    if (!raw) {
+      return
+    }
+
+    try {
+      const parsed = JSON.parse(raw) as { success?: unknown; error?: unknown }
+      if (parsed.success === false) {
+        const workerError = typeof parsed.error === 'string' ? parsed.error : 'Unknown worker error'
+        throw new Error(`Notification delivery failed: worker reported failure - ${workerError}`)
+      }
+    } catch (error) {
+      if (error instanceof Error && error.message.startsWith('Notification delivery failed:')) {
+        throw error
+      }
+      // Ignore malformed JSON from successful responses.
+    }
+  }
+
+  private async readErrorDetails(response: Response): Promise<string> {
+    const raw = await response.text().catch(() => '')
+    if (!raw) {
+      return ''
+    }
+
+    const contentType = response.headers.get('content-type') ?? ''
+    const looksLikeHtml =
+      contentType.toLowerCase().includes('text/html') || raw.trim().startsWith('<!DOCTYPE html')
+
+    if (!looksLikeHtml) {
+      return raw.trim().slice(0, 300)
+    }
+
+    const titleMatch = raw.match(/<title>(.*?)<\/title>/i)
+    const rayMatch = raw.match(/Ray ID:\s*([a-zA-Z0-9]+)/i)
+    const codeMatch = raw.match(/cf-error-code">\s*(\d+)\s*</i)
+
+    const title = titleMatch?.[1]?.trim()
+    const rayId = rayMatch?.[1]
+    const cfCode = codeMatch?.[1]
+
+    const parts = [
+      cfCode ? `Cloudflare ${cfCode}` : null,
+      title ?? null,
+      rayId ? `Ray ID ${rayId}` : null,
+    ].filter(Boolean)
+
+    if (parts.length > 0) {
+      return parts.join(' | ')
+    }
+
+    return 'Cloudflare worker returned an HTML error page'
   }
 }
 

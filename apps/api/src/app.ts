@@ -156,7 +156,11 @@ export function createApp() {
     createCaptionModuleRouter({ mediaRepository, minioClient })
   )
   app.use('/v1/planner', authMiddleware, createPlannerRouter(schedulerService))
-  app.use('/v1/user', authMiddleware, createUserPushSubscriptionRouter(pushSubscriptionRepository))
+  app.use(
+    '/v1/user',
+    authMiddleware,
+    createUserPushSubscriptionRouter(pushSubscriptionRepository, notificationAdapter)
+  )
   app.use('/v1/internal/scheduler', createInternalSchedulerRouter(scheduledPostProcessor))
 
   app.use(errorMiddleware)
