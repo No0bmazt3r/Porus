@@ -22,6 +22,7 @@ export function ContentPlanner() {
     posts,
     failedPosts,
     draftItems,
+    platformOptions,
     isScheduling,
     isCancelling,
     schedulePost,
@@ -82,6 +83,7 @@ export function ContentPlanner() {
         initialDate={selectedDate}
         initialLibraryItemId={selectedLibraryItemId}
         draftItems={draftItems}
+        platformOptions={platformOptions}
         onSchedule={schedulePost}
         isScheduling={isScheduling}
         timeZone={browserTimeZone}

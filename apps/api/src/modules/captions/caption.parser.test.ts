@@ -3,7 +3,7 @@ import { parseCaptionSuggestions } from './caption.parser.js'
 
 describe('parseCaptionSuggestions', () => {
   it('parses valid JSON with markdown fences', () => {
-    const raw = `\n\`\`\`json\n[\n  {\"style\":\"short\",\"caption\":\"One\"},\n  {\"style\":\"descriptive\",\"caption\":\"Two\"},\n  {\"style\":\"hashtags\",\"caption\":\"Three\"}\n]\n\`\`\``
+    const raw = `\n\`\`\`json\n[\n  {"style":"short","caption":"One"},\n  {"style":"descriptive","caption":"Two"},\n  {"style":"hashtags","caption":"Three"}\n]\n\`\`\``
 
     const suggestions = parseCaptionSuggestions(raw)
 

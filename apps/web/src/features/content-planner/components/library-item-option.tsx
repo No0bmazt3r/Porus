@@ -50,7 +50,6 @@ export function LibraryItemOption({
       )}
       <div className='min-w-0 flex-1 overflow-hidden'>
         <p className='truncate text-sm font-medium'>{item.title}</p>
-        <p className='truncate text-xs text-muted-foreground'>{item.caption}</p>
       </div>
       {selected && (
         <div className='flex size-5 shrink-0 items-center justify-center rounded-full bg-primary'>

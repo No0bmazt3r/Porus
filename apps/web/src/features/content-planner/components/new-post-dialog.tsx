@@ -16,13 +16,7 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover'
 import { ScrollArea } from '@/components/ui/scroll-area'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { Checkbox } from '@/components/ui/checkbox'
 import { LibraryItemOption } from './library-item-option'
@@ -42,11 +36,13 @@ type NewPostDialogProps = {
   initialDate?: Date | null
   initialLibraryItemId?: string | null
   timeZone: string
+  platformOptions?: string[]
   draftItems: DraftLibraryItem[]
   onSchedule: (payload: {
     libraryItemId: string
     date: Date
     timeLabel: string
+    platform?: string
     hasMusic?: boolean
     captionOverride?: string
   }) => Promise<void>
@@ -54,6 +50,12 @@ type NewPostDialogProps = {
 }
 
 const timeSlots = [
+  '12:00 AM',
+  '01:00 AM',
+  '02:00 AM',
+  '03:00 AM',
+  '04:00 AM',
+  '05:00 AM',
   '06:00 AM',
   '07:00 AM',
   '08:00 AM',
@@ -70,6 +72,8 @@ const timeSlots = [
   '07:00 PM',
   '08:00 PM',
   '09:00 PM',
+  '10:00 PM',
+  '11:00 PM',
 ]
 
 export function NewPostDialog({
@@ -78,6 +82,7 @@ export function NewPostDialog({
   initialDate,
   initialLibraryItemId,
   timeZone,
+  platformOptions = ['Instagram'],
   draftItems,
   onSchedule,
   isScheduling,
@@ -87,8 +92,8 @@ export function NewPostDialog({
     setSelectedDate,
     selectedTime,
     setSelectedTime,
-    selectedPlatform,
-    setSelectedPlatform,
+    selectedPlatforms,
+    togglePlatform,
     selectedLibraryItem,
     hasMusic,
     setHasMusic,
@@ -101,6 +106,7 @@ export function NewPostDialog({
     initialDate,
     initialLibraryItemId,
     draftItems,
+    platformOptions,
     onSchedule,
   })
 
@@ -111,8 +117,8 @@ export function NewPostDialog({
           <DialogTitle>Schedule New Post</DialogTitle>
         </DialogHeader>
 
-        <div className='space-y-4'>
-          <div className='space-y-2'>
+        <div className='space-y-4 min-w-0'>
+          <div className='space-y-2 min-w-0'>
             <Label>Select from Library</Label>
             <ScrollArea className='h-40 rounded-lg border'>
               <div className='space-y-1 p-2'>
@@ -134,23 +140,29 @@ export function NewPostDialog({
             </ScrollArea>
           </div>
 
-          <div className='space-y-2'>
+          <div className='space-y-2 min-w-0'>
             <Label>Select Platform</Label>
-            <Select
-              value={selectedPlatform}
-              onValueChange={setSelectedPlatform}
-            >
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value='Instagram'>Instagram</SelectItem>
-              </SelectContent>
-            </Select>
+            <div className='space-y-2 rounded-md border p-2'>
+              {platformOptions.map((platform) => {
+                const checked = selectedPlatforms.includes(platform)
+                const platformId = `schedule-platform-${platform.toLowerCase().replace(/\s+/g, '-')}`
+
+                return (
+                  <div key={platform} className='flex items-center gap-2'>
+                    <Checkbox
+                      id={platformId}
+                      checked={checked}
+                      onCheckedChange={(value) => togglePlatform(platform, value === true)}
+                    />
+                    <Label htmlFor={platformId}>{platform}</Label>
+                  </div>
+                )
+              })}
+            </div>
           </div>
 
-          <div className='grid grid-cols-2 gap-3'>
-            <div className='space-y-2'>
+          <div className='grid grid-cols-2 gap-3 min-w-0'>
+            <div className='space-y-2 min-w-0'>
               <Label>Date</Label>
               <Popover>
                 <PopoverTrigger asChild>
@@ -177,7 +189,7 @@ export function NewPostDialog({
                 </PopoverContent>
               </Popover>
             </div>
-            <div className='space-y-2'>
+            <div className='space-y-2 min-w-0'>
               <Label>Time</Label>
               <Select value={selectedTime} onValueChange={setSelectedTime}>
                 <SelectTrigger>
@@ -197,17 +209,18 @@ export function NewPostDialog({
             </div>
           </div>
 
-          <div className='space-y-2'>
+          <div className='space-y-2 min-w-0'>
             <Label>Caption</Label>
             <Textarea
               rows={3}
               placeholder='Write your caption here...'
               value={caption}
               onChange={(e) => setCaption(e.target.value)}
+              className='w-full resize-y overflow-hidden break-words'
             />
           </div>
 
-          <div className='space-y-2'>
+          <div className='space-y-2 min-w-0'>
             <div className='flex items-center gap-2'>
               <Checkbox
                 id='schedule-music-toggle'

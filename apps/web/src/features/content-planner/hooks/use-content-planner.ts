@@ -118,6 +118,7 @@ export function useContentPlanner() {
       plan,
       currentMonth.getFullYear(),
       currentMonth.getMonth() + 1,
+      browserTimeZone,
     ],
     queryFn: () =>
       getCalendarPosts(
@@ -179,10 +180,16 @@ export function useContentPlanner() {
       libraryItemId: string
       date: Date
       timeLabel: string
+      platform?: string
       hasMusic?: boolean
       captionOverride?: string
     }) => {
       const scheduledAt = combineDateAndTime(payload.date, payload.timeLabel)
+      const normalizedPlatform = payload.platform?.toLowerCase() ?? 'instagram'
+
+      if (normalizedPlatform !== 'instagram') {
+        throw new Error('Only Instagram scheduling is currently supported.')
+      }
 
       return schedulePlannerPost(userId, plan, {
         libraryItemId: payload.libraryItemId,
@@ -222,6 +229,7 @@ export function useContentPlanner() {
     libraryItemId: string
     date: Date
     timeLabel: string
+    platform?: string
     hasMusic?: boolean
     captionOverride?: string
   }) => {
@@ -248,6 +256,7 @@ export function useContentPlanner() {
     posts,
     failedPosts,
     draftItems: libraryQuery.data?.draftItems ?? [],
+    platformOptions: ['Instagram'],
     isLoading: calendarQuery.isLoading,
     isScheduling: scheduleMutation.isPending,
     isCancelling: cancelMutation.isPending,

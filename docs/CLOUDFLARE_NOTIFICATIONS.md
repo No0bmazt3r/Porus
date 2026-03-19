@@ -4,13 +4,30 @@ This guide walks you through setting up a Cloudflare Worker to handle push notif
 
 ## Overview
 
-When a user schedules a post with music, Porus sends a notification reminder at the scheduled time. Your Railway backend connects to a **Cloudflare Worker endpoint** that:
+When a user schedules a post with `hasMusic=true`, Porus sends a reminder notification at the scheduled time. Your Railway backend connects to a **Cloudflare Worker endpoint** that:
 
 1. Receives the notification payload from your scheduler
-2. Routes it to your preferred notification service (Firebase, OneSignal, etc.)
+2. Routes it to your preferred notification provider (FCM, OneSignal, custom service, etc.)
 3. Handles retries if delivery fails
 
 This setup is free on Cloudflare's free tier (100k requests/day).
+
+Important: Firebase is optional. Cloudflare Worker is the required gateway in this architecture.
+
+---
+
+## Canonical Terms and States
+
+Use these names consistently across backend, worker, and docs:
+
+- `hasMusic`: flag on scheduled posts that controls manual-notify mode.
+- `NOTIFIED`: scheduler status after reminder is successfully dispatched.
+- `music_post_reminder`: notification event type sent to Worker.
+- `NotificationDeadLetterStatus` values:
+  - `PENDING_RETRY`
+  - `DELIVERED`
+  - `FAILED_MAX_RETRIES`
+  - `SKIPPED`
 
 ---
 
@@ -100,12 +117,12 @@ async function handleMusicPostReminder(
 ): Promise<Response> {
   const { data } = payload
 
-  // Example: Send via Firebase Cloud Messaging (FCM)
+  // Optional provider: Firebase Cloud Messaging (FCM)
   if (env.FCM_API_KEY) {
     return await sendViaFCM(data, env)
   }
 
-  // Example: Send via OneSignal
+  // Optional provider: OneSignal
   if (env.ONESIGNAL_API_KEY) {
     return await sendViaOneSignal(data, env)
   }
@@ -227,9 +244,9 @@ interface Env {
 ## Step 4: Add Environment Variables
 
 1. In Cloudflare Workers editor, click **Settings** → **Environment variables**
-2. Add the provider credentials you'll use:
+2. Add provider credentials only for the downstream provider you choose:
 
-### Option A: Firebase Cloud Messaging (FCM)
+### Option A (Optional): Firebase Cloud Messaging (FCM)
 
 1. Go to [Firebase Console](https://console.firebase.google.com)
 2. Create a new project (or use existing)
@@ -246,7 +263,7 @@ FCM_API_KEY=<your-fcm-access-token>
 
 **Note:** FCM tokens expire; you'll need to refresh them periodically in a backend job.
 
-### Option B: OneSignal
+### Option B (Optional): OneSignal
 
 1. Create a OneSignal account at [onesignal.com](https://onesignal.com)
 2. Go to **Settings** → **Keys & IDs**
@@ -325,7 +342,8 @@ curl -X POST https://porus-notifications.<your-account>.workers.dev \
 
 1. Schedule a post **with music enabled**
 2. Wait for the scheduled time
-3. Check your notification service logs:
+3. Confirm scheduled post status transitions to `NOTIFIED`
+4. Check your notification provider logs:
    - **FCM**: Go to Firebase Console → Cloud Messaging → Sent tab
    - **OneSignal**: Go to OneSignal Dashboard → Messages
 
@@ -348,6 +366,16 @@ curl -X POST https://porus-notifications.<your-account>.workers.dev \
 ### "No notification provider configured"
 
 The Worker env vars for FCM or OneSignal are not set. Add them in Step 4.
+
+If you are not using Firebase, this is expected unless you configure another provider (e.g. OneSignal or your own webhook target).
+
+### Notification retries and dead-letter behavior
+
+The backend reliability layer (not the Worker) handles retries and dead-letter persistence:
+
+- Failed initial sends are persisted with `PENDING_RETRY`.
+- Retry job applies exponential backoff.
+- Terminal states are `DELIVERED` or `FAILED_MAX_RETRIES`.
 
 ### Rate Limit Exceeded
 
