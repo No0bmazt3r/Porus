@@ -2,8 +2,11 @@ import { config } from 'dotenv'
 import { z } from 'zod'
 import path from 'path'
 import fs from 'fs'
+import { fileURLToPath } from 'url'
 
 const NODE_ENV = process.env.NODE_ENV || 'development'
+const moduleDir = path.dirname(fileURLToPath(import.meta.url))
+const apiRootFromModule = path.resolve(moduleDir, '..', '..')
 
 /**
  * Load environment variables from multiple files.
@@ -19,10 +22,23 @@ const envFiles = [
   '.env'
 ]
 
-for (const file of envFiles) {
-  const filePath = path.resolve(process.cwd(), file)
-  if (fs.existsSync(filePath)) {
-    config({ path: filePath })
+const lookupRoots = [
+  process.cwd(),
+  path.resolve(process.cwd(), 'apps/api'),
+  apiRootFromModule,
+]
+
+const loadedPaths = new Set<string>()
+
+for (const root of lookupRoots) {
+  for (const file of envFiles) {
+    const filePath = path.resolve(root, file)
+    if (loadedPaths.has(filePath)) continue
+
+    if (fs.existsSync(filePath)) {
+      config({ path: filePath })
+      loadedPaths.add(filePath)
+    }
   }
 }
 
@@ -62,6 +78,10 @@ const envSchema = z.object({
   MINIO_PUBLIC_BASE_URL: z.string().url().default('http://localhost:9000'),
   REDIS_URL: z.string().url().default('redis://localhost:6379'),
   PUBLISH_PRESIGN_TTL_SECONDS: z.coerce.number().int().positive().default(3600),
+  PUSH_NOTIFY_WEBHOOK_URL: z.string().url().optional(),
+  PUSH_NOTIFY_WEBHOOK_TOKEN: z.string().min(1).optional(),
+  PUSH_NOTIFY_WORKER_URL: z.string().url().optional(),
+  PUSH_NOTIFY_AUTH_TOKEN: z.string().min(1).optional(),
 })
 
 const parsed = envSchema.safeParse(process.env)

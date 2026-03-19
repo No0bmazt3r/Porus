@@ -102,6 +102,30 @@ export class MediaService {
     return this.minioClient.presignGet(key, env.PUBLISH_PRESIGN_TTL_SECONDS)
   }
 
+  async getPublishableUrl(key: string): Promise<string> {
+    const publicUrl = this.buildPublicObjectUrl(key)
+    if (publicUrl) {
+      return publicUrl
+    }
+
+    return this.getPresignedDownload(key)
+  }
+
+  private buildPublicObjectUrl(key: string): string | null {
+    const base = env.MINIO_PUBLIC_BASE_URL?.trim()
+    if (!base) {
+      return null
+    }
+
+    const normalizedBase = base.endsWith('/') ? base.slice(0, -1) : base
+    const encodedKey = key
+      .split('/')
+      .map((segment) => encodeURIComponent(segment))
+      .join('/')
+
+    return `${normalizedBase}/${env.MINIO_BUCKET}/${encodedKey}`
+  }
+
   private async enforceQuota(
     userId: string,
     plan: 'free' | 'pro' | 'enterprise',

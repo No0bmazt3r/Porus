@@ -41,8 +41,12 @@ export function SidePanel({
     : format(currentMonth, 'MMMM')
 
   const scheduledCount = posts.filter(
-    (post) => post.status === 'PENDING' || post.status === 'PROCESSING'
+    (post) =>
+      post.status === 'PENDING' ||
+      post.status === 'PROCESSING' ||
+      post.status === 'NOTIFIED'
   ).length
+  const notifiedCount = posts.filter((post) => post.status === 'NOTIFIED').length
   const postedCount = posts.filter((post) => post.status === 'DONE').length
   const failedCount = posts.filter((post) => post.status === 'FAILED').length
 
@@ -100,6 +104,11 @@ export function SidePanel({
                 label: 'Posted',
                 value: postedCount,
                 color: 'text-green-600 dark:text-green-400',
+              },
+              {
+                label: 'Notified',
+                value: notifiedCount,
+                color: 'text-amber-600 dark:text-amber-400',
               },
               {
                 label: 'Failed',
@@ -177,6 +186,14 @@ function PostCard({
           <p className='text-[11px] font-semibold text-destructive'>Publish failed</p>
           <p className='text-[11px] text-muted-foreground'>
             {post.errorMessage ?? 'No failure reason was provided by the server.'}
+          </p>
+        </div>
+      ) : null}
+      {post.status === 'NOTIFIED' && post.hasMusic ? (
+        <div className='mt-2 rounded-md border border-amber-300 bg-amber-50 p-2'>
+          <p className='text-[11px] font-semibold text-amber-900'>Manual publish reminder sent</p>
+          <p className='text-[11px] text-amber-800'>
+            This post includes music and requires final publish in Instagram app.
           </p>
         </div>
       ) : null}

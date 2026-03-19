@@ -6,10 +6,12 @@ const scheduledPostSchema = z.object({
   userId: z.string(),
   libraryItemId: z.string(),
   platform: z.string(),
+  hasMusic: z.boolean().default(false),
   captionOverride: z.string().nullable(),
   scheduledAt: z.string(),
-  status: z.enum(['PENDING', 'PROCESSING', 'DONE', 'FAILED', 'CANCELLED']),
+  status: z.enum(['PENDING', 'PROCESSING', 'NOTIFIED', 'DONE', 'FAILED', 'CANCELLED']),
   jobId: z.string().nullable(),
+  notifiedAt: z.string().nullable(),
   publishedAt: z.string().nullable(),
   errorMessage: z.string().nullable(),
   attemptCount: z.number(),
@@ -48,11 +50,15 @@ export async function getCalendarPosts(
   userId: string,
   plan: 'free' | 'pro' | 'enterprise',
   year: number,
-  month: number
+  month: number,
+  timeZone?: string
 ) {
   const url = new URL(`${getApiBaseUrl()}/v1/planner/calendar`)
   url.searchParams.set('year', String(year))
   url.searchParams.set('month', String(month))
+  if (timeZone) {
+    url.searchParams.set('timeZone', timeZone)
+  }
 
   const response = await fetch(url.toString(), {
     headers: getAuthHeaders(userId, plan),
@@ -72,7 +78,9 @@ export async function schedulePlannerPost(
     libraryItemId: string
     platform: 'instagram'
     scheduledAt: string
+    hasMusic?: boolean
     captionOverride?: string
+    timeZone?: string
   }
 ) {
   const response = await fetch(`${getApiBaseUrl()}/v1/planner/schedule`, {
@@ -92,12 +100,16 @@ export async function reschedulePlannerPost(
   userId: string,
   plan: 'free' | 'pro' | 'enterprise',
   postId: string,
-  scheduledAt: string
+  scheduledAt: string,
+  timeZone?: string
 ) {
   const response = await fetch(`${getApiBaseUrl()}/v1/planner/${encodeURIComponent(postId)}/reschedule`, {
     method: 'PATCH',
     headers: getAuthHeaders(userId, plan),
-    body: JSON.stringify({ scheduledAt }),
+    body: JSON.stringify({
+      scheduledAt,
+      ...(timeZone ? { timeZone } : {}),
+    }),
   })
 
   if (!response.ok) {

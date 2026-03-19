@@ -10,6 +10,8 @@ export function createCaptionModuleRouter(deps: {
   minioClient: IMinioClient
 }) {
   if (!env.GEMINI_API_KEY) {
+    console.warn('[captions] disabled: GEMINI_API_KEY is not configured')
+
     const router = Router()
     router.post('/generate', (_req, res) => {
       res.status(503).json({
@@ -19,6 +21,8 @@ export function createCaptionModuleRouter(deps: {
     })
     return router
   }
+
+  console.info(`[captions] enabled: model=${env.GEMINI_MODEL}`)
 
   const modelClient = new GeminiCaptionClient(env.GEMINI_API_KEY, env.GEMINI_MODEL)
 

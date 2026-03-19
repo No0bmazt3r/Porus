@@ -111,7 +111,18 @@ export function useContentLibrary() {
     return statusOk && platformOk
   })
 
-  const storageUsedBytes = assets.reduce((sum, asset) => sum + asset.size, 0)
+  const seenAssetIds = new Set<string>()
+  const storageUsedBytes = libraries.reduce((sum, item) => {
+    if (seenAssetIds.has(item.assetId)) {
+      return sum
+    }
+
+    const asset = assetsById.get(item.assetId)
+    if (!asset) return sum
+
+    seenAssetIds.add(item.assetId)
+    return sum + asset.size
+  }, 0)
 
   const connectedPlatformOptions =
     integrationsQuery.data?.data

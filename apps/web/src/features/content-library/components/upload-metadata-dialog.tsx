@@ -1,4 +1,3 @@
-import { useMemo, useState } from 'react'
 import { Sparkles } from 'lucide-react'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
@@ -7,9 +6,10 @@ import { Textarea } from '@/components/ui/textarea'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
-import { type PlatformName } from '../types'
 import { type CaptionSuggestion } from '../api/content-library.api'
+import { type PlatformName } from '../types'
 import { UploadCaptionSuggestions } from './upload-caption-suggestions'
+import { useUploadMetadataForm } from '../hooks/use-upload-metadata-form'
 
 type UploadMetadataDialogProps = {
   open: boolean
@@ -40,63 +40,28 @@ export function UploadMetadataDialog({
   isSubmitting,
   isGeneratingCaption,
 }: UploadMetadataDialogProps) {
-  const [title, setTitle] = useState(defaultTitle)
-  const [caption, setCaption] = useState(defaultCaption)
-  const [captionError, setCaptionError] = useState<string | null>(null)
-  const [isAiCaptionSelected, setIsAiCaptionSelected] = useState(false)
-  const [suggestions, setSuggestions] = useState<CaptionSuggestion[]>([])
-  const [selectedPlatforms, setSelectedPlatforms] = useState<PlatformName[]>(
-    platformOptions.length > 0 ? [platformOptions[0]] : []
-  )
-
-  const canSubmit = useMemo(
-    () => title.trim().length > 0 && selectedPlatforms.length > 0,
-    [selectedPlatforms.length, title]
-  )
-
-  const togglePlatform = (platform: PlatformName, checked: boolean) => {
-    setSelectedPlatforms((prev) => {
-      if (checked) {
-        if (prev.includes(platform)) return prev
-        return [...prev, platform]
-      }
-
-      return prev.filter((item) => item !== platform)
-    })
-  }
-
-  const handleConfirm = async () => {
-    if (!canSubmit) return
-
-    await onConfirm({
-      title: title.trim(),
-      caption: caption.trim(),
-      platforms: selectedPlatforms,
-    })
-  }
-
-  const handleGenerateCaption = async () => {
-    if (!captionSourceFile) return
-    setCaptionError(null)
-    setSuggestions([])
-
-    try {
-      const generated = await onGenerateCaption(captionSourceFile)
-      setSuggestions(generated)
-
-      if (generated.length === 0) {
-        setCaptionError('No caption suggestions were returned.')
-      }
-    } catch {
-      setCaptionError('Could not generate captions. Please try again.')
-    }
-  }
-
-  const handlePickSuggestion = (suggestion: CaptionSuggestion) => {
-    setCaption(suggestion.caption)
-    setIsAiCaptionSelected(true)
-    setSuggestions([])
-  }
+  const {
+    title,
+    caption,
+    captionError,
+    isAiCaptionSelected,
+    suggestions,
+    selectedPlatforms,
+    canSubmit,
+    setTitle,
+    setManualCaption,
+    togglePlatform,
+    handleGenerateCaption,
+    handlePickSuggestion,
+    handleConfirm,
+  } = useUploadMetadataForm({
+    defaultTitle,
+    defaultCaption,
+    platformOptions,
+    captionSourceFile,
+    onConfirm,
+    onGenerateCaption,
+  })
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -152,10 +117,7 @@ export function UploadMetadataDialog({
               id='upload-caption'
               rows={4}
               value={caption}
-              onChange={(event) => {
-                setCaption(event.target.value)
-                setIsAiCaptionSelected(false)
-              }}
+              onChange={(event) => setManualCaption(event.target.value)}
               placeholder='Write your caption'
             />
 

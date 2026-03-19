@@ -19,6 +19,9 @@ import { SchedulerService } from './modules/scheduler/scheduler.service.js'
 import { createInternalSchedulerRouter } from './modules/scheduler/internal-scheduler.controller.js'
 import { ScheduledPostProcessor } from './modules/scheduler/scheduled-post.processor.js'
 import { createPlannerRouter } from './modules/planner/planner.controller.js'
+import { NotificationRepository } from './modules/notifications/notification.repository.js'
+import { ReliableNotificationService } from './modules/notifications/reliable-notification.service.js'
+import { createCloudflareNotificationAdapter } from './modules/notifications/cloudflare-worker.adapter.js'
 import { authMiddleware } from './middleware/auth.middleware.js'
 import { errorMiddleware } from './middleware/error.middleware.js'
 import { requestContextMiddleware } from './middleware/request-context.middleware.js'
@@ -26,6 +29,7 @@ import { env } from './shared/env.js'
 import { generalRateLimiter } from './shared/security/rate-limit.middleware.js'
 import { InstagramPublishStrategy } from './workers/strategies/instagram.strategy.js'
 import { PublishStrategyRegistry } from './workers/strategies/strategy.registry.js'
+import { prisma } from './shared/prisma.js'
 
 export function createApp() {
   const app = express()
@@ -61,6 +65,14 @@ export function createApp() {
   const schedulerQueue =
     env.SCHEDULER_DRIVER === 'database' ? new DatabasePublishQueue() : new PublishQueue()
 
+  // Notification domain: reliable delivery with retry + dead-letter handling.
+  const notificationRepository = new NotificationRepository(prisma)
+  const notificationAdapter = createCloudflareNotificationAdapter()
+  const notificationService = new ReliableNotificationService(
+    notificationAdapter,
+    notificationRepository
+  )
+
   // Scheduler domain: delayed jobs + schedule lifecycle.
   const schedulerRepository = new SchedulerRepository()
   const schedulerService = new SchedulerService(
@@ -72,7 +84,8 @@ export function createApp() {
     strategies,
     schedulerRepository,
     libraryRepository,
-    mediaService
+    mediaService,
+    notificationService
   )
 
   const extraOrigins = (process.env.WEB_ORIGINS ?? '')

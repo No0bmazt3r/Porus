@@ -26,6 +26,7 @@ export function ContentPlanner() {
     isCancelling,
     schedulePost,
     cancelPost,
+    browserTimeZone,
   } = useContentPlanner()
 
   return (
@@ -83,6 +84,7 @@ export function ContentPlanner() {
         draftItems={draftItems}
         onSchedule={schedulePost}
         isScheduling={isScheduling}
+        timeZone={browserTimeZone}
       />
     </>
   )

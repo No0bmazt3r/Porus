@@ -1,5 +1,6 @@
 import type { ILibraryRepository } from '../../interfaces/library.interfaces.js'
-import type { ISchedulerRepository } from '../../interfaces/scheduler.interfaces.js'
+import type { ISchedulerRepository, ScheduledPostWithRelations } from '../../interfaces/scheduler.interfaces.js'
+import type { INotificationService } from '../../interfaces/notification.interfaces.js'
 import { MediaService } from '../media/media.service.js'
 import { PublishStrategyRegistry } from '../../workers/strategies/strategy.registry.js'
 
@@ -8,7 +9,8 @@ export class ScheduledPostProcessor {
     private readonly strategyRegistry: PublishStrategyRegistry,
     private readonly schedulerRepository: ISchedulerRepository,
     private readonly libraryRepository: ILibraryRepository,
-    private readonly mediaService: MediaService
+    private readonly mediaService: MediaService,
+    private readonly notificationService: INotificationService
   ) {}
 
   async processScheduledPost(
@@ -29,39 +31,18 @@ export class ScheduledPostProcessor {
     }
 
     try {
-      await this.schedulerRepository.update(post.id, {
-        attemptCount: post.attemptCount + 1,
-      })
+      await this.incrementAttempt(post)
 
-      const strategy = this.strategyRegistry.get(post.platform)
-      const mediaUrl = await this.mediaService.getPresignedDownload(post.libraryItem.asset.key)
+      if (post.hasMusic) {
+        await this.processMusicReminderPost(post)
+        return true
+      }
 
-      await strategy.publish({
-        userId: post.userId,
-        mediaUrl,
-        caption: post.captionOverride ?? post.libraryItem.caption ?? '',
-        mimeType: post.libraryItem.asset.mimeType,
-        platform: post.platform,
-      })
-
-      await this.schedulerRepository.update(post.id, {
-        status: 'DONE',
-        publishedAt: new Date(),
-        errorMessage: null,
-      })
-
-      await this.libraryRepository.updateStatus(post.libraryItemId, 'POSTED')
+      await this.publishAutomatically(post)
       return true
     } catch (error) {
       if (markFailureFinal) {
-        const message = error instanceof Error ? error.message : 'Unknown publish error'
-
-        await this.schedulerRepository.update(post.id, {
-          status: 'FAILED',
-          errorMessage: message,
-        })
-
-        await this.libraryRepository.updateStatus(post.libraryItemId, 'FAILED')
+        await this.markFailed(post, error)
       }
 
       throw error
@@ -91,5 +72,59 @@ export class ScheduledPostProcessor {
       failed,
       scanned: duePosts.length,
     }
+  }
+
+  private async incrementAttempt(post: ScheduledPostWithRelations) {
+    await this.schedulerRepository.update(post.id, {
+      attemptCount: post.attemptCount + 1,
+    })
+  }
+
+  private async processMusicReminderPost(post: ScheduledPostWithRelations) {
+    await this.notificationService.sendMusicPostReminder({
+      scheduledPostId: post.id,
+      userId: post.userId,
+      platform: post.platform,
+      caption: post.captionOverride ?? post.libraryItem.caption ?? '',
+      scheduledAtIso: post.scheduledAt.toISOString(),
+    })
+
+    await this.schedulerRepository.update(post.id, {
+      status: 'NOTIFIED',
+      notifiedAt: new Date(),
+      errorMessage: null,
+    })
+  }
+
+  private async publishAutomatically(post: ScheduledPostWithRelations) {
+    const strategy = this.strategyRegistry.get(post.platform)
+    const mediaUrl = await this.mediaService.getPublishableUrl(post.libraryItem.asset.key)
+
+    await strategy.publish({
+      userId: post.userId,
+      mediaUrl,
+      caption: post.captionOverride ?? post.libraryItem.caption ?? '',
+      mimeType: post.libraryItem.asset.mimeType,
+      platform: post.platform,
+    })
+
+    await this.schedulerRepository.update(post.id, {
+      status: 'DONE',
+      publishedAt: new Date(),
+      errorMessage: null,
+    })
+
+    await this.libraryRepository.updateStatus(post.libraryItemId, 'POSTED')
+  }
+
+  private async markFailed(post: ScheduledPostWithRelations, error: unknown) {
+    const message = error instanceof Error ? error.message : 'Unknown publish error'
+
+    await this.schedulerRepository.update(post.id, {
+      status: 'FAILED',
+      errorMessage: message,
+    })
+
+    await this.libraryRepository.updateStatus(post.libraryItemId, 'FAILED')
   }
 }

@@ -62,9 +62,8 @@ export function ConnectedAccounts() {
 
   const followerStatsQuery = useQuery({
     queryKey: ['instagram', 'followers-stats', userId, connections.map((c) => c.igUserId).join(',')],
-    enabled: connections.length > 0,
+    enabled: false,
     staleTime: 30 * 1000,
-    refetchOnMount: 'always',
     queryFn: async () => {
       const settled = await Promise.allSettled(
         connections.map(async (connection) => {
@@ -148,7 +147,7 @@ export function ConnectedAccounts() {
               className='gap-2'
             >
               <RefreshCw className='size-4' />
-              {followerStatsQuery.isFetching ? 'Refreshing...' : 'Refresh followers'}
+              {followerStatsQuery.isFetching ? 'Refreshing...' : 'Refresh'}
             </Button>
           ) : null}
 

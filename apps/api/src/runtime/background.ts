@@ -7,11 +7,15 @@ import { MediaService } from '../modules/media/media.service.js'
 import { MinioClient } from '../modules/media/minio.client.js'
 import { SchedulerRepository } from '../modules/scheduler/scheduler.repository.js'
 import { ScheduledPostProcessor } from '../modules/scheduler/scheduled-post.processor.js'
+import { NotificationRepository } from '../modules/notifications/notification.repository.js'
+import { ReliableNotificationService } from '../modules/notifications/reliable-notification.service.js'
+import { createCloudflareNotificationAdapter } from '../modules/notifications/cloudflare-worker.adapter.js'
 import { createInstagramBackgroundJobs } from '../modules/instagram/instagram.module.js'
 import { PublishWorker } from '../workers/publish.worker.js'
 import { InstagramPublishStrategy } from '../workers/strategies/instagram.strategy.js'
 import { PublishStrategyRegistry } from '../workers/strategies/strategy.registry.js'
 import { env } from '../shared/env.js'
+import { prisma } from '../shared/prisma.js'
 
 type Stoppable = {
   stop(): void
@@ -26,12 +30,20 @@ export function startWorkerProcess() {
 
   strategies.register('instagram', new InstagramPublishStrategy())
 
+  const notificationRepository = new NotificationRepository(prisma)
+  const notificationAdapter = createCloudflareNotificationAdapter()
+  const notificationService = new ReliableNotificationService(
+    notificationAdapter,
+    notificationRepository
+  )
+
   const worker = new PublishWorker(
     new ScheduledPostProcessor(
       strategies,
       schedulerRepository,
       libraryRepository,
-      mediaService
+      mediaService,
+      notificationService
     )
   )
 
@@ -51,17 +63,36 @@ export function startCronProcess() {
 
   strategies.register('instagram', new InstagramPublishStrategy())
 
+  const notificationRepository = new NotificationRepository(prisma)
+  const notificationAdapter = createCloudflareNotificationAdapter()
+  const notificationService = new ReliableNotificationService(
+    notificationAdapter,
+    notificationRepository
+  )
+
   const scheduledPostProcessor = new ScheduledPostProcessor(
     strategies,
     schedulerRepository,
     libraryRepository,
-    mediaService
+    mediaService,
+    notificationService
   )
 
   const statusSyncJob = scheduleStatusSyncJob()
   const quotaCheckJob = scheduleQuotaCheckJob()
 
   const jobs: Stoppable[] = [...createInstagramBackgroundJobs(), statusSyncJob, quotaCheckJob]
+
+  // Retry pending notifications every 30 seconds
+  const notificationRetryJob = cron.schedule('*/30 * * * * *', async () => {
+    const result = await notificationService.processPendingRetries(5)
+
+    if (result.succeeded > 0 || result.failed > 0) {
+      console.info('[notifications] processed retries', result)
+    }
+  })
+
+  jobs.push(notificationRetryJob)
 
   if (env.SCHEDULER_DRIVER === 'database') {
     const processDuePostsJob = cron.schedule('*/1 * * * *', async () => {
