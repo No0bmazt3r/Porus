@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.78](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.77...v0.0.78) (2026-03-19)
+
+
+### Features
+
+* **env:** implement multi-environment loading support ([6a0fdfa](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/6a0fdfaa52d6d1327f0152c42822a71976bc7e7a))
+
 ### [0.0.77](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.76...v0.0.77) (2026-03-18)
 
 
