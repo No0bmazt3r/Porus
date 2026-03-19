@@ -27,6 +27,12 @@ export function PushSubscriptionManager() {
   const handleSubscribe = async () => {
     if (!user) return
 
+    if (!import.meta.env.VITE_VAPID_PUBLIC_KEY) {
+      console.error('VITE_VAPID_PUBLIC_KEY is not defined in environment variables.')
+      toast.error('Push notification configuration is missing on the server.')
+      return
+    }
+
     setIsSubscribing(true)
     try {
       const subscription = await registerPushSubscription(user.accountNo, 'free')
