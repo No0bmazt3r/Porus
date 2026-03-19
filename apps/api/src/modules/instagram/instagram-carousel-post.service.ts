@@ -46,6 +46,13 @@ export class InstagramCarouselPostService {
         access_token: accessToken,
       })
 
+      // Wait for parent container to be ready (especially important if it contains videos)
+      await this.mediaPollingService.waitForContainer(
+        parent.id,
+        accessToken,
+        carouselMediaPollingOptions
+      )
+
       const published = await this.client.publishMedia(connection.igUserId, parent.id, accessToken)
       const mediaDetails = await this.client.getMediaDetails(published.id, accessToken)
 
