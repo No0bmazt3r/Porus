@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.90](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.89...v0.0.90) (2026-03-19)
+
+
+### Bug Fixes
+
+* **content-library:** persist and display user title for multi-image uploads ([fc21d9c](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/fc21d9c689abc491d54609e08101947684dc32ae))
+
 ### [0.0.89](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.88...v0.0.89) (2026-03-19)
 
 
