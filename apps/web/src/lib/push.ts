@@ -44,7 +44,7 @@ export async function registerPushSubscription(
     if (!subscription) {
       subscription = await registration.pushManager.subscribe({
         userVisibleOnly: true,
-        applicationServerKey: base64UrlToUint8Array(vapidPublicKey) as any,
+        applicationServerKey: base64UrlToUint8Array(vapidPublicKey) as BufferSource,
       })
     }
 
