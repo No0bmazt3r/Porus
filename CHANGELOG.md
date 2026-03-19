@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.85](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.84...v0.0.85) (2026-03-19)
+
+
+### Bug Fixes
+
+* **planner:** prevent schedule dialog overflow and improve scheduling UX ([5967af5](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/5967af543563a3facb49059339ab56c75d88e17a))
+
 ### [0.0.84](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.83...v0.0.84) (2026-03-19)
 
 
