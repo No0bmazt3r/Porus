@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.93](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.92...v0.0.93) (2026-03-19)
+
+
+### Bug Fixes
+
+* carousel fix ([23f0ec1](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/23f0ec15db63936a533a706a1995a4773771819a))
+
 ### [0.0.92](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.91...v0.0.92) (2026-03-19)
 
 
