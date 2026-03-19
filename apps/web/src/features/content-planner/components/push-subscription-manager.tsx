@@ -8,7 +8,7 @@ import { useAuthStore } from '@/stores/auth-store'
 export function PushSubscriptionManager() {
   const [isSubscribing, setIsSubscribing] = useState(false)
   const [isSubscribed, setIsSubscribed] = useState(false)
-  const user = useAuthStore((state) => state.user)
+  const user = useAuthStore((state) => state.auth.user)
 
   useEffect(() => {
     const checkSubscription = async () => {
@@ -28,7 +28,6 @@ export function PushSubscriptionManager() {
     if (!user) return
 
     if (!import.meta.env.VITE_VAPID_PUBLIC_KEY) {
-      console.error('VITE_VAPID_PUBLIC_KEY is not defined in environment variables.')
       toast.error('Push notification configuration is missing on the server.')
       return
     }
@@ -42,8 +41,7 @@ export function PushSubscriptionManager() {
       } else {
         toast.error('Failed to enable notifications. Please check your browser permissions.')
       }
-    } catch (error) {
-      console.error('Push subscription error:', error)
+    } catch {
       toast.error('An error occurred while enabling notifications.')
     } finally {
       setIsSubscribing(false)
