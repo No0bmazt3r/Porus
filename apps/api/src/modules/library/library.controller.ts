@@ -6,6 +6,7 @@ import { LibraryService } from './library.service.js'
 const createItemSchema = z.object({
   assetId: z.string().cuid().optional(),
   assetIds: z.array(z.string().cuid()).min(1).optional(),
+  title: z.string().max(120).optional(),
   caption: z.string().max(2200).optional(),
   hashtags: z.array(z.string()).default([]),
   platforms: z.array(z.string()).min(1),
@@ -15,6 +16,7 @@ const createItemSchema = z.object({
 })
 
 const updateItemSchema = z.object({
+  title: z.string().max(120).optional(),
   caption: z.string().max(2200).optional(),
   hashtags: z.array(z.string()).optional(),
   platforms: z.array(z.string()).min(1).optional(),

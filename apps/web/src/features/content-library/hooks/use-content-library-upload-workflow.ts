@@ -46,6 +46,7 @@ export function useContentLibraryUploadWorkflow({
 
       await createLibraryItem(userId, plan, {
         assetIds: uploadedAssetIds,
+        title: payload.title,
         caption: payload.caption,
         hashtags: [],
         platforms: payload.platforms.map(toApiPlatform),

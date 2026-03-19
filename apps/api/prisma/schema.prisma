@@ -161,6 +161,7 @@ model LibraryItem {
   assetId   String
   assetIds  String[]      @default([])
   asset     MediaAsset    @relation(fields: [assetId], references: [id], onDelete: Restrict)
+  title     String?
   caption   String?
   hashtags  String[]
   platforms String[]

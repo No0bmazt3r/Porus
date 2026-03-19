@@ -143,7 +143,9 @@ export function useContentPlanner() {
         const primaryAssetId = item.assetIds.length > 0 ? item.assetIds[0] : item.assetId
         const asset = assetsById.get(primaryAssetId)
         const mimeType = asset?.mimeType ?? 'image/jpeg'
-        const title = asset ? titleFromFilename(asset.filename) : `Content ${item.id.slice(0, 6)}`
+        const title =
+          item.title?.trim() ||
+          (asset ? titleFromFilename(asset.filename) : `Content ${item.id.slice(0, 6)}`)
         const caption = item.caption ?? ''
         const mediaType: 'image' | 'video' = mimeType.startsWith('video/')
           ? 'video'

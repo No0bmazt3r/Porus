@@ -9,6 +9,7 @@ export type CreateLibraryItemDto = {
   userId: string
   assetId: string
   assetIds: string[]
+  title?: string
   caption?: string
   hashtags: string[]
   platforms: string[]
@@ -16,6 +17,7 @@ export type CreateLibraryItemDto = {
 }
 
 export type UpdateLibraryItemDto = {
+  title?: string
   caption?: string
   hashtags?: string[]
   platforms?: string[]

@@ -16,6 +16,7 @@ export class LibraryService {
     dto: {
       assetId?: string
       assetIds?: string[]
+      title?: string
       caption?: string
       hashtags: string[]
       platforms: string[]

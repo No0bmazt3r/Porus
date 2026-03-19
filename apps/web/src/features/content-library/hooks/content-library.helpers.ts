@@ -42,7 +42,9 @@ export function toContentItem(item: LibraryItem, asset: MediaAsset | undefined):
     id: item.id,
     assetId: item.assetId,
     assetIds,
-    title: asset ? titleFromFilename(asset.filename) : `Content ${item.id.slice(0, 6)}`,
+    title:
+      item.title?.trim() ||
+      (asset ? titleFromFilename(asset.filename) : `Content ${item.id.slice(0, 6)}`),
     caption: item.caption ?? '',
     platforms: safePlatforms.map(normalizePlatform),
     status: normalizeStatus(item.status),
