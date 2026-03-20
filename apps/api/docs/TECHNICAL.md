@@ -22,7 +22,6 @@ Primary components:
 - Media: presign, upload confirmation, asset lifecycle
 - Library: draft content model and metadata
 - Planner/Scheduler: delayed execution and status transitions
-- Notifications: reminder dispatch abstraction and reliability
 
 ## 3. Data Model (Prisma)
 
@@ -33,7 +32,6 @@ Key models used by content and scheduling:
 - ScheduledPost
 - InstagramConnection
 - InstagramInsightSnapshot
-- NotificationDeadLetter
 
 Prisma schema source:
 - apps/api/prisma/schema.prisma
@@ -47,35 +45,16 @@ Common commands (run from repo root):
 
 ## 4. Scheduling and Publish Modes
 
-Porus uses two publish paths at execution time:
+Porus uses a single publish path at execution time:
 
-1. hasMusic=false
-- normal auto-publish strategy runs.
-
-2. hasMusic=true
-- auto-publish is skipped.
-- scheduler dispatches music_post_reminder through INotificationService.
-- on successful dispatch, ScheduledPost status is set to NOTIFIED.
+1. due scheduled posts are processed by the scheduler.
+2. auto-publish strategy runs through Instagram publishing services.
+3. results are persisted as `PUBLISHED` or `FAILED`.
 
 Scheduler runtime can operate in queue mode (Redis/BullMQ) or database mode (polling).
 See SCHEDULER_MODES.md for deployment details.
 
-## 5. Notification Reliability
-
-Notification delivery uses a reliability wrapper:
-
-- initial send attempt at due time
-- failed attempts persisted in NotificationDeadLetter
-- retry loop applies exponential backoff
-
-Canonical NotificationDeadLetterStatus values:
-
-- PENDING_RETRY
-- DELIVERED
-- FAILED_MAX_RETRIES
-- SKIPPED
-
-## 6. Instagram Integration Summary
+## 5. Instagram Integration Summary
 
 Instagram module responsibilities:
 
@@ -90,7 +69,7 @@ Architecture detail:
 API implementation detail:
 - INSTAGRAM_INTEGRATION.md
 
-## 7. Environment Variables (Essential)
+## 6. Environment Variables (Essential)
 
 Core runtime:
 
@@ -105,12 +84,7 @@ Instagram:
 - INSTAGRAM_APP_SECRET
 - INSTAGRAM_REDIRECT_URI
 
-Music reminder gateway:
-
-- PUSH_NOTIFY_WORKER_URL
-- PUSH_NOTIFY_AUTH_TOKEN
-
-## 8. Development Workflow
+## 7. Development Workflow
 
 From repo root:
 
@@ -122,7 +96,7 @@ From repo root:
 6. pnpm --filter @porus/api dev:worker
 7. pnpm --filter @porus/api dev:cron
 
-## 9. Related Docs
+## 8. Related Docs
 
 - README.md
 - SCHEDULER_MODES.md

@@ -30,15 +30,44 @@ function formatOverview(
   previous: AnalyticsOverviewMetrics | null,
   debug?: AnalyticsOverviewDebug
 ): AnalyticsOverviewDto {
+  const hasCurrentEngagement = current.engagementRate > 0
+  const previousEngagement = previous?.engagementRate ?? 0
+  const hasPreviousEngagement = previousEngagement > 0
+
+  const effectiveEngagementRate = hasCurrentEngagement
+    ? current.engagementRate
+    : hasPreviousEngagement
+      ? previousEngagement
+      : env.ANALYTICS_ENGAGEMENT_FALLBACK_PERCENT
+
+  const effectiveEngagementTrend =
+    hasCurrentEngagement && hasPreviousEngagement
+      ? calculateTrend(current.engagementRate, previousEngagement)
+      : '0%'
+
   return {
     totalLikes: current.totalLikes.toLocaleString(),
-    engagementRate: toPercentage(current.engagementRate),
-    engagementTrend: previous ? calculateTrend(current.engagementRate, previous.engagementRate) : '0%',
+    engagementRate: toPercentage(effectiveEngagementRate),
+    engagementTrend: effectiveEngagementTrend,
     totalFollowers: current.totalFollowers.toLocaleString(),
     followersGrowth: `${current.followersGrowth >= 0 ? '+' : ''}${current.followersGrowth.toLocaleString()}`,
     scheduledPosts: current.scheduledPosts.toString(),
     lastUpdated: current.fetchedAt,
     ...(debug ? { debug } : {}),
+  }
+}
+
+function buildOverviewDebug(current: AnalyticsOverviewMetrics): AnalyticsOverviewDebug {
+  return {
+    followerSource: current.followerSource,
+    engagement: {
+      formula: '(likes + comments + views) / impressions * 100',
+      likes: current.totalLikes,
+      comments: current.totalComments,
+      views: current.totalViews,
+      interactions: current.totalInteractions,
+      impressions: current.totalImpressions,
+    },
   }
 }
 
@@ -74,7 +103,7 @@ export class AnalyticsService {
       return formatOverview(
         cached,
         previous,
-        includeDebug ? { followerSource: cached.followerSource } : undefined
+        includeDebug ? buildOverviewDebug(cached) : undefined
       )
     }
 
@@ -100,7 +129,7 @@ export class AnalyticsService {
     return formatOverview(
       fresh,
       previous,
-      includeDebug ? { followerSource: fresh.followerSource } : undefined
+      includeDebug ? buildOverviewDebug(fresh) : undefined
     )
   }
 

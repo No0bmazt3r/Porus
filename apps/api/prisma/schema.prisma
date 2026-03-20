@@ -65,7 +65,6 @@ enum LibraryStatus {
 enum ScheduleStatus {
   PENDING
   PROCESSING
-  NOTIFIED
   DONE
   FAILED
   CANCELLED
@@ -181,12 +180,10 @@ model ScheduledPost {
   libraryItemId   String
   libraryItem     LibraryItem    @relation(fields: [libraryItemId], references: [id], onDelete: Cascade)
   platform        String
-  hasMusic        Boolean        @default(false) @map("has_music")
   captionOverride String?
   scheduledAt     DateTime
   status          ScheduleStatus @default(PENDING)
   jobId           String?
-  notifiedAt      DateTime?      @map("notified_at")
   publishedAt     DateTime?
   errorMessage    String?
   attemptCount    Int            @default(0)
@@ -198,40 +195,4 @@ model ScheduledPost {
 
   @@index([userId, status, scheduledAt])
   @@map("scheduled_posts")
-}
-
-enum NotificationDeadLetterStatus {
-  PENDING_RETRY
-  DELIVERED
-  FAILED_MAX_RETRIES
-  SKIPPED
-}
-
-model NotificationDeadLetter {
-  id                String                         @id @default(cuid())
-  scheduledPostId   String
-  userId            String
-  payload           Json
-  status            NotificationDeadLetterStatus   @default(PENDING_RETRY)
-  attemptCount      Int                            @default(0)
-  maxRetries        Int                            @default(3)
-  nextRetryAt       DateTime?
-  lastError         String?
-  deliveredAt       DateTime?
-  failedAt          DateTime?
-  createdAt         DateTime                       @default(now())
-  updatedAt         DateTime                       @updatedAt
-
-  @@index([userId, status, nextRetryAt])
-  @@index([scheduledPostId])
-  @@map("notification_dead_letters")
-}
-
-model UserPushSubscription {
-  userId       String   @id @map("user_id")
-  subscription Json
-  createdAt    DateTime @default(now()) @map("created_at")
-  updatedAt    DateTime @updatedAt @map("updated_at")
-
-  @@map("user_push_subscriptions")
 }

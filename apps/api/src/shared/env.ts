@@ -71,9 +71,9 @@ const envSchema = z.object({
   GEMINI_MODEL: z.string().min(1).default('gemini-2.0-flash'),
   AI_SUGGESTIONS_API_KEY: z.string().min(1).optional(),
   AI_SUGGESTIONS_API_URL: z.string().url().optional(),
-  PORUS_AUTH_TOKEN: z.string().min(1).optional(),
   ANALYTICS_REFRESH_HOURS: z.coerce.number().int().min(1).max(24).default(6),
   ANALYTICS_SNAPSHOT_TTL_HOURS: z.coerce.number().int().min(1).max(24).default(6),
+  ANALYTICS_ENGAGEMENT_FALLBACK_PERCENT: z.coerce.number().min(0).max(100).default(1),
   ANALYTICS_DEBUG_USER_IDS: z.string().optional(),
   MINIO_ENDPOINT: z.string().min(1).default('localhost'),
   MINIO_PORT: z.coerce.number().int().positive().default(9000),
@@ -84,15 +84,6 @@ const envSchema = z.object({
   MINIO_PUBLIC_BASE_URL: z.string().url().default('http://localhost:9000'),
   REDIS_URL: z.string().url().default('redis://localhost:6379'),
   PUBLISH_PRESIGN_TTL_SECONDS: z.coerce.number().int().positive().default(3600),
-  PUSH_NOTIFY_WEBHOOK_URL: z.string().url().optional(),
-  PUSH_NOTIFY_WEBHOOK_TOKEN: z.string().min(1).optional(),
-  PUSH_NOTIFY_WORKER_URL: z.string().url().optional(),
-  PUSH_NOTIFY_AUTH_TOKEN: z.string().min(1).optional(),
-  NOTIFICATION_MAX_RETRIES: z.coerce.number().int().positive().default(3),
-  NOTIFICATION_RETRY_WINDOW_MINUTES: z.coerce.number().int().positive().default(5),
-  NOTIFICATION_RETRY_BASE_DELAY_MS: z.coerce.number().int().positive().default(5000),
-  NOTIFICATION_ADAPTER_MAX_ATTEMPTS: z.coerce.number().int().positive().default(3),
-  NOTIFICATION_ADAPTER_BASE_DELAY_MS: z.coerce.number().int().positive().default(1000),
 })
 
 const parsed = envSchema.safeParse(process.env)

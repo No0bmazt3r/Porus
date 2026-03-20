@@ -21,7 +21,6 @@ const scheduleSchema = z.object({
   platform: z.enum(['instagram']),
   scheduledAt: z.string().datetime().transform((value) => new Date(value)),
   captionOverride: z.string().max(2200).optional(),
-  hasMusic: z.boolean().optional().default(false),
   timeZone: timeZoneSchema.optional(),
 })
 
@@ -59,7 +58,6 @@ export function createPlannerRouter(service: SchedulerService): Router {
       platform: payload.platform,
       scheduledAt: payload.scheduledAt,
       captionOverride: payload.captionOverride,
-      hasMusic: payload.hasMusic,
     }
     const data = await service.schedulePost(user.id, scheduleInput)
     res.status(201).json({ data })

@@ -45,7 +45,6 @@ export function SidePanel({
       post.status === 'PENDING' ||
       post.status === 'PROCESSING'
   ).length
-  const notifiedCount = posts.filter((post) => post.status === 'NOTIFIED').length
   const postedCount = posts.filter((post) => post.status === 'DONE').length
   const failedCount = posts.filter((post) => post.status === 'FAILED').length
 
@@ -103,11 +102,6 @@ export function SidePanel({
                 label: 'Posted',
                 value: postedCount,
                 color: 'text-green-600 dark:text-green-400',
-              },
-              {
-                label: 'Notified',
-                value: notifiedCount,
-                color: 'text-amber-600 dark:text-amber-400',
               },
               {
                 label: 'Failed',
@@ -183,24 +177,8 @@ function PostCard({
       {post.status === 'FAILED' ? (
         <div className='mt-2 rounded-md border border-destructive/20 bg-destructive/5 p-2'>
           <p className='text-[11px] font-semibold text-destructive'>Publish failed</p>
-          <p className='text-[11px] text-muted-foreground'>
+          <p className='max-h-20 overflow-y-auto whitespace-pre-wrap break-words text-[11px] text-muted-foreground [overflow-wrap:anywhere]'>
             {post.errorMessage ?? 'No failure reason was provided by the server.'}
-          </p>
-        </div>
-      ) : null}
-      {post.status === 'PROCESSING' && post.hasMusic ? (
-        <div className='mt-2 rounded-md border border-blue-300 bg-blue-50 p-2'>
-          <p className='text-[11px] font-semibold text-blue-900'>Reminder delivery in progress</p>
-          <p className='text-[11px] text-blue-800'>
-            {post.errorMessage ?? 'Reminder is queued for retry. We will mark this as notified once sent.'}
-          </p>
-        </div>
-      ) : null}
-      {post.status === 'NOTIFIED' && post.hasMusic ? (
-        <div className='mt-2 rounded-md border border-amber-300 bg-amber-50 p-2'>
-          <p className='text-[11px] font-semibold text-amber-900'>Manual publish reminder sent</p>
-          <p className='text-[11px] text-amber-800'>
-            This post includes music and requires final publish in Instagram app.
           </p>
         </div>
       ) : null}

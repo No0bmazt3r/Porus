@@ -19,12 +19,6 @@ import { SchedulerService } from './modules/scheduler/scheduler.service.js'
 import { createInternalSchedulerRouter } from './modules/scheduler/internal-scheduler.controller.js'
 import { ScheduledPostProcessor } from './modules/scheduler/scheduled-post.processor.js'
 import { createPlannerRouter } from './modules/planner/planner.controller.js'
-import { createWorkerConfirmationRouter } from './modules/scheduler/worker-confirmation.controller.js'
-import { NotificationRepository } from './modules/notifications/notification.repository.js'
-import { ReliableNotificationService } from './modules/notifications/reliable-notification.service.js'
-import { createCloudflareNotificationAdapter } from './modules/notifications/cloudflare-worker.adapter.js'
-import { PushSubscriptionRepository } from './modules/notifications/push-subscription.repository.js'
-import { createUserPushSubscriptionRouter } from './modules/notifications/push-subscription.controller.js'
 import { createAnalyticsRouter } from './modules/analytics/analytics.controller.js'
 import { AnalyticsService } from './modules/analytics/analytics.service.js'
 import { authMiddleware } from './middleware/auth.middleware.js'
@@ -69,15 +63,6 @@ export function createApp() {
 
   const schedulerQueue =
     env.SCHEDULER_DRIVER === 'database' ? new DatabasePublishQueue() : new PublishQueue()
-
-  // Notification domain: reliable delivery with retry + dead-letter handling.
-  const notificationRepository = new NotificationRepository(prisma)
-  const notificationAdapter = createCloudflareNotificationAdapter()
-  const notificationService = new ReliableNotificationService(
-    notificationAdapter,
-    notificationRepository
-  )
-  const pushSubscriptionRepository = new PushSubscriptionRepository(prisma)
   const analyticsService = new AnalyticsService(prisma, instagramModule.analyticsService)
 
   // Scheduler domain: delayed jobs + schedule lifecycle.
@@ -91,9 +76,7 @@ export function createApp() {
     strategies,
     schedulerRepository,
     libraryRepository,
-    mediaService,
-    notificationService,
-    pushSubscriptionRepository
+    mediaService
   )
 
   const extraOrigins = (process.env.WEB_ORIGINS ?? '')
@@ -160,12 +143,6 @@ export function createApp() {
     createCaptionModuleRouter({ mediaRepository, minioClient })
   )
   app.use('/v1/planner', authMiddleware, createPlannerRouter(schedulerService))
-  app.use('/api/scheduled-posts', createWorkerConfirmationRouter(prisma))
-  app.use(
-    '/v1/user',
-    authMiddleware,
-    createUserPushSubscriptionRouter(pushSubscriptionRepository, notificationAdapter)
-  )
   app.use(
     '/v1/analytics',
     authMiddleware,

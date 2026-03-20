@@ -1,5 +1,11 @@
 import { type LucideIcon, TrendingUp } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@/components/ui/tooltip'
 
 interface TopStatsProps {
   data: {
@@ -8,6 +14,7 @@ interface TopStatsProps {
     description: string
     icon: LucideIcon
     trend?: string
+    helpText?: string
   }[]
 }
 
@@ -20,7 +27,21 @@ export function TopStats({ data }: TopStatsProps) {
           className='transition-all duration-300 hover:-translate-y-1 hover:shadow-lg'
         >
           <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
-            <CardTitle className='text-sm font-medium'>{stat.title}</CardTitle>
+            <div className='flex items-center gap-1'>
+              <CardTitle className='text-sm font-medium'>{stat.title}</CardTitle>
+              {stat.helpText ? (
+                <TooltipProvider>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <span className='cursor-help text-xs text-muted-foreground'>?</span>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      <p>{stat.helpText}</p>
+                    </TooltipContent>
+                  </Tooltip>
+                </TooltipProvider>
+              ) : null}
+            </div>
             <stat.icon className='size-4 text-muted-foreground' />
           </CardHeader>
           <CardContent>

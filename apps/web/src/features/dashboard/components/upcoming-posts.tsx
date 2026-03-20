@@ -3,6 +3,7 @@ import { toast } from 'sonner'
 import { Calendar } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { useAuthStore } from '@/stores/auth-store'
 import { getUpcomingPosts, type UpcomingPost } from '../api/analytics.api'
 
 const PLATFORM_COLORS: Record<string, string> = {
@@ -17,11 +18,14 @@ const PLATFORM_COLORS: Record<string, string> = {
 export function UpcomingPosts() {
   const [posts, setPosts] = useState<UpcomingPost[]>([])
   const [hasFetched, setHasFetched] = useState(false)
+  const user = useAuthStore((state) => state.auth.user)
+  const userId = user?.accountNo ?? 'ACC001'
+  const plan: 'free' | 'pro' | 'enterprise' = 'free'
 
   useEffect(() => {
     const fetchPosts = async () => {
       try {
-        const data = await getUpcomingPosts()
+        const data = await getUpcomingPosts(userId, plan)
         setPosts(data)
       } catch {
         toast.error('Failed to load upcoming posts.')
@@ -32,7 +36,7 @@ export function UpcomingPosts() {
     }
 
     fetchPosts()
-  }, [])
+  }, [userId, plan])
 
   // If we haven't fetched yet, show nothing or a skeleton (optional)
   if (!hasFetched) return null

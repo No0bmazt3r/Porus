@@ -45,7 +45,6 @@ type NewPostDialogProps = {
     date: Date
     timeLabel: string
     platform?: string
-    hasMusic?: boolean
     captionOverride?: string
   }) => Promise<void>
   isScheduling: boolean
@@ -97,8 +96,6 @@ export function NewPostDialog({
     selectedPlatforms,
     togglePlatform,
     selectedLibraryItem,
-    hasMusic,
-    setHasMusic,
     caption,
     setCaption,
     canSchedule,
@@ -223,22 +220,6 @@ export function NewPostDialog({
             />
           </div>
 
-          <div className='space-y-2 min-w-0'>
-            <div className='flex items-center gap-2'>
-              <Checkbox
-                id='schedule-music-toggle'
-                checked={hasMusic}
-                onCheckedChange={(checked) => setHasMusic(checked === true)}
-              />
-              <Label htmlFor='schedule-music-toggle'>Add music</Label>
-            </div>
-            {hasMusic ? (
-              <div className='rounded-md border border-amber-300 bg-amber-50 p-2 text-xs text-amber-900'>
-                Music cannot be auto-published through Instagram API. At scheduled time, we send a
-                reminder notification so you can open Instagram, add music, and publish manually.
-              </div>
-            ) : null}
-          </div>
         </div>
 
         <div className='mt-4 flex w-full gap-3'>
@@ -255,7 +236,7 @@ export function NewPostDialog({
             disabled={isScheduling || !canSchedule}
             onClick={() => void handleSchedule()}
           >
-            {isScheduling ? 'Scheduling...' : hasMusic ? 'Schedule (notify me)' : 'Schedule Post'}
+              {isScheduling ? 'Scheduling...' : 'Schedule Post'}
           </Button>
         </div>
       </DialogContent>

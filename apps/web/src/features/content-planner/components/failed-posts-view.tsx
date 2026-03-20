@@ -80,7 +80,7 @@ export function FailedPostsView({ failedPosts, onOpenInCalendar }: FailedPostsVi
                     <AlertTriangle className='size-3' />
                     Failure Reason
                   </p>
-                  <p className='text-xs text-muted-foreground'>
+                  <p className='max-h-28 overflow-y-auto whitespace-pre-wrap break-words text-xs text-muted-foreground [overflow-wrap:anywhere]'>
                     {post.errorMessage ?? 'No failure reason was provided by the server.'}
                   </p>
                 </div>

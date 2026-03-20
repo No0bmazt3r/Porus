@@ -15,16 +15,11 @@ The planner coordinates scheduling UI in the web app and delayed execution in th
 
 If users upload multiple files in one library action, each file appears as a separate selectable library item in planner.
 
-## Music-Aware Scheduling
+## Scheduling Behavior
 
-- hasMusic=false: normal auto-publish path.
-- hasMusic=true: manual reminder path via notification gateway.
-
-When music mode is active:
-
-- scheduler emits a music_post_reminder event
-- successful delivery sets status to NOTIFIED
-- final publish is completed by user in Instagram app
+- Scheduled posts use a single auto-publish path.
+- Scheduler executes due posts through the Instagram publishing flow.
+- Completion states are tracked with `PUBLISHED` or `FAILED`.
 
 ## Time Handling
 
@@ -42,10 +37,8 @@ When music mode is active:
 
 - planner module: schedule create/read operations
 - scheduler module: due job processing and status transitions
-- notification module: reminder delivery abstraction and retries
 
 ## Related Docs
 
 - CONTENT_LIBRARY.md
-- CLOUDFLARE_NOTIFICATIONS.md
 - ../instagram-integration-architecture.md

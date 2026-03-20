@@ -17,12 +17,28 @@ export interface UpcomingPost {
   date: string
 }
 
-export async function getOverviewStats(range: '7days' | 'monthly'): Promise<OverviewStats> {
-  const response = await apiClient.get(`/v1/analytics/overview/${range}`)
+type UserPlan = 'free' | 'pro' | 'enterprise'
+
+export async function getOverviewStats(
+  userId: string,
+  plan: UserPlan,
+  range: '7days' | 'monthly'
+): Promise<OverviewStats> {
+  const response = await apiClient.get(`/v1/analytics/overview/${range}`, {
+    headers: {
+      'x-user-id': userId,
+      'x-user-plan': plan,
+    },
+  })
   return response.data.data
 }
 
-export async function getUpcomingPosts(): Promise<UpcomingPost[]> {
-  const response = await apiClient.get(`/v1/analytics/upcoming-posts`)
+export async function getUpcomingPosts(userId: string, plan: UserPlan): Promise<UpcomingPost[]> {
+  const response = await apiClient.get(`/v1/analytics/upcoming-posts`, {
+    headers: {
+      'x-user-id': userId,
+      'x-user-plan': plan,
+    },
+  })
   return response.data.data
 }

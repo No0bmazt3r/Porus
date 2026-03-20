@@ -23,9 +23,8 @@ function toPlannerPost(
     id: string
     libraryItemId: string
     platform: string
-    hasMusic: boolean
     scheduledAt: string
-    status: 'PENDING' | 'PROCESSING' | 'NOTIFIED' | 'DONE' | 'FAILED' | 'CANCELLED'
+    status: 'PENDING' | 'PROCESSING' | 'DONE' | 'FAILED' | 'CANCELLED'
     captionOverride: string | null
     errorMessage: string | null
   },
@@ -52,7 +51,6 @@ function toPlannerPost(
     thumbnailUrl: meta?.thumbnailUrl ?? null,
     libraryItemId: post.libraryItemId,
     status: post.status,
-    hasMusic: post.hasMusic,
     errorMessage: post.errorMessage,
   }
 }
@@ -186,7 +184,6 @@ export function useContentPlanner() {
       date: Date
       timeLabel: string
       platform?: string
-      hasMusic?: boolean
       captionOverride?: string
     }) => {
       const scheduledAt = combineDateAndTime(payload.date, payload.timeLabel)
@@ -200,7 +197,6 @@ export function useContentPlanner() {
         libraryItemId: payload.libraryItemId,
         platform: 'instagram',
         scheduledAt: scheduledAt.toISOString(),
-        hasMusic: payload.hasMusic ?? false,
         captionOverride: payload.captionOverride?.trim() || undefined,
         timeZone: browserTimeZone,
       })
@@ -235,7 +231,6 @@ export function useContentPlanner() {
     date: Date
     timeLabel: string
     platform?: string
-    hasMusic?: boolean
     captionOverride?: string
   }) => {
     await scheduleMutation.mutateAsync(payload)

@@ -22,6 +22,22 @@ interface AuthState {
   }
 }
 
+export function isAuthSessionValid() {
+  const { auth } = useAuthStore.getState()
+  const user = auth.user
+
+  if (!user || !auth.accessToken) {
+    return false
+  }
+
+  if (typeof user.exp !== 'number' || user.exp <= Date.now()) {
+    auth.reset()
+    return false
+  }
+
+  return true
+}
+
 export const useAuthStore = create<AuthState>()((set) => {
   const cookieToken = getCookie(ACCESS_TOKEN)
   const cookieUser = getCookie(USER_DATA)

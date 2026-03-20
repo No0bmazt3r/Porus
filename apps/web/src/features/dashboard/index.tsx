@@ -10,7 +10,6 @@
  *   - Overview: Chart showing metrics over time
  *   - Analytics: Additional analytics tab
  *   - Reports: Performance reports and AI summaries
- *   - DashboardNotifications: Notification center
  *
  * To modify dashboard cards:
  *   - Modify data in `./components/` folder
@@ -23,7 +22,6 @@ import { Header } from '@/components/layout/header'
 import { Main } from '@/components/layout/main'
 import { ThemeSwitch } from '@/components/theme-switch'
 import { Analytics } from './components/analytics'
-import { DashboardNotifications } from './components/notifications'
 import { Overview } from './components/overview'
 import { Reports } from './components/reports'
 
@@ -55,7 +53,6 @@ export function Dashboard() {
               <TabsTrigger value='overview'>Overview</TabsTrigger>
               <TabsTrigger value='analytics'>Analytics</TabsTrigger>
               <TabsTrigger value='reports'>Reports</TabsTrigger>
-              <TabsTrigger value='notifications'>Notifications</TabsTrigger>
             </TabsList>
           </div>
           <TabsContent value='overview' className='space-y-4'>
@@ -66,9 +63,6 @@ export function Dashboard() {
           </TabsContent>
           <TabsContent value='reports' className='space-y-4 pt-2'>
             <Reports />
-          </TabsContent>
-          <TabsContent value='notifications' className='space-y-4 pt-2'>
-            <DashboardNotifications />
           </TabsContent>
         </Tabs>
       </Main>

@@ -12,6 +12,5 @@ This folder contains frontend structure and design notes.
 
 When documenting planner and library behavior in web docs, align terms with root docs:
 
-- hasMusic
-- NOTIFIED
-- music_post_reminder
+- Scheduled posts follow a single auto-publish flow.
+- Planner statuses are `PENDING`, `PROCESSING`, `PUBLISHED`, `FAILED`, `CANCELLED`.

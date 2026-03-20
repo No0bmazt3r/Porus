@@ -1,6 +1,5 @@
 import { Link } from '@tanstack/react-router'
 import {
-  Bell,
   ChevronsUpDown,
   CreditCard,
   LogOut,
@@ -96,12 +95,6 @@ export function NavUser({ user }: NavUserProps) {
                   <Link to='/settings'>
                     <CreditCard />
                     Billing
-                  </Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <Link to='/settings/notifications'>
-                    <Bell />
-                    Notifications
                   </Link>
                 </DropdownMenuItem>
               </DropdownMenuGroup>

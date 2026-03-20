@@ -36,36 +36,14 @@ Production runs three API workloads:
 
 - api: HTTP request handling
 - worker: queue execution for scheduled publishing jobs
-- cron: recurring jobs (token refresh, quota checks, notification retries)
+- cron: recurring jobs (token refresh and quota checks)
 
 ## Scheduling Behavior
 
-1. hasMusic = false
-- Standard auto-publish path through the Instagram publishing services.
-
-2. hasMusic = true
-- Skip auto-publish.
-- Dispatch music_post_reminder notification to Cloudflare Worker.
-- Update schedule status to NOTIFIED on successful dispatch.
-
-## Notification Reliability
-
-- Notification gateway uses INotificationService abstractions.
-- ReliableNotificationService handles retries and dead-letter persistence.
-- NotificationDeadLetterStatus values:
-  - PENDING_RETRY
-  - DELIVERED
-  - FAILED_MAX_RETRIES
-  - SKIPPED
-
-## Required Environment Variables (Music Notify)
-
-- PUSH_NOTIFY_WORKER_URL
-- PUSH_NOTIFY_AUTH_TOKEN (optional but recommended)
+Scheduled posts use a single auto-publish path through Instagram publishing services.
 
 See docs:
 
-- ../../docs/CLOUDFLARE_NOTIFICATIONS.md
 - ../../instagram-integration-architecture.md
 
 ## Key Endpoints

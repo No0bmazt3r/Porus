@@ -15,9 +15,7 @@ Uses Redis + BullMQ to execute scheduled posts with near-exact timing.
 1. User schedules a post for time T
 2. Post enqueued to Redis with delay = T - now
 3. Worker process polls Redis
-4. When time arrives, worker executes scheduling branch:
-  - hasMusic=false: auto-publish path
-  - hasMusic=true: send music_post_reminder and set NOTIFIED on success
+4. When time arrives, worker executes the auto-publish path.
 
 **Setup:**
 ```env
@@ -54,9 +52,7 @@ Uses PostgreSQL scheduling records. A cron job polls periodically and processes 
 2. Post stored in `scheduled_posts` table with status=PENDING
 3. Cron job runs every 60 seconds
 4. Finds due posts where `scheduledAt <= now()`
-5. Processes in batch (up to `SCHEDULER_PROCESS_BATCH_SIZE`) using the same branch logic:
-  - hasMusic=false: auto-publish path
-  - hasMusic=true: send music_post_reminder and set NOTIFIED on success
+5. Processes in batch (up to `SCHEDULER_PROCESS_BATCH_SIZE`) using the same auto-publish logic.
 
 **Setup:**
 ```env
@@ -100,16 +96,6 @@ Response:
 ```
 
 This is useful if you want to use GitHub Actions, cron-job.org, or another external scheduler instead of the built-in cron.
-
-## Notification Reliability Behavior
-
-For hasMusic=true reminders, scheduler uses a reliability wrapper:
-
-- first send attempt runs at due time
-- failures are persisted in NotificationDeadLetter
-- retry loop applies exponential backoff
-- terminal outcomes are DELIVERED or FAILED_MAX_RETRIES
-- non-retriable skips are marked SKIPPED
 
 ## Recommendations
 

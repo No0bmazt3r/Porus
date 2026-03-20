@@ -19,7 +19,5 @@ This folder contains backend implementation and operations documentation.
 
 These docs should align with root docs terminology:
 
-- hasMusic
-- NOTIFIED
-- music_post_reminder
-- NotificationDeadLetterStatus (PENDING_RETRY, DELIVERED, FAILED_MAX_RETRIES, SKIPPED)
+- Scheduled posts are auto-published when due.
+- `scheduled_posts.status` uses: `PENDING`, `PROCESSING`, `PUBLISHED`, `FAILED`, `CANCELLED`.

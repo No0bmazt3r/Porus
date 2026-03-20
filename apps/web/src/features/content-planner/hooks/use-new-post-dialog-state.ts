@@ -13,7 +13,6 @@ type SchedulePayload = {
   date: Date
   timeLabel: string
   platform?: string
-  hasMusic?: boolean
   captionOverride?: string
 }
 
@@ -60,7 +59,6 @@ export function useNewPostDialogState({
   const [selectedLibraryItem, setSelectedLibraryItem] = useState<string | null>(
     initialSelectedItem?.id ?? null
   )
-  const [hasMusic, setHasMusic] = useState(false)
   const [caption, setCaption] = useState(initialSelectedItem?.caption ?? '')
 
   const canSchedule = Boolean(selectedDate && selectedLibraryItem && selectedPlatforms.length > 0)
@@ -84,7 +82,6 @@ export function useNewPostDialogState({
       date: selectedDate,
       timeLabel: selectedTime,
       platform: selectedPlatforms[0],
-      hasMusic,
       captionOverride: caption,
     })
   }
@@ -97,8 +94,6 @@ export function useNewPostDialogState({
     selectedPlatforms,
     togglePlatform,
     selectedLibraryItem,
-    hasMusic,
-    setHasMusic,
     caption,
     setCaption,
     canSchedule,

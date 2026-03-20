@@ -11,7 +11,6 @@ export type CreateScheduledPostDto = {
   userId: string
   libraryItemId: string
   platform: string
-  hasMusic?: boolean
   captionOverride?: string
   scheduledAt: Date
   status: ScheduleStatus

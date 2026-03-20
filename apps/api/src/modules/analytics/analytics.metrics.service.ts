@@ -26,6 +26,8 @@ export class AnalyticsMetricsService {
     })
 
     let totalLikes = 0
+    let totalComments = 0
+    let totalViews = 0
     let totalReach = 0
     let totalImpressions = 0
     let totalFollowers = 0
@@ -72,11 +74,11 @@ export class AnalyticsMetricsService {
           .catch(() => [])
 
         if (Array.isArray(media)) {
-          const likesInRange = media
+          const mediaInRange = media
             .filter((item) => item.timestamp && new Date(item.timestamp).getTime() >= rangeStartTs)
-            .reduce((sum, item) => sum + Number(item.like_count ?? 0), 0)
 
-          totalLikes += likesInRange
+          totalLikes += mediaInRange.reduce((sum, item) => sum + Number(item.like_count ?? 0), 0)
+          totalComments += mediaInRange.reduce((sum, item) => sum + Number(item.comments_count ?? 0), 0)
         }
 
         const period = range === '7days' ? 'week' : 'days_28'
@@ -88,12 +90,14 @@ export class AnalyticsMetricsService {
 
         totalImpressions += insights.impressions.reduce((sum, value) => sum + Number(value), 0)
         totalReach += insights.reach.reduce((sum, value) => sum + Number(value), 0)
+        totalViews += insights.profileViews.reduce((sum, value) => sum + Number(value), 0)
       } catch {
         continue
       }
     }
 
-    const engagementRate = totalImpressions > 0 ? (totalReach / totalImpressions) * 100 : 0
+    const totalInteractions = totalLikes + totalComments + totalViews
+    const engagementRate = totalImpressions > 0 ? (totalInteractions / totalImpressions) * 100 : 0
     let followerSource: FollowerSource = 'none'
     if (followerLiveSourceCount > 0 && followerFallbackSourceCount > 0) {
       followerSource = 'mixed'
@@ -105,6 +109,10 @@ export class AnalyticsMetricsService {
 
     return {
       totalLikes,
+      totalComments,
+      totalViews,
+      totalInteractions,
+      totalImpressions,
       engagementRate,
       totalFollowers,
       followersGrowth,

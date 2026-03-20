@@ -15,6 +15,10 @@ function toOverviewMetrics(payload: unknown, fetchedAt: Date): AnalyticsOverview
   }
 
   const totalLikes = Number(payload.totalLikes)
+  const totalComments = Number(payload.totalComments ?? 0)
+  const totalViews = Number(payload.totalViews ?? 0)
+  const totalInteractions = Number(payload.totalInteractions ?? 0)
+  const totalImpressions = Number(payload.totalImpressions ?? 0)
   const engagementRate = Number(payload.engagementRate)
   const totalFollowers = Number(payload.totalFollowers ?? 0)
   const followersGrowth = Number(payload.followersGrowth)
@@ -30,6 +34,10 @@ function toOverviewMetrics(payload: unknown, fetchedAt: Date): AnalyticsOverview
 
   if (
     Number.isNaN(totalLikes) ||
+    Number.isNaN(totalComments) ||
+    Number.isNaN(totalViews) ||
+    Number.isNaN(totalInteractions) ||
+    Number.isNaN(totalImpressions) ||
     Number.isNaN(engagementRate) ||
     Number.isNaN(totalFollowers) ||
     Number.isNaN(followersGrowth) ||
@@ -40,6 +48,10 @@ function toOverviewMetrics(payload: unknown, fetchedAt: Date): AnalyticsOverview
 
   return {
     totalLikes,
+    totalComments,
+    totalViews,
+    totalInteractions,
+    totalImpressions,
     engagementRate,
     totalFollowers,
     followersGrowth,

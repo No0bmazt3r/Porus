@@ -4,6 +4,10 @@ export type FollowerSource = 'live' | 'fallback' | 'mixed' | 'none'
 
 export type AnalyticsOverviewMetrics = {
   totalLikes: number
+  totalComments: number
+  totalViews: number
+  totalInteractions: number
+  totalImpressions: number
   engagementRate: number
   totalFollowers: number
   followersGrowth: number
@@ -14,6 +18,14 @@ export type AnalyticsOverviewMetrics = {
 
 export type AnalyticsOverviewDebug = {
   followerSource: FollowerSource
+  engagement: {
+    formula: string
+    likes: number
+    comments: number
+    views: number
+    interactions: number
+    impressions: number
+  }
 }
 
 export type AnalyticsOverviewDto = {

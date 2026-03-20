@@ -44,13 +44,13 @@ export function Overview() {
     scheduledPosts: '0',
   })
   const user = useAuthStore((state) => state.auth.user)
+  const userId = user?.accountNo ?? 'ACC001'
+  const plan: 'free' | 'pro' | 'enterprise' = 'free'
 
   useEffect(() => {
-    if (!user) return
-
     const fetchStats = async () => {
       try {
-        const data = await getOverviewStats(range)
+        const data = await getOverviewStats(userId, plan, range)
         setStats(data)
       } catch {
         toast.error('Failed to load analytics data.')
@@ -58,7 +58,7 @@ export function Overview() {
     }
 
     fetchStats()
-  }, [range, user])
+  }, [range, userId, plan])
 
   const statsData = [
     {
@@ -73,6 +73,7 @@ export function Overview() {
       description: range === '7days' ? 'Last 7 days' : 'Last 30 days',
       icon: TrendingUp,
       trend: stats.engagementTrend,
+      helpText: 'Formula: (likes + comments + views) / impressions * 100',
     },
     {
       title: 'Followers',

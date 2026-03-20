@@ -16,7 +16,6 @@ export class SchedulerService {
     dto: {
       libraryItemId: string
       platform: string
-      hasMusic?: boolean
       captionOverride?: string
       scheduledAt: Date
     }
@@ -90,8 +89,8 @@ export class SchedulerService {
       throw new Error('Post not found')
     }
 
-    if (post.status !== 'PENDING' && post.status !== 'NOTIFIED') {
-      throw new Error('This post cannot be cancelled. Only pending or notified posts can be cancelled.')
+    if (post.status !== 'PENDING') {
+      throw new Error('This post cannot be cancelled. Only pending posts can be cancelled.')
     }
 
     if (post.jobId) {

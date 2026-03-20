@@ -47,7 +47,6 @@ import { BillingIcon } from '@/assets/ai-icons/billing-icon'
 import { ContentLibraryIcon } from '@/assets/ai-icons/content-library-icon'
 import { ContentPlannerIcon } from '@/assets/ai-icons/content-planner-icon'
 import { ImageGeneratorIcon } from '@/assets/ai-icons/image-generator-icon'
-import { NotificationsIcon } from '@/assets/ai-icons/notifications-icon'
 import { VideoGeneratorIcon } from '@/assets/ai-icons/video-generator-icon'
 import { Logo } from '@/assets/logo'
 import { type SidebarData } from '../types'
@@ -153,11 +152,6 @@ export const sidebarData: SidebarData = {
               title: 'Appearance',
               url: '/settings/appearance',
               icon: PaletteIcon,
-            },
-            {
-              title: 'Notifications',
-              url: '/settings/notifications',
-              icon: NotificationsIcon,
             },
           ],
         },

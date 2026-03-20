@@ -6,12 +6,10 @@ const scheduledPostSchema = z.object({
   userId: z.string(),
   libraryItemId: z.string(),
   platform: z.string(),
-  hasMusic: z.boolean().default(false),
   captionOverride: z.string().nullable(),
   scheduledAt: z.string(),
-  status: z.enum(['PENDING', 'PROCESSING', 'NOTIFIED', 'DONE', 'FAILED', 'CANCELLED']),
+  status: z.enum(['PENDING', 'PROCESSING', 'DONE', 'FAILED', 'CANCELLED']),
   jobId: z.string().nullable(),
-  notifiedAt: z.string().nullable(),
   publishedAt: z.string().nullable(),
   errorMessage: z.string().nullable(),
   attemptCount: z.number(),
@@ -78,7 +76,6 @@ export async function schedulePlannerPost(
     libraryItemId: string
     platform: 'instagram'
     scheduledAt: string
-    hasMusic?: boolean
     captionOverride?: string
     timeZone?: string
   }

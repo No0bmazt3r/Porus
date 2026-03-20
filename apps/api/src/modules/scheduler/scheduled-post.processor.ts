@@ -1,9 +1,5 @@
 import type { ILibraryRepository } from '../../interfaces/library.interfaces.js'
 import type { ISchedulerRepository, ScheduledPostWithRelations } from '../../interfaces/scheduler.interfaces.js'
-import type {
-  INotificationService,
-  IPushSubscriptionRepository,
-} from '../../interfaces/notification.interfaces.js'
 import { MediaService } from '../media/media.service.js'
 import { PublishStrategyRegistry } from '../../workers/strategies/strategy.registry.js'
 
@@ -12,9 +8,7 @@ export class ScheduledPostProcessor {
     private readonly strategyRegistry: PublishStrategyRegistry,
     private readonly schedulerRepository: ISchedulerRepository,
     private readonly libraryRepository: ILibraryRepository,
-    private readonly mediaService: MediaService,
-    private readonly notificationService: INotificationService,
-    private readonly pushSubscriptionRepository: IPushSubscriptionRepository
+    private readonly mediaService: MediaService
   ) {}
 
   async processScheduledPost(
@@ -36,11 +30,6 @@ export class ScheduledPostProcessor {
 
     try {
       await this.incrementAttempt(post)
-
-      if (post.hasMusic) {
-        await this.processMusicReminderPost(post)
-        return true
-      }
 
       await this.publishAutomatically(post)
       return true
@@ -81,44 +70,6 @@ export class ScheduledPostProcessor {
   private async incrementAttempt(post: ScheduledPostWithRelations) {
     await this.schedulerRepository.update(post.id, {
       attemptCount: post.attemptCount + 1,
-    })
-  }
-
-  private async processMusicReminderPost(post: ScheduledPostWithRelations) {
-    const subscription = await this.pushSubscriptionRepository.getUserPushSubscription(post.userId)
-
-    if (!subscription) {
-      throw new Error(
-        `Push notification subscription missing for user ${post.userId}. ` +
-        'Enable notifications in settings for this same account and then reschedule this post.'
-      )
-    }
-
-    const result = await this.notificationService.sendMusicPostReminder({
-      scheduledPostId: post.id,
-      userId: post.userId,
-      platform: post.platform,
-      caption: post.captionOverride ?? post.libraryItem.caption ?? '',
-      scheduledAtIso: post.scheduledAt.toISOString(),
-      subscription,
-    })
-
-    if (result.status === 'SKIPPED') {
-      throw new Error(result.message ?? 'Notification channel is not configured')
-    }
-
-    if (result.status === 'QUEUED_RETRY') {
-      await this.schedulerRepository.update(post.id, {
-        status: 'PROCESSING',
-        errorMessage: result.message ?? 'Reminder delivery queued for retry',
-      })
-      return
-    }
-
-    await this.schedulerRepository.update(post.id, {
-      status: 'NOTIFIED',
-      notifiedAt: new Date(),
-      errorMessage: null,
     })
   }
 
