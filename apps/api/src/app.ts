@@ -24,6 +24,7 @@ import { ReliableNotificationService } from './modules/notifications/reliable-no
 import { createCloudflareNotificationAdapter } from './modules/notifications/cloudflare-worker.adapter.js'
 import { PushSubscriptionRepository } from './modules/notifications/push-subscription.repository.js'
 import { createUserPushSubscriptionRouter } from './modules/notifications/push-subscription.controller.js'
+import { createAnalyticsRouter } from './modules/analytics/analytics.controller.js'
 import { authMiddleware } from './middleware/auth.middleware.js'
 import { errorMiddleware } from './middleware/error.middleware.js'
 import { requestContextMiddleware } from './middleware/request-context.middleware.js'
@@ -161,6 +162,7 @@ export function createApp() {
     authMiddleware,
     createUserPushSubscriptionRouter(pushSubscriptionRepository, notificationAdapter)
   )
+  app.use('/v1/analytics', authMiddleware, createAnalyticsRouter(schedulerRepository, prisma))
   app.use('/v1/internal/scheduler', createInternalSchedulerRouter(scheduledPostProcessor))
 
   app.use(errorMiddleware)

@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { toast } from 'sonner'
 import {
   Select,
   SelectContent,
@@ -6,6 +7,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { Heart, TrendingUp, Users, Calendar } from 'lucide-react'
+import { getOverviewStats, type OverviewStats } from '../api/analytics.api'
 import { STATS } from '../constants'
 import { AISuggestion } from './ai-suggestion'
 import { ConnectedPlatforms } from './connected-platforms'
@@ -14,6 +17,52 @@ import { UpcomingPosts } from './upcoming-posts'
 
 export function Overview() {
   const [range, setRange] = useState<'7days' | 'monthly'>('7days')
+  const [stats, setStats] = useState<OverviewStats | null>(null)
+
+  useEffect(() => {
+    const fetchStats = async () => {
+      try {
+        const data = await getOverviewStats(range)
+        setStats(data)
+      } catch {
+        toast.error('Failed to load analytics data. Using cached data.')
+        // Fallback to empty state - avoid crash
+        setStats(null)
+      }
+    }
+
+    fetchStats()
+  }, [range])
+
+  const statsData = stats
+    ? [
+        {
+          title: 'Total Likes',
+          value: stats.totalLikes,
+          description: range === '7days' ? 'Last 7 days' : 'Last 30 days',
+          icon: Heart,
+        },
+        {
+          title: 'Engagement Rate',
+          value: stats.engagementRate,
+          description: range === '7days' ? 'Last 7 days' : 'Last 30 days',
+          icon: TrendingUp,
+          trend: stats.engagementTrend,
+        },
+        {
+          title: 'Followers Growth',
+          value: stats.followersGrowth,
+          description: range === '7days' ? 'Last 7 days' : 'Last 30 days',
+          icon: Users,
+        },
+        {
+          title: 'Scheduled Posts',
+          value: stats.scheduledPosts,
+          description: range === '7days' ? 'Next 7 days' : 'Next 30 days',
+          icon: Calendar,
+        },
+      ]
+    : STATS[range] // Fallback to hardcoded data
 
   return (
     <div className='space-y-6'>
@@ -34,7 +83,7 @@ export function Overview() {
       </div>
 
       {/* Top Stats */}
-      <TopStats data={STATS[range]} />
+      <TopStats data={statsData} />
 
       {/* Connected Platforms */}
       <ConnectedPlatforms />

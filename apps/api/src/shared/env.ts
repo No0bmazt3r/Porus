@@ -69,6 +69,8 @@ const envSchema = z.object({
   INSTAGRAM_GRAPH_API_BASE: z.string().url().default('https://graph.facebook.com/v25.0'),
   GEMINI_API_KEY: z.string().min(1).optional(),
   GEMINI_MODEL: z.string().min(1).default('gemini-2.0-flash'),
+  AI_SUGGESTIONS_API_KEY: z.string().min(1).optional(),
+  AI_SUGGESTIONS_API_URL: z.string().url().optional(),
   MINIO_ENDPOINT: z.string().min(1).default('localhost'),
   MINIO_PORT: z.coerce.number().int().positive().default(9000),
   MINIO_USE_SSL: booleanFromEnv.default(false),
