@@ -37,10 +37,11 @@ export class AnalyticsMetricsService {
     const activeConnections = connections.filter((connection) => connection.status === 'CONNECTED')
 
     for (const connection of activeConnections) {
+      const storedFollowerCount = Number(connection.followersCount ?? 0)
+
       try {
         const followerStats = await this.instagramAnalyticsService.getFollowerStats(userId, connection.igUserId)
         const liveFollowerCount = Number(followerStats.currentCount ?? 0)
-        const storedFollowerCount = Number(connection.followersCount ?? 0)
 
         if (liveFollowerCount > 0) {
           followerLiveSourceCount += 1
@@ -60,7 +61,12 @@ export class AnalyticsMetricsService {
             : 0
 
         followersGrowth += growth
+      } catch {
+        followerFallbackSourceCount += 1
+        totalFollowers += storedFollowerCount
+      }
 
+      try {
         const media = await this.instagramAnalyticsService
           .listRecentMedia(userId, connection.igUserId, 50)
           .catch(() => [])

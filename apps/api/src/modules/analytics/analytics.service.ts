@@ -66,6 +66,10 @@ export class AnalyticsService {
     )
 
     if (cached) {
+      if (cached.totalFollowers === 0) {
+        return this.refreshOverview(userId, range, includeDebug)
+      }
+
       const previous = await this.snapshotRepository.getPreviousOverview(userId, range)
       return formatOverview(
         cached,
