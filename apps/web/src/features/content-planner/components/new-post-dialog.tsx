@@ -6,6 +6,7 @@ import { Calendar } from '@/components/ui/calendar'
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
@@ -116,6 +117,7 @@ export function NewPostDialog({
       <DialogContent className='max-w-lg overflow-x-hidden'>
         <DialogHeader>
           <DialogTitle>Schedule New Post</DialogTitle>
+          <DialogDescription>Choose a library item and select a date and time to schedule your post.</DialogDescription>
         </DialogHeader>
 
         <div className='space-y-4 min-w-0'>
