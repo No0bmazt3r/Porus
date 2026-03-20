@@ -28,7 +28,6 @@ export class AnalyticsMetricsService {
     let totalLikes = 0
     let totalComments = 0
     let totalViews = 0
-    let totalReach = 0
     let totalImpressions = 0
     let totalFollowers = 0
     let followersGrowth = 0
@@ -89,7 +88,6 @@ export class AnalyticsMetricsService {
         )
 
         totalImpressions += insights.impressions.reduce((sum, value) => sum + Number(value), 0)
-        totalReach += insights.reach.reduce((sum, value) => sum + Number(value), 0)
         totalViews += insights.profileViews.reduce((sum, value) => sum + Number(value), 0)
       } catch {
         continue

@@ -68,6 +68,7 @@ enum ScheduleStatus {
   DONE
   FAILED
   CANCELLED
+  PUBLISHED
 }
 
 model InstagramConnection {
