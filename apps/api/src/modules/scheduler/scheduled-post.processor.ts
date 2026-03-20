@@ -88,7 +88,10 @@ export class ScheduledPostProcessor {
     const subscription = await this.pushSubscriptionRepository.getUserPushSubscription(post.userId)
 
     if (!subscription) {
-      throw new Error(`Push notification subscription missing. Music posts require you to enable notifications in your browser/app settings to receive the manual posting reminder.`)
+      throw new Error(
+        `Push notification subscription missing for user ${post.userId}. ` +
+        'Enable notifications in settings for this same account and then reschedule this post.'
+      )
     }
 
     const result = await this.notificationService.sendMusicPostReminder({
