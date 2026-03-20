@@ -1,6 +1,7 @@
 import { Router } from 'express'
 import { z } from 'zod'
 import { getAuthUser } from '../../middleware/auth.middleware.js'
+import { asyncHandler } from '../../middleware/async-handler.js'
 import { LibraryService } from './library.service.js'
 
 const createItemSchema = z.object({
@@ -25,7 +26,7 @@ const updateItemSchema = z.object({
 export function createLibraryRouter(service: LibraryService): Router {
   const router = Router()
 
-  router.get('/', async (req, res) => {
+  router.get('/', asyncHandler(async (req, res) => {
     const user = getAuthUser(res)
     const queryStatus = req.query.status
     const queryPlatform = req.query.platform
@@ -36,27 +37,27 @@ export function createLibraryRouter(service: LibraryService): Router {
     })
 
     res.status(200).json({ data })
-  })
+  }))
 
-  router.post('/', async (req, res) => {
+  router.post('/', asyncHandler(async (req, res) => {
     const user = getAuthUser(res)
     const payload = createItemSchema.parse(req.body)
     const data = await service.createItem(user.id, payload)
     res.status(201).json({ data })
-  })
+  }))
 
-  router.patch('/:id', async (req, res) => {
+  router.patch('/:id', asyncHandler(async (req, res) => {
     const user = getAuthUser(res)
     const payload = updateItemSchema.parse(req.body)
     const data = await service.updateItem(req.params.id, user.id, payload)
     res.status(200).json({ data })
-  })
+  }))
 
-  router.delete('/:id', async (req, res) => {
+  router.delete('/:id', asyncHandler(async (req, res) => {
     const user = getAuthUser(res)
     await service.deleteItem(req.params.id, user.id)
     res.status(204).send()
-  })
+  }))
 
   return router
 }

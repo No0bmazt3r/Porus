@@ -78,7 +78,7 @@ export class LibraryService {
     }
 
     if (item.status === 'SCHEDULED') {
-      throw new Error('Cannot delete a scheduled item')
+      throw new Error('Cannot delete a scheduled item. Please cancel the scheduled post first.')
     }
 
     await this.repository.delete(id)

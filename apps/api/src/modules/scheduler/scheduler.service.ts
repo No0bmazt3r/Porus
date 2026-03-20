@@ -90,8 +90,8 @@ export class SchedulerService {
       throw new Error('Post not found')
     }
 
-    if (post.status !== 'PENDING') {
-      throw new Error('Only PENDING posts can be cancelled')
+    if (post.status !== 'PENDING' && post.status !== 'NOTIFIED') {
+      throw new Error('This post cannot be cancelled. Only pending or notified posts can be cancelled.')
     }
 
     if (post.jobId) {
