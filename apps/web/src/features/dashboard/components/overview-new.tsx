@@ -9,7 +9,7 @@ import {
 import { Heart, TrendingUp, Users, Calendar } from 'lucide-react'
 import { toast } from 'sonner'
 import { useAuthStore } from '@/stores/auth-store'
-import { getOverviewStats, type OverviewStats } from '../api/analytics-api'
+import { getOverviewStats, type OverviewStats } from '../api/analytics.api'
 import { STATS } from '../constants'
 import { AISuggestion } from './ai-suggestion'
 import { ConnectedPlatforms } from './connected-platforms'
@@ -21,12 +21,11 @@ export function Overview() {
   const [stats, setStats] = useState<OverviewStats | null>(null)
   const { auth } = useAuthStore()
   const userId = auth.user?.accountNo ?? 'ACC001'
-  const plan: 'free' | 'pro' | 'enterprise' = 'free'
 
   useEffect(() => {
     const fetchStats = async () => {
       try {
-        const data = await getOverviewStats(userId, plan, range)
+        const data = await getOverviewStats(range)
         setStats(data)
       } catch {
         toast.error('Failed to load analytics data')
@@ -34,7 +33,7 @@ export function Overview() {
     }
 
     fetchStats()
-  }, [range, userId, plan])
+  }, [range, userId])
 
   const statsData = stats
     ? [

@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
+import { Calendar } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { getUpcomingPosts, type UpcomingPost } from '../api/analytics.api'
-import { UPCOMING_POSTS } from '../constants'
 
 const PLATFORM_COLORS: Record<string, string> = {
   Instagram: 'bg-pink-500',
@@ -16,6 +16,7 @@ const PLATFORM_COLORS: Record<string, string> = {
 
 export function UpcomingPosts() {
   const [posts, setPosts] = useState<UpcomingPost[]>([])
+  const [hasFetched, setHasFetched] = useState(false)
 
   useEffect(() => {
     const fetchPosts = async () => {
@@ -24,27 +25,17 @@ export function UpcomingPosts() {
         setPosts(data)
       } catch {
         toast.error('Failed to load upcoming posts.')
-        // Fallback to empty array to avoid crash
         setPosts([])
+      } finally {
+        setHasFetched(true)
       }
     }
 
     fetchPosts()
   }, [])
 
-  // Use fetched posts or fallback to hardcoded data
-  const displayPosts =
-    posts.length > 0
-      ? posts.map((post) => ({
-          id: post.id,
-          title: post.title,
-          platform: post.platform,
-          date: post.scheduledAt, // Map scheduledAt to date
-        }))
-      : UPCOMING_POSTS.map((post, index) => ({
-          id: `fallback-${index}`, // Fallback data doesn't have ID
-          ...post,
-        }))
+  // If we haven't fetched yet, show nothing or a skeleton (optional)
+  if (!hasFetched) return null
 
   return (
     <Card className='shadow-none'>
@@ -55,25 +46,37 @@ export function UpcomingPosts() {
       </CardHeader>
       <CardContent>
         <div className='relative no-scrollbar h-[300px] overflow-y-auto [mask-image:linear-gradient(to_bottom,black_92%,transparent)] pr-1'>
-          <div className='space-y-3 pb-8'>
-            {displayPosts.map((post) => {
-              const platformColor = PLATFORM_COLORS[post.platform] || 'bg-gray-500'
-              return (
-                <div
-                  key={post.id}
-                  className='flex items-center gap-4 rounded-lg border bg-card p-4 transition-all hover:shadow-sm'
-                >
-                  <div className={cn('h-12 w-1 rounded-full', platformColor)} />
-                  <div className='flex min-w-0 flex-col gap-0.5'>
-                    <h4 className='truncate text-sm font-bold'>{post.title}</h4>
-                    <p className='text-xs text-muted-foreground'>
-                      {post.date || 'No date'} • {post.platform}
-                    </p>
+          {posts.length === 0 ? (
+            <div className='flex h-full flex-col items-center justify-center space-y-2 pb-8 text-center'>
+              <div className='rounded-full bg-muted p-3'>
+                <Calendar className='size-6 text-muted-foreground' />
+              </div>
+              <p className='text-sm font-medium'>No posts scheduled yet</p>
+              <p className='text-xs text-muted-foreground'>
+                Your upcoming posts will appear here.
+              </p>
+            </div>
+          ) : (
+            <div className='space-y-3 pb-8'>
+              {posts.map((post) => {
+                const platformColor = PLATFORM_COLORS[post.platform] || 'bg-gray-500'
+                return (
+                  <div
+                    key={post.id}
+                    className='flex items-center gap-4 rounded-lg border bg-card p-4 transition-all hover:shadow-sm'
+                  >
+                    <div className={cn('h-12 w-1 rounded-full', platformColor)} />
+                    <div className='flex min-w-0 flex-col gap-0.5'>
+                      <h4 className='truncate text-sm font-bold'>{post.title}</h4>
+                      <p className='text-xs text-muted-foreground'>
+                        {post.date} • {post.platform}
+                      </p>
+                    </div>
                   </div>
-                </div>
-              )
-            })}
-          </div>
+                )
+              })}
+            </div>
+          )}
         </div>
       </CardContent>
     </Card>

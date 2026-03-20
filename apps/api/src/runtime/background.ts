@@ -11,6 +11,11 @@ import { NotificationRepository } from '../modules/notifications/notification.re
 import { ReliableNotificationService } from '../modules/notifications/reliable-notification.service.js'
 import { createCloudflareNotificationAdapter } from '../modules/notifications/cloudflare-worker.adapter.js'
 import { PushSubscriptionRepository } from '../modules/notifications/push-subscription.repository.js'
+import { scheduleAnalyticsRefreshJob } from '../modules/analytics/analytics-refresh.job.js'
+import { AnalyticsService } from '../modules/analytics/analytics.service.js'
+import { InstagramAnalyticsService } from '../modules/instagram/instagram-analytics.service.js'
+import { InstagramClient } from '../modules/instagram/instagram.client.js'
+import { InstagramRepository } from '../modules/instagram/instagram.repository.js'
 import { createInstagramBackgroundJobs } from '../modules/instagram/instagram.module.js'
 import { PublishWorker } from '../workers/publish.worker.js'
 import { InstagramPublishStrategy } from '../workers/strategies/instagram.strategy.js'
@@ -85,8 +90,19 @@ export function startCronProcess() {
 
   const statusSyncJob = scheduleStatusSyncJob()
   const quotaCheckJob = scheduleQuotaCheckJob()
+  const instagramAnalyticsService = new InstagramAnalyticsService(
+    new InstagramRepository(),
+    new InstagramClient()
+  )
+  const analyticsService = new AnalyticsService(prisma, instagramAnalyticsService)
+  const analyticsRefreshJob = scheduleAnalyticsRefreshJob(analyticsService)
 
-  const jobs: Stoppable[] = [...createInstagramBackgroundJobs(), statusSyncJob, quotaCheckJob]
+  const jobs: Stoppable[] = [
+    ...createInstagramBackgroundJobs(),
+    statusSyncJob,
+    quotaCheckJob,
+    analyticsRefreshJob,
+  ]
 
   // Retry pending notifications every 30 seconds
   const notificationRetryJob = cron.schedule('*/30 * * * * *', async () => {

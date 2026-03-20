@@ -7,67 +7,95 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { Badge } from '@/components/ui/badge'
 import { Heart, TrendingUp, Users, Calendar } from 'lucide-react'
+import { useAuthStore } from '@/stores/auth-store'
 import { getOverviewStats, type OverviewStats } from '../api/analytics.api'
-import { STATS } from '../constants'
 import { AISuggestion } from './ai-suggestion'
 import { ConnectedPlatforms } from './connected-platforms'
 import { TopStats } from './top-stats'
 import { UpcomingPosts } from './upcoming-posts'
 
+function formatLastUpdated(isoDate?: string) {
+  if (!isoDate) {
+    return 'Not synced'
+  }
+
+  const parsed = new Date(isoDate)
+  if (Number.isNaN(parsed.getTime())) {
+    return 'Not synced'
+  }
+
+  return parsed.toLocaleString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  })
+}
+
 export function Overview() {
   const [range, setRange] = useState<'7days' | 'monthly'>('7days')
-  const [stats, setStats] = useState<OverviewStats | null>(null)
+  const [stats, setStats] = useState<OverviewStats>({
+    totalLikes: '0',
+    engagementRate: '0%',
+    engagementTrend: '0%',
+    followersGrowth: '+0',
+    scheduledPosts: '0',
+  })
+  const user = useAuthStore((state) => state.auth.user)
 
   useEffect(() => {
+    if (!user) return
+
     const fetchStats = async () => {
       try {
         const data = await getOverviewStats(range)
         setStats(data)
       } catch {
-        toast.error('Failed to load analytics data. Using cached data.')
-        // Fallback to empty state - avoid crash
-        setStats(null)
+        toast.error('Failed to load analytics data.')
       }
     }
 
     fetchStats()
-  }, [range])
+  }, [range, user])
 
-  const statsData = stats
-    ? [
-        {
-          title: 'Total Likes',
-          value: stats.totalLikes,
-          description: range === '7days' ? 'Last 7 days' : 'Last 30 days',
-          icon: Heart,
-        },
-        {
-          title: 'Engagement Rate',
-          value: stats.engagementRate,
-          description: range === '7days' ? 'Last 7 days' : 'Last 30 days',
-          icon: TrendingUp,
-          trend: stats.engagementTrend,
-        },
-        {
-          title: 'Followers Growth',
-          value: stats.followersGrowth,
-          description: range === '7days' ? 'Last 7 days' : 'Last 30 days',
-          icon: Users,
-        },
-        {
-          title: 'Scheduled Posts',
-          value: stats.scheduledPosts,
-          description: range === '7days' ? 'Next 7 days' : 'Next 30 days',
-          icon: Calendar,
-        },
-      ]
-    : STATS[range] // Fallback to hardcoded data
+  const statsData = [
+    {
+      title: 'Total Likes',
+      value: stats.totalLikes,
+      description: range === '7days' ? 'Last 7 days' : 'Last 30 days',
+      icon: Heart,
+    },
+    {
+      title: 'Engagement Rate',
+      value: stats.engagementRate,
+      description: range === '7days' ? 'Last 7 days' : 'Last 30 days',
+      icon: TrendingUp,
+      trend: stats.engagementTrend,
+    },
+    {
+      title: 'Followers',
+      value: stats.totalFollowers ?? '0',
+      description: 'Current total',
+      icon: Users,
+      trend: stats.followersGrowth,
+    },
+    {
+      title: 'Scheduled Posts',
+      value: stats.scheduledPosts,
+      description: range === '7days' ? 'Next 7 days' : 'Next 30 days',
+      icon: Calendar,
+    },
+  ]
 
   return (
     <div className='space-y-6'>
       <div className='flex items-center justify-between'>
-        <h2 className='text-lg font-bold tracking-tight'>Overview</h2>
+        <div className='flex items-center gap-2'>
+          <h2 className='text-lg font-bold tracking-tight'>Overview</h2>
+          <Badge variant='outline'>Updated {formatLastUpdated(stats.lastUpdated)}</Badge>
+        </div>
         <Select
           value={range}
           onValueChange={(value: '7days' | 'monthly') => setRange(value)}

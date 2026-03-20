@@ -4,16 +4,17 @@ export interface OverviewStats {
   totalLikes: string
   engagementRate: string
   engagementTrend: string
+  totalFollowers?: string
   followersGrowth: string
   scheduledPosts: string
+  lastUpdated?: string
 }
 
 export interface UpcomingPost {
   id: string
   title: string
   platform: string
-  scheduledAt: string
-  imageUrl?: string
+  date: string
 }
 
 export async function getOverviewStats(range: '7days' | 'monthly'): Promise<OverviewStats> {

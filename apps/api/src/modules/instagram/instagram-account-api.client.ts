@@ -65,6 +65,8 @@ export class InstagramAccountApiClient {
     return response.data.data as Array<{
       id: string
       media_type: 'IMAGE' | 'VIDEO' | 'REELS' | 'CAROUSEL_ALBUM'
+      timestamp?: string
+      permalink?: string
       like_count?: number
       comments_count?: number
     }>

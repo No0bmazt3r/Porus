@@ -2,12 +2,17 @@ import { InstagramClient } from './instagram.client.js'
 import { InstagramConnectionManagementService } from './instagram-connection-management.service.js'
 import { InstagramInsightsService } from './instagram-insights.service.js'
 import { InstagramRepository } from './instagram.repository.js'
+import { resolveAccessContext } from './instagram-access.js'
 
 export class InstagramAnalyticsService {
   private readonly insightsService: InstagramInsightsService
   private readonly connectionManagementService: InstagramConnectionManagementService
+  private readonly repository: InstagramRepository
+  private readonly client: InstagramClient
 
   constructor(repository: InstagramRepository, client: InstagramClient) {
+    this.repository = repository
+    this.client = client
     this.insightsService = new InstagramInsightsService(repository, client)
     this.connectionManagementService = new InstagramConnectionManagementService(repository, client)
   }
@@ -44,5 +49,14 @@ export class InstagramAnalyticsService {
 
   async setPrimaryConnection(userId: string, igUserId: string) {
     return this.connectionManagementService.setPrimaryConnection(userId, igUserId)
+  }
+
+  async listRawConnections(userId: string) {
+    return this.repository.listConnections(userId)
+  }
+
+  async listRecentMedia(userId: string, igUserId: string, limit = 20) {
+    const { connection, accessToken } = await resolveAccessContext(this.repository, userId, igUserId)
+    return this.client.listRecentMedia(connection.igUserId, accessToken, limit)
   }
 }

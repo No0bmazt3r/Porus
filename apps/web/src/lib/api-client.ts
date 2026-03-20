@@ -9,17 +9,19 @@ export const apiClient = axios.create({
   },
 })
 
-// Add a request interceptor to include the user ID and plan from the auth store
 apiClient.interceptors.request.use((config) => {
   const { auth } = useAuthStore.getState()
   const user = auth.user
 
   if (user) {
     config.headers['x-user-id'] = user.accountNo
-    // Default to 'free' if plan is not explicitly in user object, 
-    // or handle based on your application's plan logic
-    config.headers['x-user-plan'] = 'free' 
+    config.headers['x-user-plan'] = 'free'
   }
 
   return config
 })
+
+apiClient.interceptors.response.use(
+  (response) => response,
+  (error) => Promise.reject(error)
+)
