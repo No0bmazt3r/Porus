@@ -56,7 +56,7 @@ export class InstagramAccountApiClient {
   async listRecentMedia(igUserId: string, accessToken: string, limit = 20) {
     const response = await axios.get(`${GRAPH_API}/${igUserId}/media`, {
       params: {
-        fields: 'id,media_type,timestamp,permalink,like_count,comments_count',
+        fields: 'id,media_type,timestamp,permalink,like_count,comments_count,media_url,thumbnail_url',
         limit,
         access_token: accessToken,
       },
@@ -69,6 +69,8 @@ export class InstagramAccountApiClient {
       permalink?: string
       like_count?: number
       comments_count?: number
+      media_url?: string
+      thumbnail_url?: string
     }>
   }
 

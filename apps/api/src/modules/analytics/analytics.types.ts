@@ -1,5 +1,9 @@
 export type AnalyticsRange = '7days' | 'monthly'
 
+export type AnalyticsPlan = 'free' | 'pro' | 'enterprise'
+
+export type AnalyticsPlatform = 'all' | 'instagram' | 'tiktok' | 'linkedin' | 'twitter' | 'facebook' | 'youtube'
+
 export type FollowerSource = 'live' | 'fallback' | 'mixed' | 'none'
 
 export type AnalyticsOverviewMetrics = {
@@ -44,4 +48,29 @@ export type UpcomingPostDto = {
   title: string
   date: string
   platform: string
+}
+
+export type AnalyticsTopPostDto = {
+  id: string
+  title: string
+  platform: AnalyticsPlatform
+  platformLabel: string
+  thumbnailUrl?: string
+  mediaCount?: number
+  likeCount: number
+  commentCount: number
+  viewCount: number
+  interactionCount: number
+  engagementRate: number
+  permalink?: string
+  postedAt: string
+}
+
+export type AnalyticsPerformancePointDto = {
+  date: string
+  label: string
+  likes: number
+  comments: number
+  followers: number
+  engagement: number
 }

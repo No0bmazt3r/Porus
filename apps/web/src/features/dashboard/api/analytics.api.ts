@@ -49,6 +49,40 @@ export interface AIInsightsSummary {
   engagementTrend: string
 }
 
+export type AnalyticsPlatform =
+  | 'all'
+  | 'instagram'
+  | 'tiktok'
+  | 'linkedin'
+  | 'twitter'
+  | 'facebook'
+  | 'youtube'
+
+export interface TopPost {
+  id: string
+  title: string
+  platform: AnalyticsPlatform
+  platformLabel: string
+  thumbnailUrl?: string
+  mediaCount?: number
+  likeCount: number
+  commentCount: number
+  viewCount: number
+  interactionCount: number
+  engagementRate: number
+  permalink?: string
+  postedAt: string
+}
+
+export interface PerformancePoint {
+  date: string
+  label: string
+  likes: number
+  comments: number
+  followers: number
+  engagement: number
+}
+
 export async function getInsightsSummary(
   userId: string,
   plan: UserPlan,
@@ -62,4 +96,44 @@ export async function getInsightsSummary(
     },
   })
   return response.data
+}
+
+export async function getTopPosts(
+  userId: string,
+  plan: UserPlan,
+  range: '7days' | 'monthly',
+  platform: AnalyticsPlatform = 'all'
+): Promise<TopPost[]> {
+  const response = await apiClient.get(`/v1/analytics/top-posts`, {
+    params: {
+      range,
+      platform,
+    },
+    headers: {
+      'x-user-id': userId,
+      'x-user-plan': plan,
+    },
+  })
+
+  return response.data.data
+}
+
+export async function getPerformanceSeries(
+  userId: string,
+  plan: UserPlan,
+  range: '7days' | 'monthly',
+  platform: AnalyticsPlatform = 'all'
+): Promise<PerformancePoint[]> {
+  const response = await apiClient.get(`/v1/analytics/performance`, {
+    params: {
+      range,
+      platform,
+    },
+    headers: {
+      'x-user-id': userId,
+      'x-user-plan': plan,
+    },
+  })
+
+  return response.data.data
 }

@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { toast } from 'sonner'
 import { Heart, Users, TrendingUp, Layout } from 'lucide-react'
 import {
   Area,
@@ -19,16 +20,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-
-const data = [
-  { name: 'Feb 1', likes: 420, followers: 200, engagement: 520 },
-  { name: 'Feb 5', likes: 380, followers: 250, engagement: 480 },
-  { name: 'Feb 10', likes: 520, followers: 310, engagement: 610 },
-  { name: 'Feb 15', likes: 490, followers: 380, engagement: 590 },
-  { name: 'Feb 20', likes: 620, followers: 450, engagement: 720 },
-  { name: 'Feb 25', likes: 580, followers: 520, engagement: 680 },
-  { name: 'Feb 28', likes: 650, followers: 600, engagement: 750 },
-]
+import { useIntegrationsCatalog } from '@/features/settings/integrations/hooks/use-integrations-catalog'
+import { useAuthStore } from '@/stores/auth-store'
+import {
+  getPerformanceSeries,
+  type AnalyticsPlatform,
+  type PerformancePoint,
+} from '../api/analytics.api'
 
 const metrics = [
   {
@@ -67,6 +65,49 @@ const metrics = [
 
 export function PerformanceChart() {
   const [activeMetric, setActiveMetric] = useState('all')
+  const [platform, setPlatform] = useState<AnalyticsPlatform>('all')
+  const [range, setRange] = useState<'7days' | 'monthly'>('7days')
+  const [series, setSeries] = useState<PerformancePoint[]>([])
+  const [isLoading, setIsLoading] = useState(false)
+  const { apps } = useIntegrationsCatalog()
+  const user = useAuthStore((state) => state.auth.user)
+  const userId = user?.accountNo ?? 'ACC001'
+  const plan: 'free' | 'pro' | 'enterprise' = 'free'
+
+  const connectedPlatforms = Array.from(
+    new Set(
+      apps
+        .filter((app) => app.connected)
+        .map((app) => (app.slug ?? app.name).toLowerCase())
+    )
+  )
+
+  useEffect(() => {
+    const fetchSeries = async () => {
+      try {
+        setIsLoading(true)
+        const data = await getPerformanceSeries(userId, plan, range, platform)
+        setSeries(data)
+      } catch {
+        toast.error('Failed to load performance analytics.')
+        setSeries([])
+      } finally {
+        setIsLoading(false)
+      }
+    }
+
+    fetchSeries()
+  }, [userId, plan, range, platform])
+
+  const chartData = useMemo(
+    () => series.map((point) => ({
+      name: point.label,
+      likes: point.likes,
+      followers: point.followers,
+      engagement: point.engagement,
+    })),
+    [series]
+  )
 
   const currentMetric = metrics.find((m) => m.id === activeMetric) || metrics[1]
 
@@ -78,16 +119,23 @@ export function PerformanceChart() {
             <span className='text-xs font-medium tracking-wider text-muted-foreground uppercase'>
               Platform:
             </span>
-            <Select defaultValue='all'>
+            <Select value={platform} onValueChange={(value) => setPlatform(value as AnalyticsPlatform)}>
               <SelectTrigger className='h-8 w-[140px] text-xs'>
                 <SelectValue placeholder='Select platform' />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value='all'>All Platforms</SelectItem>
-                <SelectItem value='instagram'>Instagram</SelectItem>
-                <SelectItem value='tiktok'>TikTok</SelectItem>
-                <SelectItem value='twitter'>Twitter</SelectItem>
-                <SelectItem value='linkedin'>LinkedIn</SelectItem>
+                {connectedPlatforms.map((platform) => (
+                  <SelectItem key={platform} value={platform}>
+                    {platform === 'tiktok'
+                      ? 'TikTok'
+                      : platform === 'linkedin'
+                        ? 'LinkedIn'
+                        : platform === 'youtube'
+                          ? 'YouTube'
+                          : platform.charAt(0).toUpperCase() + platform.slice(1)}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>
@@ -95,20 +143,31 @@ export function PerformanceChart() {
             <span className='text-xs font-medium tracking-wider text-muted-foreground uppercase'>
               Range:
             </span>
-            <Select defaultValue='7days'>
+            <Select value={range} onValueChange={(value) => setRange(value as '7days' | 'monthly')}>
               <SelectTrigger className='h-8 w-[140px] text-xs'>
                 <SelectValue placeholder='Select range' />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value='7days'>Last 7 days</SelectItem>
-                <SelectItem value='30days'>Last 30 days</SelectItem>
-                <SelectItem value='90days'>Last 90 days</SelectItem>
+                <SelectItem value='monthly'>Last 30 days</SelectItem>
               </SelectContent>
             </Select>
           </div>
         </div>
       </CardHeader>
       <CardContent>
+        {isLoading ? (
+          <div className='mb-6 rounded-lg border border-dashed p-6 text-sm text-muted-foreground'>
+            Loading performance analytics...
+          </div>
+        ) : null}
+
+        {!isLoading && chartData.length === 0 ? (
+          <div className='mb-6 rounded-lg border border-dashed p-6 text-sm text-muted-foreground'>
+            No performance data available for the selected platform and range.
+          </div>
+        ) : null}
+
         <div className='mb-6 flex flex-wrap gap-2'>
           {metrics.map((m) => (
             <Button
@@ -129,10 +188,14 @@ export function PerformanceChart() {
           ))}
         </div>
 
+        <p className='mb-4 text-xs text-muted-foreground'>
+          Engagement uses (likes + comments + reach) / impressions * 100.
+        </p>
+
         <div className='h-[350px] w-full'>
           <ResponsiveContainer width='100%' height='100%'>
             <AreaChart
-              data={data}
+              data={chartData}
               margin={{ top: 5, right: 5, left: 0, bottom: 5 }}
             >
               <defs>

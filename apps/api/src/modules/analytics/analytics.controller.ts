@@ -8,6 +8,14 @@ import { env } from '../../shared/env.js'
 import type { PrismaClient } from '@prisma/client'
 
 const analyticsRangeSchema = z.enum(['7days', 'monthly'])
+const analyticsTopPostsQuerySchema = z.object({
+  range: z.enum(['7days', 'monthly']).default('monthly'),
+  platform: z.enum(['all', 'instagram', 'tiktok', 'linkedin', 'twitter', 'facebook', 'youtube']).default('all'),
+})
+const analyticsPerformanceQuerySchema = z.object({
+  range: z.enum(['7days', 'monthly']).default('7days'),
+  platform: z.enum(['all', 'instagram', 'tiktok', 'linkedin', 'twitter', 'facebook', 'youtube']).default('all'),
+})
 
 function getDebugAllowlist() {
   return (env.ANALYTICS_DEBUG_USER_IDS ?? '')
@@ -30,7 +38,23 @@ export function createAnalyticsRouter(analyticsService: AnalyticsService, prisma
     const range = analyticsRangeSchema.parse(req.params.range)
     const debugRequested = req.query.debug === '1' || req.query.debug === 'true'
     const includeDebug = debugRequested && debugAllowlist.has(user.id)
-    const data = await analyticsService.getOverview(user.id, range, includeDebug)
+    const data = await analyticsService.getOverview(user.id, range, user.plan, includeDebug)
+
+    res.status(200).json({ data })
+  }))
+
+  router.get('/top-posts', asyncHandler(async (req, res) => {
+    const user = getAuthUser(res)
+    const parsedQuery = analyticsTopPostsQuerySchema.parse(req.query)
+    const data = await analyticsService.getTopPosts(user.id, parsedQuery.range, parsedQuery.platform)
+
+    res.status(200).json({ data })
+  }))
+
+  router.get('/performance', asyncHandler(async (req, res) => {
+    const user = getAuthUser(res)
+    const parsedQuery = analyticsPerformanceQuerySchema.parse(req.query)
+    const data = await analyticsService.getPerformance(user.id, parsedQuery.range, parsedQuery.platform)
 
     res.status(200).json({ data })
   }))
