@@ -9,6 +9,7 @@
  * Sub-pages:
  *   - Profile (/settings) - User profile and account settings
  *   - Appearance (/settings/appearance) - Theme, layout, font settings
+ *   - Notifications (/settings/notifications) - Notification preferences
  *
  * To add a new settings section:
  *   1. Create folder in `features/settings/your-section/`
@@ -18,7 +19,7 @@
  * ============================================================================
  */
 import { Outlet } from '@tanstack/react-router'
-import { Palette, UserCog, Package, CreditCard } from 'lucide-react'
+import { Bell, Palette, UserCog, Package, CreditCard } from 'lucide-react'
 import { Separator } from '@/components/ui/separator'
 import { Header } from '@/components/layout/header'
 import { Main } from '@/components/layout/main'
@@ -47,6 +48,11 @@ const sidebarNavItems = [
     title: 'Appearance',
     href: '/settings/appearance',
     icon: <Palette size={18} />,
+  },
+  {
+    title: 'Notifications',
+    href: '/settings/notifications',
+    icon: <Bell size={18} />,
   },
 ]
 
