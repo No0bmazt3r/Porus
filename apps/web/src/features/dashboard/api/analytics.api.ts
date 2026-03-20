@@ -42,3 +42,24 @@ export async function getUpcomingPosts(userId: string, plan: UserPlan): Promise<
   })
   return response.data.data
 }
+
+export interface AIInsightsSummary {
+  topRecommendation: string
+  bestPostingTime: string
+  engagementTrend: string
+}
+
+export async function getInsightsSummary(
+  userId: string,
+  plan: UserPlan,
+  range: '7days' | '30days' = '7days'
+): Promise<{ data: AIInsightsSummary; confidence: number }> {
+  const response = await apiClient.get(`/v1/analytics/insights/${range}/summary`, {
+    params: { plan },
+    headers: {
+      'x-user-id': userId,
+      'x-user-plan': plan,
+    },
+  })
+  return response.data
+}

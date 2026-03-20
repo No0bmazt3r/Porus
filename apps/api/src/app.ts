@@ -146,7 +146,7 @@ export function createApp() {
   app.use(
     '/v1/analytics',
     authMiddleware,
-    createAnalyticsRouter(analyticsService)
+    createAnalyticsRouter(analyticsService, prisma)
   )
   app.use('/v1/internal/scheduler', createInternalSchedulerRouter(scheduledPostProcessor))
 

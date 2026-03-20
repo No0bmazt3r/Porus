@@ -197,3 +197,20 @@ model ScheduledPost {
   @@index([userId, status, scheduledAt])
   @@map("scheduled_posts")
 }
+
+model AnalyticsInsightSnapshot {
+  id        String   @id @default(cuid())
+  userId    String
+  period    String   @db.VarChar(20) // '7days' or '30days'
+  plan      String   @db.VarChar(50) // 'free', 'pro', 'business'
+  insights  Json // Full AIInsights object
+  confidence Int
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, period, plan])
+  @@index([userId, expiresAt])
+  @@index([expiresAt]) // For cleanup jobs
+  @@map("analytics_insight_snapshots")
+}

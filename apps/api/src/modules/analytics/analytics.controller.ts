@@ -3,7 +3,9 @@ import { z } from 'zod'
 import { getAuthUser } from '../../middleware/auth.middleware.js'
 import { asyncHandler } from '../../middleware/async-handler.js'
 import { AnalyticsService } from './analytics.service.js'
+import { AnalyticsInsightsController } from './analytics.insights.controller.js'
 import { env } from '../../shared/env.js'
+import type { PrismaClient } from '@prisma/client'
 
 const analyticsRangeSchema = z.enum(['7days', 'monthly'])
 
@@ -14,9 +16,14 @@ function getDebugAllowlist() {
     .filter((value) => value.length > 0)
 }
 
-export function createAnalyticsRouter(analyticsService: AnalyticsService): Router {
+export function createAnalyticsRouter(analyticsService: AnalyticsService, prisma?: PrismaClient): Router {
   const router = Router()
   const debugAllowlist = new Set(getDebugAllowlist())
+  let insightsController: AnalyticsInsightsController | null = null
+
+  if (prisma) {
+    insightsController = new AnalyticsInsightsController(prisma, analyticsService.getMetricsService())
+  }
 
   router.get('/overview/:range', asyncHandler(async (req, res) => {
     const user = getAuthUser(res)
@@ -34,6 +41,22 @@ export function createAnalyticsRouter(analyticsService: AnalyticsService): Route
 
     res.status(200).json({ data: upcomingPosts })
   }))
+
+  // AI Insights endpoints
+  if (insightsController) {
+    router.get('/insights/:range', asyncHandler(async (req, res) => {
+      const user = getAuthUser(res)
+      // Add user ID to request headers for controller to use
+      req.headers['x-user-id'] = user.id
+      await insightsController!.getInsights(req, res)
+    }))
+
+    router.get('/insights/:range/summary', asyncHandler(async (req, res) => {
+      const user = getAuthUser(res)
+      req.headers['x-user-id'] = user.id
+      await insightsController!.getInsightsSummary(req, res)
+    }))
+  }
 
   return router
 }

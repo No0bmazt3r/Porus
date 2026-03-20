@@ -183,4 +183,8 @@ export class AnalyticsService {
       processedUsers: userIds.length,
     }
   }
+
+  getMetricsService(): AnalyticsMetricsService {
+    return this.metricsService
+  }
 }
