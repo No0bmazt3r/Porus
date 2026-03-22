@@ -137,7 +137,7 @@ export class AnalyticsService {
       return 3
     }
 
-    return Math.max(env.ANALYTICS_SNAPSHOT_TTL_HOURS, 6)
+    return 6
   }
 
   async getOverview(

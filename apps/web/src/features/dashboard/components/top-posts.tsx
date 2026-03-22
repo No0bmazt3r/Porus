@@ -9,8 +9,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { analyticsDataMode } from '@/config/analytics-data-mode'
 import { IntegrationIcon } from '@/features/settings/integrations/integration-icon'
 import { useIntegrationsCatalog } from '@/features/settings/integrations/hooks/use-integrations-catalog'
+import { resolveUserPlan } from '@/lib/user-plan'
 import { useAuthStore } from '@/stores/auth-store'
 import {
   getTopPosts,
@@ -57,7 +59,7 @@ export function TopPosts() {
   const [range] = useState<'7days' | 'monthly'>('7days')
   const user = useAuthStore((state) => state.auth.user)
   const userId = user?.accountNo ?? 'ACC001'
-  const plan: 'free' | 'pro' | 'enterprise' = 'free'
+  const plan = resolveUserPlan(user)
   const { apps } = useIntegrationsCatalog()
 
   const platformOptions = useMemo<AnalyticsPlatform[]>(() => {
@@ -73,6 +75,24 @@ export function TopPosts() {
   useEffect(() => {
     const fetchTopPosts = async () => {
       try {
+        if (!analyticsDataMode.topPostsLive) {
+          setTopPosts([
+            {
+              id: 'mock-top-1',
+              title: 'Instagram product carousel',
+              platform: 'instagram',
+              platformLabel: 'Instagram',
+              likeCount: 45,
+              commentCount: 12,
+              viewCount: 0,
+              interactionCount: 57,
+              engagementRate: 8.3,
+              postedAt: new Date().toISOString(),
+            },
+          ])
+          return
+        }
+
         const data = await getTopPosts(userId, plan, range, platform)
         setTopPosts(data)
       } catch {

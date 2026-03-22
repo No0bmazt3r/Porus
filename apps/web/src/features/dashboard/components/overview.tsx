@@ -8,7 +8,9 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Badge } from '@/components/ui/badge'
+import { analyticsDataMode } from '@/config/analytics-data-mode'
 import { Heart, TrendingUp, Users, Calendar } from 'lucide-react'
+import { resolveUserPlan } from '@/lib/user-plan'
 import { useAuthStore } from '@/stores/auth-store'
 import { getOverviewStats, type OverviewStats } from '../api/analytics.api'
 import { AISuggestion } from './ai-suggestion'
@@ -45,11 +47,24 @@ export function Overview() {
   })
   const user = useAuthStore((state) => state.auth.user)
   const userId = user?.accountNo ?? 'ACC001'
-  const plan: 'free' | 'pro' | 'enterprise' = 'free'
+  const plan = resolveUserPlan(user)
 
   useEffect(() => {
     const fetchStats = async () => {
       try {
+        if (!analyticsDataMode.overviewLive) {
+          setStats({
+            totalLikes: range === '7days' ? '12,458' : '52,140',
+            engagementRate: range === '7days' ? '7.4%' : '8.2%',
+            engagementTrend: range === '7days' ? '+7%' : '+12%',
+            totalFollowers: range === '7days' ? '24,810' : '24,810',
+            followersGrowth: range === '7days' ? '+2,350' : '+9,820',
+            scheduledPosts: range === '7days' ? '8' : '24',
+            lastUpdated: new Date().toISOString(),
+          })
+          return
+        }
+
         const data = await getOverviewStats(userId, plan, range)
         setStats(data)
       } catch {

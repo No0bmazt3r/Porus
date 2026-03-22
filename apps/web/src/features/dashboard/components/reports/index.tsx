@@ -1,12 +1,17 @@
+import { useQuery } from '@tanstack/react-query'
 import {
   Calendar,
   Download,
   FileText,
+  Loader,
   Sparkles,
   TrendingUp,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { analyticsDataMode } from '@/config/analytics-data-mode'
+import { resolveUserPlan } from '@/lib/user-plan'
+import { useAuthStore } from '@/stores/auth-store'
 import {
   Select,
   SelectContent,
@@ -14,8 +19,35 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { getInsightsSummary, type AIInsightsSummary } from '../../api/analytics.api'
 
 export function Reports() {
+  const user = useAuthStore((state) => state.auth.user)
+  const plan = resolveUserPlan(user)
+
+  const { data: summaryData, isLoading: isSummaryLoading } = useQuery<{
+    data: AIInsightsSummary
+    confidence: number
+  }>({
+    queryKey: ['analytics', 'reports-ai-summary', user?.accountNo, plan],
+    enabled: !!user?.accountNo,
+    queryFn: async () => {
+      if (!user?.accountNo || !analyticsDataMode.reportsLive) {
+        return {
+          data: {
+            topRecommendation: 'This month, your engagement increased by 12% compared to last month.',
+            bestPostingTime: '8:00 PM',
+            engagementTrend: 'Your best post type was product showcase content, with an average engagement rate of 8.3%.',
+          },
+          confidence: 84,
+        }
+      }
+
+      return getInsightsSummary(user.accountNo, plan, '7days')
+    },
+    staleTime: 5 * 60 * 1000,
+  })
+
   return (
     <div className='space-y-6'>
       {/* Top Report Cards */}
@@ -148,18 +180,21 @@ export function Reports() {
         </CardHeader>
         <CardContent className='space-y-6'>
           <div className='rounded-xl border border-violet-500/10 bg-background/50 p-6'>
-            <p className='text-sm leading-relaxed text-muted-foreground'>
-              This month, your engagement increased by{' '}
-              <span className='font-bold text-foreground'>12%</span> compared to
-              last month.
-            </p>
-            <p className='mt-2 text-sm leading-relaxed text-muted-foreground'>
-              Your best post type was{' '}
-              <span className='font-bold text-violet-600 underline decoration-violet-500/30 underline-offset-4 dark:text-violet-400'>
-                product showcase content
-              </span>
-              , with an average engagement rate of 8.3%.
-            </p>
+            {isSummaryLoading ? (
+              <div className='flex items-center gap-2 text-sm text-muted-foreground'>
+                <Loader className='size-4 animate-spin' />
+                Generating AI summary...
+              </div>
+            ) : (
+              <>
+                <p className='text-sm leading-relaxed text-muted-foreground'>
+                  {summaryData?.data.topRecommendation ?? 'AI summary is not available yet.'}
+                </p>
+                <p className='mt-2 text-sm leading-relaxed text-muted-foreground'>
+                  {summaryData?.data.engagementTrend ?? 'Connect more account data to improve this summary.'}
+                </p>
+              </>
+            )}
           </div>
 
           <div className='grid gap-4 sm:grid-cols-3'>

@@ -20,7 +20,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { analyticsDataMode } from '@/config/analytics-data-mode'
 import { useIntegrationsCatalog } from '@/features/settings/integrations/hooks/use-integrations-catalog'
+import { resolveUserPlan } from '@/lib/user-plan'
 import { useAuthStore } from '@/stores/auth-store'
 import {
   getPerformanceSeries,
@@ -72,7 +74,7 @@ export function PerformanceChart() {
   const { apps } = useIntegrationsCatalog()
   const user = useAuthStore((state) => state.auth.user)
   const userId = user?.accountNo ?? 'ACC001'
-  const plan: 'free' | 'pro' | 'enterprise' = 'free'
+  const plan = resolveUserPlan(user)
 
   const connectedPlatforms = Array.from(
     new Set(
@@ -86,6 +88,20 @@ export function PerformanceChart() {
     const fetchSeries = async () => {
       try {
         setIsLoading(true)
+
+        if (!analyticsDataMode.performanceLive) {
+          setSeries([
+            { date: '2026-02-11', label: 'Feb 11', likes: 12, comments: 4, followers: 18, engagement: 6.4 },
+            { date: '2026-02-12', label: 'Feb 12', likes: 16, comments: 6, followers: 24, engagement: 7.1 },
+            { date: '2026-02-13', label: 'Feb 13', likes: 20, comments: 8, followers: 29, engagement: 8.0 },
+            { date: '2026-02-14', label: 'Feb 14', likes: 14, comments: 5, followers: 22, engagement: 6.2 },
+            { date: '2026-02-15', label: 'Feb 15', likes: 25, comments: 9, followers: 32, engagement: 9.3 },
+            { date: '2026-02-16', label: 'Feb 16', likes: 19, comments: 7, followers: 27, engagement: 7.8 },
+            { date: '2026-02-17', label: 'Feb 17', likes: 22, comments: 8, followers: 30, engagement: 8.4 },
+          ])
+          return
+        }
+
         const data = await getPerformanceSeries(userId, plan, range, platform)
         setSeries(data)
       } catch {

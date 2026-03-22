@@ -3,6 +3,8 @@ import { toast } from 'sonner'
 import { Calendar } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { analyticsDataMode } from '@/config/analytics-data-mode'
+import { resolveUserPlan } from '@/lib/user-plan'
 import { useAuthStore } from '@/stores/auth-store'
 import { getUpcomingPosts, type UpcomingPost } from '../api/analytics.api'
 
@@ -20,11 +22,29 @@ export function UpcomingPosts() {
   const [hasFetched, setHasFetched] = useState(false)
   const user = useAuthStore((state) => state.auth.user)
   const userId = user?.accountNo ?? 'ACC001'
-  const plan: 'free' | 'pro' | 'enterprise' = 'free'
+  const plan = resolveUserPlan(user)
 
   useEffect(() => {
     const fetchPosts = async () => {
       try {
+        if (!analyticsDataMode.upcomingPostsLive) {
+          setPosts([
+            {
+              id: 'mock-upcoming-1',
+              title: 'Product Launch Reel',
+              platform: 'Instagram',
+              date: 'Mar 22, 2026',
+            },
+            {
+              id: 'mock-upcoming-2',
+              title: 'Founder Story Carousel',
+              platform: 'Instagram',
+              date: 'Mar 24, 2026',
+            },
+          ])
+          return
+        }
+
         const data = await getUpcomingPosts(userId, plan)
         setPosts(data)
       } catch {

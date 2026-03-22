@@ -1,12 +1,16 @@
 import { useQuery } from '@tanstack/react-query'
+import { Link } from '@tanstack/react-router'
 import { Lightbulb, LineChart, Loader } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
+import { analyticsDataMode } from '@/config/analytics-data-mode'
+import { isPaidPlan, resolveUserPlan } from '@/lib/user-plan'
 import { useAuthStore } from '@/stores/auth-store'
 import { getInsightsSummary, type AIInsightsSummary } from '../api/analytics.api'
 
 export function AISuggestion() {
   const user = useAuthStore((state) => state.auth.user)
+  const plan = resolveUserPlan(user)
 
   const { data, isLoading, error } = useQuery<{
     data: AIInsightsSummary
@@ -15,7 +19,18 @@ export function AISuggestion() {
     queryKey: ['analytics', 'insights-summary', '7days', user?.accountNo],
     queryFn: async () => {
       if (!user?.accountNo) throw new Error('User ID required')
-      return getInsightsSummary(user.accountNo, 'free', '7days')
+      if (!analyticsDataMode.aiSuggestionLive) {
+        return {
+          data: {
+            topRecommendation: 'Post one behind-the-scenes reel this week and pair it with a short CTA caption.',
+            bestPostingTime: '8:00 PM',
+            engagementTrend: 'Your engagement momentum is strongest on Fridays; reuse the same content style.',
+          },
+          confidence: 88,
+        }
+      }
+
+      return getInsightsSummary(user.accountNo, plan, '7days')
     },
     retry: 1,
     staleTime: 5 * 60 * 1000, // 5 minutes
@@ -81,9 +96,15 @@ export function AISuggestion() {
           </p>
         </div>
 
-        <Button className="mt-8 w-full bg-violet-600 font-bold hover:bg-violet-700">
-          View Full AI Report
-        </Button>
+        {isPaidPlan(plan) ? (
+          <Button asChild className="mt-8 w-full bg-violet-600 font-bold hover:bg-violet-700">
+            <Link to='/reports'>View Full AI Report</Link>
+          </Button>
+        ) : (
+          <p className="mt-6 text-xs text-muted-foreground">
+            Full AI report is available on Pro and Enterprise plans.
+          </p>
+        )}
       </CardContent>
     </Card>
   )

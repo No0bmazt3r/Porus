@@ -1,6 +1,7 @@
 import { Header } from '@/components/layout/header'
 import { Main } from '@/components/layout/main'
 import { ThemeSwitch } from '@/components/theme-switch'
+import { Reports as DashboardReports } from '@/features/dashboard/components/reports'
 
 export function Reports() {
   return (
@@ -15,9 +16,7 @@ export function Reports() {
         <div className='mb-2 flex items-center justify-between space-y-2'>
           <h1 className='text-2xl font-bold tracking-tight'>Reports</h1>
         </div>
-        <div className='flex h-[50vh] items-center justify-center rounded-md border border-dashed'>
-          <p className='text-muted-foreground'>Reports page</p>
-        </div>
+        <DashboardReports />
       </Main>
     </>
   )
