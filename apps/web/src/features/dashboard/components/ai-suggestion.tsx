@@ -16,7 +16,7 @@ export function AISuggestion() {
     data: AIInsightsSummary
     confidence: number
   }>({
-    queryKey: ['analytics', 'insights-summary', '7days', user?.accountNo],
+    queryKey: ['analytics', 'insights-summary', '7days', user?.accountNo, plan],
     queryFn: async () => {
       if (!user?.accountNo) throw new Error('User ID required')
       if (!analyticsDataMode.aiSuggestionLive) {
