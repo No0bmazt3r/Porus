@@ -58,7 +58,7 @@ export function TopPosts() {
   const [platform, setPlatform] = useState<AnalyticsPlatform>('all')
   const [range] = useState<'7days' | 'monthly'>('7days')
   const user = useAuthStore((state) => state.auth.user)
-  const userId = user?.accountNo ?? 'ACC001'
+  const userId = user?.userId
   const plan = resolveUserPlan(user)
   const { apps } = useIntegrationsCatalog()
 
@@ -93,7 +93,12 @@ export function TopPosts() {
           return
         }
 
-        const data = await getTopPosts(userId, plan, range, platform)
+        if (!userId) {
+          setTopPosts([])
+          return
+        }
+
+        const data = await getTopPosts(range, platform)
         setTopPosts(data)
       } catch {
         toast.error('Failed to load top posts analytics.')

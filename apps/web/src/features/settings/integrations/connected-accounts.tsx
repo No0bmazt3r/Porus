@@ -42,7 +42,7 @@ export function ConnectedAccounts() {
   const { connections, isLoading, isFetching, isError, refetch } = useInstagramConnections()
   const { apps, isLoading: isCatalogLoading } = useIntegrationsCatalog()
   const { auth } = useAuthStore()
-  const userId = auth.user?.accountNo ?? 'ACC001'
+  const userId = auth.user?.userId
 
   const {
     actingConnectionId,
@@ -65,6 +65,10 @@ export function ConnectedAccounts() {
     enabled: false,
     staleTime: 30 * 1000,
     queryFn: async () => {
+      if (!userId) {
+        return {}
+      }
+
       const settled = await Promise.allSettled(
         connections.map(async (connection) => {
           const stats = await getInstagramFollowerStats(userId, connection.igUserId)

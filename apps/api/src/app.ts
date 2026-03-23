@@ -21,7 +21,7 @@ import { ScheduledPostProcessor } from './modules/scheduler/scheduled-post.proce
 import { createPlannerRouter } from './modules/planner/planner.controller.js'
 import { createAnalyticsRouter } from './modules/analytics/analytics.controller.js'
 import { AnalyticsService } from './modules/analytics/analytics.service.js'
-import { authMiddleware } from './middleware/auth.middleware.js'
+import { requireAuth } from './middleware/auth.js'
 import { errorMiddleware } from './middleware/error.middleware.js'
 import { requestContextMiddleware } from './middleware/request-context.middleware.js'
 import { env } from './shared/env.js'
@@ -29,6 +29,7 @@ import { generalRateLimiter } from './shared/security/rate-limit.middleware.js'
 import { InstagramPublishStrategy } from './workers/strategies/instagram.strategy.js'
 import { PublishStrategyRegistry } from './workers/strategies/strategy.registry.js'
 import { prisma } from './shared/prisma.js'
+import { createSecurityRouter } from './modules/security/security-routes.js'
 
 export function createApp() {
   const app = express()
@@ -92,7 +93,9 @@ export function createApp() {
 
   const allowedOrigins = new Set([
     env.WEB_ORIGIN,
+    env.FRONTEND_URL,
     ...extraOrigins,
+    'http://localhost:3000',
     'http://localhost:5173',
     'http://localhost:5174',
   ])
@@ -125,27 +128,34 @@ export function createApp() {
   )
 
   app.use(requestContextMiddleware)
-  app.use(express.json())
+  app.use(
+    express.json({
+      verify(req, _res, buf) {
+        ;(req as { rawBody?: string }).rawBody = buf.toString('utf8')
+      },
+    })
+  )
   app.use(generalRateLimiter)
   app.use('/assets', express.static(resolve(process.cwd(), 'public')))
 
   // Existing API modules.
   app.use(healthRouter)
+  app.use('/api', createSecurityRouter())
   app.use(createIntegrationModuleRouter())
   app.use(instagramModule.router)
 
   // New content pipeline modules.
-  app.use('/v1/media', authMiddleware, createMediaRouter(mediaService))
-  app.use('/v1/library', authMiddleware, createLibraryRouter(libraryService))
+  app.use('/v1/media', requireAuth, createMediaRouter(mediaService))
+  app.use('/v1/library', requireAuth, createLibraryRouter(libraryService))
   app.use(
     '/v1/captions',
-    authMiddleware,
+    requireAuth,
     createCaptionModuleRouter({ mediaRepository, minioClient })
   )
-  app.use('/v1/planner', authMiddleware, createPlannerRouter(schedulerService))
+  app.use('/v1/planner', requireAuth, createPlannerRouter(schedulerService))
   app.use(
     '/v1/analytics',
-    authMiddleware,
+    requireAuth,
     createAnalyticsRouter(analyticsService, prisma)
   )
   app.use('/v1/internal/scheduler', createInternalSchedulerRouter(scheduledPostProcessor))

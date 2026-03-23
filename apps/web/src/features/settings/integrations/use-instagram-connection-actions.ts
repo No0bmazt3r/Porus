@@ -6,11 +6,16 @@ import { setPrimaryInstagramConnection } from './api/set-primary-instagram-conne
 
 type RefetchConnections = () => Promise<unknown>
 
-export function useInstagramConnectionActions(userId: string, refetch: RefetchConnections) {
+export function useInstagramConnectionActions(userId: string | undefined, refetch: RefetchConnections) {
   const [actingConnectionId, setActingConnectionId] = useState<string | null>(null)
   const [isConnectingAnother, setIsConnectingAnother] = useState(false)
 
   const startAuthRedirect = async (connectionId?: string) => {
+    if (!userId) {
+      toast.error('Please sign in first.')
+      return
+    }
+
     try {
       if (connectionId) {
         setActingConnectionId(connectionId)
@@ -34,6 +39,11 @@ export function useInstagramConnectionActions(userId: string, refetch: RefetchCo
   }
 
   const disconnectConnection = async (connectionId: string, igUserId: string) => {
+    if (!userId) {
+      toast.error('Please sign in first.')
+      return
+    }
+
     try {
       setActingConnectionId(connectionId)
       await disconnectInstagramConnection(userId, igUserId)
@@ -47,6 +57,11 @@ export function useInstagramConnectionActions(userId: string, refetch: RefetchCo
   }
 
   const makePrimaryConnection = async (connectionId: string, igUserId: string) => {
+    if (!userId) {
+      toast.error('Please sign in first.')
+      return
+    }
+
     try {
       setActingConnectionId(connectionId)
       await setPrimaryInstagramConnection(userId, igUserId)

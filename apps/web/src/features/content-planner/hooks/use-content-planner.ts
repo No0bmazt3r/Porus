@@ -105,7 +105,7 @@ export function useContentPlanner() {
 
   const queryClient = useQueryClient()
   const { auth } = useAuthStore()
-  const userId = auth.user?.accountNo ?? 'ACC001'
+  const userId = auth.user?.userId
   const plan: 'free' | 'pro' | 'enterprise' = 'free'
 
   const calendarQuery = useQuery({
@@ -118,10 +118,9 @@ export function useContentPlanner() {
       currentMonth.getMonth() + 1,
       browserTimeZone,
     ],
+    enabled: Boolean(userId),
     queryFn: () =>
       getCalendarPosts(
-        userId,
-        plan,
         currentMonth.getFullYear(),
         currentMonth.getMonth() + 1,
         browserTimeZone
@@ -130,10 +129,11 @@ export function useContentPlanner() {
 
   const libraryQuery = useQuery({
     queryKey: ['content-planner', 'library-meta', userId, plan],
+    enabled: Boolean(userId),
     queryFn: async () => {
       const [libraries, assets] = await Promise.all([
-        listLibraryItems(userId, plan),
-        listMediaAssets(userId, plan),
+        listLibraryItems(),
+        listMediaAssets(),
       ])
 
       const assetsById = new Map(assets.data.map((asset) => [asset.id, asset]))
@@ -193,7 +193,11 @@ export function useContentPlanner() {
         throw new Error('Only Instagram scheduling is currently supported.')
       }
 
-      return schedulePlannerPost(userId, plan, {
+      if (!userId) {
+        throw new Error('User session required')
+      }
+
+      return schedulePlannerPost({
         libraryItemId: payload.libraryItemId,
         platform: 'instagram',
         scheduledAt: scheduledAt.toISOString(),
@@ -211,7 +215,13 @@ export function useContentPlanner() {
   })
 
   const cancelMutation = useMutation({
-    mutationFn: (postId: string) => cancelPlannerPost(userId, plan, postId),
+    mutationFn: (postId: string) => {
+      if (!userId) {
+        throw new Error('User session required')
+      }
+
+      return cancelPlannerPost(postId)
+    },
     onSuccess: async () => {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ['content-planner', 'calendar', userId] }),

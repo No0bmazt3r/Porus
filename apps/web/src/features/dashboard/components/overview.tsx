@@ -46,7 +46,7 @@ export function Overview() {
     scheduledPosts: '0',
   })
   const user = useAuthStore((state) => state.auth.user)
-  const userId = user?.accountNo ?? 'ACC001'
+  const userId = user?.userId
   const plan = resolveUserPlan(user)
 
   useEffect(() => {
@@ -65,7 +65,11 @@ export function Overview() {
           return
         }
 
-        const data = await getOverviewStats(userId, plan, range)
+        if (!userId) {
+          return
+        }
+
+        const data = await getOverviewStats(range)
         setStats(data)
       } catch {
         toast.error('Failed to load analytics data.')

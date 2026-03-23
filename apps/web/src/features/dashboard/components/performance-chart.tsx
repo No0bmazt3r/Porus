@@ -73,7 +73,7 @@ export function PerformanceChart() {
   const [isLoading, setIsLoading] = useState(false)
   const { apps } = useIntegrationsCatalog()
   const user = useAuthStore((state) => state.auth.user)
-  const userId = user?.accountNo ?? 'ACC001'
+  const userId = user?.userId
   const plan = resolveUserPlan(user)
 
   const connectedPlatforms = Array.from(
@@ -102,7 +102,12 @@ export function PerformanceChart() {
           return
         }
 
-        const data = await getPerformanceSeries(userId, plan, range, platform)
+        if (!userId) {
+          setSeries([])
+          return
+        }
+
+        const data = await getPerformanceSeries(range, platform)
         setSeries(data)
       } catch {
         toast.error('Failed to load performance analytics.')

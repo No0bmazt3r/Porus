@@ -20,13 +20,18 @@ export function Overview() {
   const [range, setRange] = useState<'7days' | 'monthly'>('7days')
   const [stats, setStats] = useState<OverviewStats | null>(null)
   const { auth } = useAuthStore()
-  const userId = auth.user?.accountNo ?? 'ACC001'
+  const userId = auth.user?.userId
   const plan: 'free' | 'pro' | 'enterprise' = 'free'
 
   useEffect(() => {
     const fetchStats = async () => {
       try {
-        const data = await getOverviewStats(userId, plan, range)
+        if (!userId) {
+          setStats(null)
+          return
+        }
+
+        const data = await getOverviewStats(range)
         setStats(data)
       } catch {
         toast.error('Failed to load analytics data')

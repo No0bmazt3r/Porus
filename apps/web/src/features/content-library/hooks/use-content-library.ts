@@ -27,41 +27,48 @@ export function useContentLibrary() {
 
   const queryClient = useQueryClient()
   const { auth } = useAuthStore()
-  const userId = auth.user?.accountNo ?? 'ACC001'
+  const userId = auth.user?.userId
   const plan: 'free' | 'pro' | 'enterprise' = 'free'
 
   const uploadWorkflow = useContentLibraryUploadWorkflow({
-    userId,
+    userId: userId ?? '',
     plan,
     queryClient,
   })
 
   const mediaQuery = useQuery({
     queryKey: ['content-library', 'media', userId, plan],
-    queryFn: () => listMediaAssets(userId, plan),
+    enabled: Boolean(userId),
+    queryFn: () => listMediaAssets(),
   })
 
   const libraryQuery = useQuery({
     queryKey: ['content-library', 'items', userId, plan],
-    queryFn: () => listLibraryItems(userId, plan),
+    enabled: Boolean(userId),
+    queryFn: () => listLibraryItems(),
   })
 
   const integrationsQuery = useQuery({
     queryKey: ['integrations', 'catalog', userId],
-    queryFn: () => getIntegrationsCatalog(userId),
+    enabled: Boolean(userId),
+    queryFn: () => getIntegrationsCatalog(userId!),
   })
 
   const deleteMutation = useMutation({
     mutationFn: async (ids: string[]) => {
+      if (!userId) {
+        throw new Error('User session required')
+      }
+
       const byId = new Map(contentItems.map((item) => [item.id, item]))
 
       for (const id of ids) {
         const item = byId.get(id)
-        await deleteLibraryItem(userId, plan, id)
+        await deleteLibraryItem(id)
 
         const assetIds = item?.assetIds ?? []
         for (const assetId of assetIds) {
-          await deleteMediaAsset(userId, plan, assetId)
+          await deleteMediaAsset(assetId)
         }
       }
     },

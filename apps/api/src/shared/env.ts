@@ -56,7 +56,10 @@ const booleanFromEnv = z.preprocess((value) => {
 const envSchema = z.object({
   PORT: z.coerce.number().int().positive().default(4000),
   DATABASE_URL: z.string().min(1),
+  CLERK_SECRET_KEY: z.string().min(1),
+  CLERK_WEBHOOK_SECRET: z.string().min(1).optional(),
   WEB_ORIGIN: z.string().url().default('http://localhost:5173'),
+  FRONTEND_URL: z.string().url().default('http://localhost:3000'),
   API_PUBLIC_URL: z.string().url().optional(),
   SCHEDULER_DRIVER: z.enum(['queue', 'database']).default('queue'),
   SCHEDULER_PROCESS_BATCH_SIZE: z.coerce.number().int().positive().default(10),

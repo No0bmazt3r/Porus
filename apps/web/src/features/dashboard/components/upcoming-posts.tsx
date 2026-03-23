@@ -21,7 +21,7 @@ export function UpcomingPosts() {
   const [posts, setPosts] = useState<UpcomingPost[]>([])
   const [hasFetched, setHasFetched] = useState(false)
   const user = useAuthStore((state) => state.auth.user)
-  const userId = user?.accountNo ?? 'ACC001'
+  const userId = user?.userId
   const plan = resolveUserPlan(user)
 
   useEffect(() => {
@@ -45,7 +45,12 @@ export function UpcomingPosts() {
           return
         }
 
-        const data = await getUpcomingPosts(userId, plan)
+        if (!userId) {
+          setPosts([])
+          return
+        }
+
+        const data = await getUpcomingPosts()
         setPosts(data)
       } catch {
         toast.error('Failed to load upcoming posts.')

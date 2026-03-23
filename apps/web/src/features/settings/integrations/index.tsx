@@ -20,13 +20,17 @@ export function SettingsIntegrations() {
   const [connectingSlug, setConnectingSlug] = useState<string | null>(null)
   const queryClient = useQueryClient()
   const { auth } = useAuthStore()
-  const userId = auth.user?.accountNo ?? 'ACC001'
+  const userId = auth.user?.userId
 
   const { apps, isLoading, isError, refetch: refetchCatalog } = useIntegrationsCatalog()
   const { refetch: refetchConnections } = useInstagramConnections()
 
   const { statusMessage: oauthStatusMessage } = useInstagramOauthCallback({
     onSuccess: () => {
+      if (!userId) {
+        return
+      }
+
       refetchCatalog()
       refetchConnections()
       void queryClient.invalidateQueries({ queryKey: ['integrations', 'catalog', userId] })
@@ -52,6 +56,11 @@ export function SettingsIntegrations() {
   )
 
   const handleConnect = async (app: App) => {
+    if (!userId) {
+      toast.error('Please sign in first')
+      return
+    }
+
     if (!app.slug || app.connected) return
 
     if (app.slug !== 'instagram') {

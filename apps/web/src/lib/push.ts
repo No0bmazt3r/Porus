@@ -1,6 +1,5 @@
 import { getApiBaseUrl } from './api-base-url'
-
-type UserPlan = 'free' | 'pro' | 'enterprise'
+import { getBearerAuthHeaders } from './auth-headers'
 
 export type PushPermissionState = 'granted' | 'denied' | 'default' | 'unsupported'
 export type RemotePushResult = {
@@ -44,8 +43,6 @@ function base64UrlToUint8Array(base64UrlString: string): Uint8Array {
 }
 
 export async function registerPushSubscription(
-  userId: string,
-  plan: UserPlan
 ): Promise<PushSubscription | null> {
   if (!getServiceWorkerSupport()) {
     return null
@@ -83,9 +80,7 @@ export async function registerPushSubscription(
     const response = await fetch(`${getApiBaseUrl()}/v1/user/push-subscription`, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json',
-        'x-user-id': userId,
-        'x-user-plan': plan,
+        ...getBearerAuthHeaders(),
       },
       body: JSON.stringify({
         subscription: subscription.toJSON(),
@@ -121,15 +116,11 @@ export async function sendLocalTestNotification(): Promise<boolean> {
 }
 
 export async function sendRemoteTestPush(
-  userId: string,
-  plan: UserPlan
 ): Promise<RemotePushResult> {
   const response = await fetch(`${getApiBaseUrl()}/v1/user/push-subscription/test-remote`, {
     method: 'POST',
     headers: {
-      'Content-Type': 'application/json',
-      'x-user-id': userId,
-      'x-user-plan': plan,
+      ...getBearerAuthHeaders(),
     },
     body: JSON.stringify({
       title: 'Music reminder test',

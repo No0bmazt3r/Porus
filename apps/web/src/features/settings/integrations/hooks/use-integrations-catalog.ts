@@ -7,10 +7,11 @@ import { useAuthStore } from '@/stores/auth-store'
 export function useIntegrationsCatalog() {
   const isDev = import.meta.env.DEV
   const { auth } = useAuthStore()
-  const userId = auth.user?.accountNo ?? 'ACC001'
+  const userId = auth.user?.userId
 
   const query = useQuery({
     queryKey: ['integrations', 'catalog', userId],
+    enabled: Boolean(userId),
     queryFn: () => getIntegrationsCatalog(userId),
     staleTime: isDev ? 30 * 1000 : 5 * 60 * 1000,
     gcTime: 30 * 60 * 1000,

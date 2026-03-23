@@ -73,7 +73,7 @@ export function PushNotificationsForm() {
 
     setIsLoading(true)
     try {
-      const subscription = await registerPushSubscription(auth.user.accountNo, 'free')
+      const subscription = await registerPushSubscription()
       if (subscription) {
         setStatus('granted')
         toast.success('Push notifications enabled! You will receive reminders for music posts.')
@@ -136,7 +136,7 @@ export function PushNotificationsForm() {
       setIsRemoteTesting(true)
 
       try {
-        const result = await sendRemoteTestPush(auth.user.accountNo, 'free')
+        const result = await sendRemoteTestPush()
         if (result.ok) {
           toast.success(result.message ?? 'Remote push sent via Cloudflare worker.')
         } else {

@@ -1,11 +1,11 @@
 import { create } from 'zustand'
 import { getCookie, setCookie, removeCookie } from '@/lib/cookies'
 
-const ACCESS_TOKEN = 'thisisjustarandomstring'
-const USER_DATA = 'porus-user-data'
+const ACCESS_TOKEN_COOKIE = 'porus-access-token'
+const USER_DATA_COOKIE = 'porus-user-data'
 
 interface AuthUser {
-  accountNo: string
+  userId: string
   email: string
   role: string[]
   exp: number
@@ -14,11 +14,21 @@ interface AuthUser {
 interface AuthState {
   auth: {
     user: AuthUser | null
-    setUser: (user: AuthUser | null) => void
     accessToken: string
-    setAccessToken: (accessToken: string) => void
-    resetAccessToken: () => void
+    setSession: (session: { user: AuthUser; accessToken: string }) => void
     reset: () => void
+  }
+}
+
+function parseCookieValue<T>(value: string | null | undefined, fallback: T): T {
+  if (!value) {
+    return fallback
+  }
+
+  try {
+    return JSON.parse(value) as T
+  } catch {
+    return fallback
   }
 }
 
@@ -39,39 +49,23 @@ export function isAuthSessionValid() {
 }
 
 export const useAuthStore = create<AuthState>()((set) => {
-  const cookieToken = getCookie(ACCESS_TOKEN)
-  const cookieUser = getCookie(USER_DATA)
-  
-  const initToken = cookieToken ? JSON.parse(cookieToken) : ''
-  const initUser = cookieUser ? JSON.parse(cookieUser) : null
+  const initToken = parseCookieValue<string>(getCookie(ACCESS_TOKEN_COOKIE), '')
+  const initUser = parseCookieValue<AuthUser | null>(getCookie(USER_DATA_COOKIE), null)
 
   return {
     auth: {
       user: initUser,
-      setUser: (user) =>
-        set((state) => {
-          if (user) {
-            setCookie(USER_DATA, JSON.stringify(user))
-          } else {
-            removeCookie(USER_DATA)
-          }
-          return { ...state, auth: { ...state.auth, user } }
-        }),
       accessToken: initToken,
-      setAccessToken: (accessToken) =>
+      setSession: ({ user, accessToken }) =>
         set((state) => {
-          setCookie(ACCESS_TOKEN, JSON.stringify(accessToken))
-          return { ...state, auth: { ...state.auth, accessToken } }
-        }),
-      resetAccessToken: () =>
-        set((state) => {
-          removeCookie(ACCESS_TOKEN)
-          return { ...state, auth: { ...state.auth, accessToken: '' } }
+          setCookie(USER_DATA_COOKIE, JSON.stringify(user))
+          setCookie(ACCESS_TOKEN_COOKIE, JSON.stringify(accessToken))
+          return { ...state, auth: { ...state.auth, user, accessToken } }
         }),
       reset: () =>
         set((state) => {
-          removeCookie(ACCESS_TOKEN)
-          removeCookie(USER_DATA)
+          removeCookie(ACCESS_TOKEN_COOKIE)
+          removeCookie(USER_DATA_COOKIE)
           return {
             ...state,
             auth: { ...state.auth, user: null, accessToken: '' },

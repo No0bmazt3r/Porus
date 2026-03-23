@@ -29,10 +29,10 @@ export function Reports() {
     data: AIInsightsSummary
     confidence: number
   }>({
-    queryKey: ['analytics', 'reports-ai-summary', user?.accountNo, plan],
-    enabled: !!user?.accountNo,
+    queryKey: ['analytics', 'reports-ai-summary', user?.userId, plan],
+    enabled: !!user?.userId,
     queryFn: async () => {
-      if (!user?.accountNo || !analyticsDataMode.reportsLive) {
+      if (!user?.userId || !analyticsDataMode.reportsLive) {
         return {
           data: {
             topRecommendation: 'This month, your engagement increased by 12% compared to last month.',
@@ -43,7 +43,7 @@ export function Reports() {
         }
       }
 
-      return getInsightsSummary(user.accountNo, plan, '7days')
+      return getInsightsSummary(plan, '7days')
     },
     staleTime: 5 * 60 * 1000,
   })

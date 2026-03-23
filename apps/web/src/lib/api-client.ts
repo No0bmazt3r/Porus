@@ -11,11 +11,10 @@ export const apiClient = axios.create({
 
 apiClient.interceptors.request.use((config) => {
   const { auth } = useAuthStore.getState()
-  const user = auth.user
+  const token = auth.accessToken
 
-  if (user) {
-    config.headers['x-user-id'] = user.accountNo
-    config.headers['x-user-plan'] = 'free'
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`
   }
 
   return config

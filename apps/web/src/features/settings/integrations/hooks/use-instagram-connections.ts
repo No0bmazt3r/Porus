@@ -4,11 +4,12 @@ import { getInstagramConnections } from '../api/get-instagram-connections'
 
 export function useInstagramConnections() {
   const { auth } = useAuthStore()
-  const userId = auth.user?.accountNo ?? 'ACC001'
+  const userId = auth.user?.userId
 
   const query = useQuery({
     queryKey: ['instagram', 'connections', userId],
-    queryFn: () => getInstagramConnections(userId),
+    enabled: Boolean(userId),
+    queryFn: () => getInstagramConnections(userId!),
     staleTime: 30 * 1000,
     refetchOnMount: 'always',
   })

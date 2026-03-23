@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { getApiBaseUrl } from '@/lib/api-base-url'
+import { getBearerAuthHeaders } from '@/lib/auth-headers'
 
 const mediaAssetSchema = z.object({
   id: z.string(),
@@ -85,18 +86,14 @@ async function throwIfNotOk(response: Response, fallbackMessage: string) {
   throw new Error(message)
 }
 
-function getAuthHeaders(userId: string, plan: 'free' | 'pro' | 'enterprise') {
-  return {
-    'Content-Type': 'application/json',
-    'x-user-id': userId,
-    'x-user-plan': plan,
-  }
+function getAuthHeaders() {
+  return getBearerAuthHeaders()
 }
 
-export async function listMediaAssets(userId: string, plan: 'free' | 'pro' | 'enterprise') {
+export async function listMediaAssets() {
   const url = new URL(`${getApiBaseUrl()}/v1/media`)
   const response = await fetch(url.toString(), {
-    headers: getAuthHeaders(userId, plan),
+    headers: getAuthHeaders(),
   })
 
   await throwIfNotOk(response, 'Failed to fetch media assets')
@@ -105,13 +102,11 @@ export async function listMediaAssets(userId: string, plan: 'free' | 'pro' | 'en
 }
 
 export async function requestMediaPresign(
-  userId: string,
-  plan: 'free' | 'pro' | 'enterprise',
   payload: { filename: string; mimeType: string; size: number }
 ) {
   const response = await fetch(`${getApiBaseUrl()}/v1/media/presign`, {
     method: 'POST',
-    headers: getAuthHeaders(userId, plan),
+    headers: getAuthHeaders(),
     body: JSON.stringify(payload),
   })
 
@@ -139,13 +134,11 @@ export async function uploadFileToPresignedUrl(
 }
 
 export async function confirmMediaUpload(
-  userId: string,
-  plan: 'free' | 'pro' | 'enterprise',
   assetId: string
 ) {
   const response = await fetch(`${getApiBaseUrl()}/v1/media/${encodeURIComponent(assetId)}/confirm`, {
     method: 'PATCH',
-    headers: getAuthHeaders(userId, plan),
+    headers: getAuthHeaders(),
   })
 
   await throwIfNotOk(response, 'Failed to confirm media upload')
@@ -154,21 +147,17 @@ export async function confirmMediaUpload(
 }
 
 export async function deleteMediaAsset(
-  userId: string,
-  plan: 'free' | 'pro' | 'enterprise',
   assetId: string
 ) {
   const response = await fetch(`${getApiBaseUrl()}/v1/media/${encodeURIComponent(assetId)}`, {
     method: 'DELETE',
-    headers: getAuthHeaders(userId, plan),
+    headers: getAuthHeaders(),
   })
 
   await throwIfNotOk(response, 'Failed to delete media asset')
 }
 
 export async function listLibraryItems(
-  userId: string,
-  plan: 'free' | 'pro' | 'enterprise',
   filters?: { status?: 'DRAFT' | 'SCHEDULED' | 'POSTED' | 'FAILED'; platform?: string }
 ) {
   const url = new URL(`${getApiBaseUrl()}/v1/library`)
@@ -182,7 +171,7 @@ export async function listLibraryItems(
   }
 
   const response = await fetch(url.toString(), {
-    headers: getAuthHeaders(userId, plan),
+    headers: getAuthHeaders(),
   })
 
   await throwIfNotOk(response, 'Failed to fetch library items')
@@ -191,8 +180,6 @@ export async function listLibraryItems(
 }
 
 export async function createLibraryItem(
-  userId: string,
-  plan: 'free' | 'pro' | 'enterprise',
   payload: {
     assetId?: string
     assetIds?: string[]
@@ -204,7 +191,7 @@ export async function createLibraryItem(
 ) {
   const response = await fetch(`${getApiBaseUrl()}/v1/library`, {
     method: 'POST',
-    headers: getAuthHeaders(userId, plan),
+    headers: getAuthHeaders(),
     body: JSON.stringify(payload),
   })
 
@@ -214,8 +201,6 @@ export async function createLibraryItem(
 }
 
 export async function updateLibraryItem(
-  userId: string,
-  plan: 'free' | 'pro' | 'enterprise',
   itemId: string,
   payload: {
     title?: string
@@ -226,7 +211,7 @@ export async function updateLibraryItem(
 ) {
   const response = await fetch(`${getApiBaseUrl()}/v1/library/${encodeURIComponent(itemId)}`, {
     method: 'PATCH',
-    headers: getAuthHeaders(userId, plan),
+    headers: getAuthHeaders(),
     body: JSON.stringify(payload),
   })
 
@@ -236,21 +221,17 @@ export async function updateLibraryItem(
 }
 
 export async function deleteLibraryItem(
-  userId: string,
-  plan: 'free' | 'pro' | 'enterprise',
   itemId: string
 ) {
   const response = await fetch(`${getApiBaseUrl()}/v1/library/${encodeURIComponent(itemId)}`, {
     method: 'DELETE',
-    headers: getAuthHeaders(userId, plan),
+    headers: getAuthHeaders(),
   })
 
   await throwIfNotOk(response, 'Failed to delete library item')
 }
 
 export async function generateCaptionSuggestions(
-  userId: string,
-  plan: 'free' | 'pro' | 'enterprise',
   payload: {
     assetId?: string
     objectKey?: string
@@ -261,7 +242,7 @@ export async function generateCaptionSuggestions(
 ) {
   const response = await fetch(`${getApiBaseUrl()}/v1/captions/generate`, {
     method: 'POST',
-    headers: getAuthHeaders(userId, plan),
+    headers: getAuthHeaders(),
     body: JSON.stringify(payload),
   })
 

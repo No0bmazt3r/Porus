@@ -44,7 +44,7 @@ export function useContentLibraryUploadWorkflow({
         uploadedAssetIds.push(assetId)
       }
 
-      await createLibraryItem(userId, plan, {
+      await createLibraryItem({
         assetIds: uploadedAssetIds,
         title: payload.title,
         caption: payload.caption,
@@ -83,7 +83,7 @@ export function useContentLibraryUploadWorkflow({
   const captionMutation = useMutation({
     mutationFn: async (file: File): Promise<CaptionSuggestion[]> => {
       const stagedAssetId = await stageAssetForCaption(file)
-      const response = await generateCaptionSuggestions(userId, plan, {
+      const response = await generateCaptionSuggestions({
         assetId: stagedAssetId,
       })
       return response.suggestions
@@ -110,7 +110,7 @@ export function useContentLibraryUploadWorkflow({
 
     if (stagedAssetIds.length > 0) {
       void Promise.allSettled(
-        stagedAssetIds.map((assetId) => deleteMediaAsset(userId, plan, assetId))
+        stagedAssetIds.map((assetId) => deleteMediaAsset(assetId))
       )
     }
   }
@@ -163,14 +163,14 @@ export function useContentLibraryUploadWorkflow({
     const indexedFilename =
       payload.files.length > 1 ? `${titleSlug}-${index + 1}.${ext}` : `${titleSlug}.${ext}`
 
-    const presign = await requestMediaPresign(userId, plan, {
+    const presign = await requestMediaPresign({
       filename: indexedFilename,
       mimeType: file.type,
       size: file.size,
     })
 
     await uploadFileToPresignedUrl(presign.presignedUrl, file, file.type)
-    await confirmMediaUpload(userId, plan, presign.assetId)
+    await confirmMediaUpload(presign.assetId)
 
     return presign.assetId
   }
@@ -183,14 +183,14 @@ export function useContentLibraryUploadWorkflow({
       return stagedAssetId
     }
 
-    const presign = await requestMediaPresign(userId, plan, {
+    const presign = await requestMediaPresign({
       filename: file.name,
       mimeType: file.type,
       size: file.size,
     })
 
     await uploadFileToPresignedUrl(presign.presignedUrl, file, file.type)
-    await confirmMediaUpload(userId, plan, presign.assetId)
+    await confirmMediaUpload(presign.assetId)
 
     setStagedAssetIdsBySignature((prev) => ({
       ...prev,

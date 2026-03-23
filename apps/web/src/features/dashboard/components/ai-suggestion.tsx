@@ -16,9 +16,9 @@ export function AISuggestion() {
     data: AIInsightsSummary
     confidence: number
   }>({
-    queryKey: ['analytics', 'insights-summary', '7days', user?.accountNo, plan],
+    queryKey: ['analytics', 'insights-summary', '7days', user?.userId, plan],
     queryFn: async () => {
-      if (!user?.accountNo) throw new Error('User ID required')
+      if (!user?.userId) throw new Error('User ID required')
       if (!analyticsDataMode.aiSuggestionLive) {
         return {
           data: {
@@ -30,11 +30,11 @@ export function AISuggestion() {
         }
       }
 
-      return getInsightsSummary(user.accountNo, plan, '7days')
+      return getInsightsSummary(plan, '7days')
     },
     retry: 1,
     staleTime: 5 * 60 * 1000, // 5 minutes
-    enabled: !!user?.accountNo,
+    enabled: !!user?.userId,
   })
 
   if (error) {

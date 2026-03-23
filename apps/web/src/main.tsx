@@ -20,6 +20,7 @@
  */
 import { StrictMode } from 'react'
 import ReactDOM from 'react-dom/client'
+import { ClerkProvider } from '@clerk/clerk-react'
 import { AxiosError } from 'axios'
 import {
   QueryCache,
@@ -29,6 +30,7 @@ import {
 import { RouterProvider, createRouter } from '@tanstack/react-router'
 import { toast } from 'sonner'
 import { useAuthStore } from '@/stores/auth-store'
+import { ClerkSessionSync } from '@/context/clerk-session-sync'
 import { handleServerError } from '@/lib/handle-server-error'
 import { DirectionProvider } from './context/direction-provider'
 import { FontProvider } from './context/font-provider'
@@ -37,6 +39,39 @@ import { ThemeProvider } from './context/theme-provider'
 import { routeTree } from './routeTree.gen'
 // Styles
 import './styles/index.css'
+
+const clerkPublishableKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY
+
+function getClerkKeyValidationErrors(value: unknown): string[] {
+  if (typeof value !== 'string') {
+    return ['VITE_CLERK_PUBLISHABLE_KEY is missing']
+  }
+
+  const trimmedValue = value.trim()
+  const errors: string[] = []
+
+  if (trimmedValue.length === 0) {
+    errors.push('VITE_CLERK_PUBLISHABLE_KEY is empty')
+  }
+
+  if (trimmedValue.includes('YOUR_DEV_KEY')) {
+    errors.push('VITE_CLERK_PUBLISHABLE_KEY is still using placeholder value')
+  }
+
+  if (trimmedValue.length > 0 && !/^pk_(test|live)_/.test(trimmedValue)) {
+    errors.push('VITE_CLERK_PUBLISHABLE_KEY does not look like a Clerk publishable key')
+  }
+
+  return errors
+}
+
+const clerkKeyValidationErrors = getClerkKeyValidationErrors(clerkPublishableKey)
+const hasValidClerkKey = clerkKeyValidationErrors.length === 0
+
+if (import.meta.env.DEV && !hasValidClerkKey) {
+  // eslint-disable-next-line no-console
+  console.warn('[Clerk Config] Invalid VITE_CLERK_PUBLISHABLE_KEY:', clerkKeyValidationErrors)
+}
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -111,17 +146,36 @@ declare module '@tanstack/react-router' {
 const rootElement = document.getElementById('root')!
 if (!rootElement.innerHTML) {
   const root = ReactDOM.createRoot(rootElement)
+
+  if (!hasValidClerkKey) {
+    root.render(
+      <StrictMode>
+        <div style={{ fontFamily: 'sans-serif', padding: '2rem', lineHeight: 1.5 }}>
+          <h1 style={{ marginTop: 0 }}>Missing or invalid Clerk key</h1>
+          <p>
+            Set <strong>VITE_CLERK_PUBLISHABLE_KEY</strong> in
+            <strong> apps/web/.env.local</strong> with your real Clerk publishable key,
+            then restart the Vite dev server.
+          </p>
+        </div>
+      </StrictMode>
+    )
+  } else {
   root.render(
     <StrictMode>
-      <QueryClientProvider client={queryClient}>
-        <ThemeProvider>
-          <FontProvider>
-            <DirectionProvider>
-              <RouterProvider router={router} />
-            </DirectionProvider>
-          </FontProvider>
-        </ThemeProvider>
-      </QueryClientProvider>
+      <ClerkProvider publishableKey={clerkPublishableKey}>
+        <ClerkSessionSync />
+        <QueryClientProvider client={queryClient}>
+          <ThemeProvider>
+            <FontProvider>
+              <DirectionProvider>
+                <RouterProvider router={router} />
+              </DirectionProvider>
+            </FontProvider>
+          </ThemeProvider>
+        </QueryClientProvider>
+      </ClerkProvider>
     </StrictMode>
   )
+  }
 }

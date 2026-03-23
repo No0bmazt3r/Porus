@@ -25,6 +25,7 @@
     "minio:bootstrap": "tsx scripts/bootstrap-minio.ts"
   },
   "dependencies": {
+    "@clerk/backend": "^3.2.2",
     "@google/generative-ai": "^0.24.1",
     "@paralleldrive/cuid2": "^3.3.0",
     "@prisma/client": "^6.5.0",
@@ -37,6 +38,7 @@
     "ioredis": "^5.10.0",
     "minio": "^8.0.7",
     "node-cron": "^4.2.1",
+    "svix": "^1.89.0",
     "zod": "^3.24.2"
   },
   "devDependencies": {

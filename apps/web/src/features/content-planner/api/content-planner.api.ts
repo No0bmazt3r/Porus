@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { getApiBaseUrl } from '@/lib/api-base-url'
+import { getBearerAuthHeaders } from '@/lib/auth-headers'
 
 const scheduledPostSchema = z.object({
   id: z.string(),
@@ -36,17 +37,11 @@ const postStatusResponseSchema = z.object({
 
 export type ScheduledPostRecord = z.infer<typeof scheduledPostSchema>
 
-function getAuthHeaders(userId: string, plan: 'free' | 'pro' | 'enterprise') {
-  return {
-    'Content-Type': 'application/json',
-    'x-user-id': userId,
-    'x-user-plan': plan,
-  }
+function getAuthHeaders() {
+  return getBearerAuthHeaders()
 }
 
 export async function getCalendarPosts(
-  userId: string,
-  plan: 'free' | 'pro' | 'enterprise',
   year: number,
   month: number,
   timeZone?: string
@@ -59,7 +54,7 @@ export async function getCalendarPosts(
   }
 
   const response = await fetch(url.toString(), {
-    headers: getAuthHeaders(userId, plan),
+    headers: getAuthHeaders(),
   })
 
   if (!response.ok) {
@@ -70,8 +65,6 @@ export async function getCalendarPosts(
 }
 
 export async function schedulePlannerPost(
-  userId: string,
-  plan: 'free' | 'pro' | 'enterprise',
   payload: {
     libraryItemId: string
     platform: 'instagram'
@@ -82,7 +75,7 @@ export async function schedulePlannerPost(
 ) {
   const response = await fetch(`${getApiBaseUrl()}/v1/planner/schedule`, {
     method: 'POST',
-    headers: getAuthHeaders(userId, plan),
+    headers: getAuthHeaders(),
     body: JSON.stringify(payload),
   })
 
@@ -94,15 +87,13 @@ export async function schedulePlannerPost(
 }
 
 export async function reschedulePlannerPost(
-  userId: string,
-  plan: 'free' | 'pro' | 'enterprise',
   postId: string,
   scheduledAt: string,
   timeZone?: string
 ) {
   const response = await fetch(`${getApiBaseUrl()}/v1/planner/${encodeURIComponent(postId)}/reschedule`, {
     method: 'PATCH',
-    headers: getAuthHeaders(userId, plan),
+    headers: getAuthHeaders(),
     body: JSON.stringify({
       scheduledAt,
       ...(timeZone ? { timeZone } : {}),
@@ -117,13 +108,11 @@ export async function reschedulePlannerPost(
 }
 
 export async function cancelPlannerPost(
-  userId: string,
-  plan: 'free' | 'pro' | 'enterprise',
   postId: string
 ) {
   const response = await fetch(`${getApiBaseUrl()}/v1/planner/${encodeURIComponent(postId)}`, {
     method: 'DELETE',
-    headers: getAuthHeaders(userId, plan),
+    headers: getAuthHeaders(),
   })
 
   if (!response.ok) {
@@ -132,12 +121,10 @@ export async function cancelPlannerPost(
 }
 
 export async function getPlannerPostStatus(
-  userId: string,
-  plan: 'free' | 'pro' | 'enterprise',
   postId: string
 ) {
   const response = await fetch(`${getApiBaseUrl()}/v1/planner/${encodeURIComponent(postId)}/status`, {
-    headers: getAuthHeaders(userId, plan),
+    headers: getAuthHeaders(),
   })
 
   if (!response.ok) {
