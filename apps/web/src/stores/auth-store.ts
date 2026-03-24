@@ -40,7 +40,14 @@ export function isAuthSessionValid() {
     return false
   }
 
-  if (typeof user.exp !== 'number' || user.exp <= Date.now()) {
+  if (typeof user.exp !== 'number') {
+    return false
+  }
+
+  // If exp is in seconds (10 digits), convert to milliseconds
+  const expMs = user.exp < 10000000000 ? user.exp * 1000 : user.exp
+
+  if (expMs <= Date.now()) {
     auth.reset()
     return false
   }

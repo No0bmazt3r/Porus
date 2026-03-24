@@ -4,18 +4,17 @@ import { cn } from '@/lib/utils'
 import dashboardDark from './assets/dashboard-dark.png'
 import dashboardLight from './assets/dashboard-light.png'
 
-export function SignIn2() {
+export function SignIn2({ path = '/sign-in' }: { path?: string }) {
   return (
-    <div className='relative container grid h-svh flex-col items-center justify-center lg:max-w-none lg:grid-cols-2 lg:px-0'>
-      <div className='lg:p-8'>
-        <div className='mx-auto flex w-full flex-col justify-center space-y-2 py-8 sm:w-[480px] sm:p-8'>
-          <div className='mb-4 flex items-center justify-center'>
-            <Logo className='me-2' />
-            <h1 className='text-xl font-medium'>Porus AI</h1>
+    <div className='relative container grid h-svh flex-col items-center justify-center lg:max-w-none lg:grid-cols-2 lg:px-0 overflow-hidden'>
+      <div className='lg:p-8 flex flex-col items-center justify-center h-full'>
+        <div className='mx-auto flex w-full flex-col justify-center space-y-2 mb-4 sm:w-[480px]'>
+          <div className='flex items-center justify-center'>
+            <Logo className='size-50' />
           </div>
         </div>
-        <div className='mx-auto flex w-full max-w-sm flex-col justify-center space-y-2'>
-          <ClerkSignIn routing='path' path='/sign-in-2' signUpUrl='/sign-up' fallbackRedirectUrl='/' />
+        <div className='mx-auto flex w-full max-w-sm flex-col justify-center'>
+          <ClerkSignIn routing='path' path={path} signUpUrl='/sign-up' fallbackRedirectUrl='/' />
         </div>
       </div>
 

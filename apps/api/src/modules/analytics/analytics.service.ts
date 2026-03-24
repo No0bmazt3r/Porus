@@ -27,7 +27,7 @@ export class AnalyticsService {
   private readonly contentService: AnalyticsContentService
 
   constructor(
-    private readonly prisma: PrismaClient,
+    prisma: PrismaClient,
     private readonly instagramAnalyticsService: InstagramAnalyticsService
   ) {
     this.snapshotRepository = new AnalyticsSnapshotRepository(prisma)

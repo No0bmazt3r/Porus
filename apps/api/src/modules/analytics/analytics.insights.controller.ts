@@ -23,7 +23,7 @@ export class AnalyticsInsightsController {
   /**
    * GET /v1/analytics/insights/:range
    * Returns AI-generated insights based on analytics data
-   * Query params: ?plan=free|pro|business
+   * Query params: ?plan=free|pro|business&refresh=1&debug=1
    */
   async getInsights(req: Request, res: Response): Promise<void> {
     try {
@@ -31,6 +31,7 @@ export class AnalyticsInsightsController {
       const range = (req.params.range as AnalyticsRange) || '7days'
       const _plan = (req.query.plan as UserPlan) || 'free'
       const debug = req.query.debug === '1'
+      const refresh = req.query.refresh === '1'
 
       if (!userId) {
         res.status(401).json({ error: 'User ID required' })
@@ -40,23 +41,22 @@ export class AnalyticsInsightsController {
       // Determine insights period
       const period: '7days' | '30days' = range === '7days' || range === 'monthly' ? '7days' : '30days'
 
-      // Check cache (only for paid plans)
-      let cachedSnapshot = null
-      if (_plan !== 'free') {
-        cachedSnapshot = await this.insightsRepository.getCachedSnapshot(userId, period)
-        if (cachedSnapshot && !this.insightsRepository.shouldRefresh(cachedSnapshot, _plan)) {
-          if (debug) {
-            cachedSnapshot.insights.actionItems.push(
-              '[DEBUG] Served from cache - refresh not needed'
-            )
-          }
-          res.status(200).json({
-            data: cachedSnapshot.insights,
-            cached: true,
-            expiresAt: cachedSnapshot.expiresAt,
-          })
-          return
+      // Check cache
+      const cachedSnapshot = await this.insightsRepository.getCachedSnapshot(userId, period)
+      
+      // Return cached if exists and not forcing refresh
+      if (cachedSnapshot && !refresh && !this.insightsRepository.shouldRefresh(cachedSnapshot, _plan)) {
+        if (debug) {
+          cachedSnapshot.insights.actionItems.push(
+            '[DEBUG] Served from cache - refresh not requested'
+          )
         }
+        res.status(200).json({
+          data: cachedSnapshot.insights,
+          cached: true,
+          expiresAt: cachedSnapshot.expiresAt,
+        })
+        return
       }
 
       // Collect current metrics
@@ -65,17 +65,16 @@ export class AnalyticsInsightsController {
       // Generate fresh insights
       const insights = await this.insightsService.generateInsights(userId, metrics, period)
 
-      // Cache if paid plan
-      if (_plan !== 'free') {
-        const ttlMinutes =
-          _plan === 'pro' || _plan === 'business'
-            ? 60 // 1 hour for paid plans
-            : 0 // on-demand for free
-        await this.insightsRepository.saveSnapshot(userId, insights, _plan, ttlMinutes)
-      }
+      // Cache with appropriate TTL
+      const ttlMinutes =
+        _plan === 'pro' || _plan === 'business'
+          ? 60 // 1 hour for paid plans
+          : 1440 // 24 hours for free plan (effectively persistent until manual refresh)
+      
+      await this.insightsRepository.saveSnapshot(userId, insights, _plan, ttlMinutes)
 
       if (debug) {
-        insights.actionItems.push('[DEBUG] Freshly generated - no cache used')
+        insights.actionItems.push('[DEBUG] Freshly generated - manual refresh or cache miss')
       }
 
       res.status(200).json({
@@ -94,15 +93,32 @@ export class AnalyticsInsightsController {
   /**
    * GET /v1/analytics/insights/:range/summary
    * Returns brief summary suitable for dashboard
+   * Query params: ?refresh=1
    */
   async getInsightsSummary(req: Request, res: Response): Promise<void> {
     try {
       const userId = req.headers['x-user-id'] as string
       const range = (req.params.range as AnalyticsRange) || '7days'
-      void req.query.plan // Accept plan param but not required for summary
+      const refresh = req.query.refresh === '1'
+      const _plan = (req.query.plan as UserPlan) || 'free'
 
       if (!userId) {
         res.status(401).json({ error: 'User ID required' })
+        return
+      }
+
+      const period: '7days' | '30days' = range === '7days' ? '7days' : '30days'
+
+      // Check cache first
+      const cachedSnapshot = await this.insightsRepository.getCachedSnapshot(userId, period)
+      
+      if (cachedSnapshot && !refresh && !this.insightsRepository.shouldRefresh(cachedSnapshot, _plan)) {
+        const summary = this.insightsService.summarizeInsights(cachedSnapshot.insights)
+        res.status(200).json({
+          data: summary,
+          confidence: cachedSnapshot.insights.confidence,
+          cached: true,
+        })
         return
       }
 
@@ -110,8 +126,11 @@ export class AnalyticsInsightsController {
       const metrics = await this.metricsService.collectOverview(userId, range)
 
       // Generate insights
-      const period = range === '7days' ? '7days' : '30days'
       const insights = await this.insightsService.generateInsights(userId, metrics, period)
+
+      // Cache for dashboard
+      const ttlMinutes = _plan === 'free' ? 1440 : 60
+      await this.insightsRepository.saveSnapshot(userId, insights, _plan, ttlMinutes)
 
       // Summarize for dashboard
       const summary = this.insightsService.summarizeInsights(insights)
@@ -119,6 +138,7 @@ export class AnalyticsInsightsController {
       res.status(200).json({
         data: summary,
         confidence: insights.confidence,
+        cached: false,
       })
     } catch (error) {
       console.error('Error fetching insights summary:', error)

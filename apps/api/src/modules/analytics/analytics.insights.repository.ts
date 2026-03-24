@@ -20,33 +20,73 @@ export class AnalyticsInsightsRepository {
     const now = new Date()
     const expiresAt = new Date(now.getTime() + ttlMinutes * 60 * 1000)
 
-    // TODO: Persist to AnalyticsInsightSnapshot table when DB migration is applied
-    // For now, returns in-memory structure to unblock frontend
-    // Example usage would be:
-    // const snapshot = await this._prisma.analyticsInsightSnapshot.upsert({...})
-    void this._prisma // Ensure prisma is used
+    const snapshot = await this._prisma.analyticsInsightSnapshot.upsert({
+      where: {
+        userId_period_plan: {
+          userId,
+          period: insights.period,
+          plan,
+        },
+      },
+      update: {
+        insights: insights as any,
+        confidence: insights.confidence,
+        expiresAt,
+        updatedAt: now,
+      },
+      create: {
+        userId,
+        period: insights.period,
+        plan,
+        insights: insights as any,
+        confidence: insights.confidence,
+        expiresAt,
+        createdAt: now,
+        updatedAt: now,
+      },
+    })
 
     return {
-      id: `insight_${userId}_${Date.now()}`,
-      userId,
-      insights,
-      plan,
-      generatedAt: insights.generatedAt,
-      expiresAt: expiresAt.toISOString(),
-      createdAt: now.toISOString(),
-      updatedAt: now.toISOString(),
+      id: snapshot.id,
+      userId: snapshot.userId,
+      insights: snapshot.insights as unknown as AIInsights,
+      plan: snapshot.plan as UserPlan,
+      generatedAt: snapshot.createdAt.toISOString(),
+      expiresAt: snapshot.expiresAt.toISOString(),
+      createdAt: snapshot.createdAt.toISOString(),
+      updatedAt: snapshot.updatedAt.toISOString(),
     }
   }
 
   /**
    * Get cached insights if available and not expired
    */
-  async getCachedSnapshot(userId: string, period: '7days' | '30days'): Promise<AIInsightSnapshot | null> {
-    // TODO: Query actual snapshot from database using the new AnalyticsInsightSnapshot model
-    // For now, returns null to trigger fresh generation
-    void userId
-    void period
-    return null
+  async getCachedSnapshot(
+    userId: string,
+    period: '7days' | '30days'
+  ): Promise<AIInsightSnapshot | null> {
+    const snapshot = await this._prisma.analyticsInsightSnapshot.findFirst({
+      where: {
+        userId,
+        period,
+      },
+      orderBy: {
+        createdAt: 'desc',
+      },
+    })
+
+    if (!snapshot) return null
+
+    return {
+      id: snapshot.id,
+      userId: snapshot.userId,
+      insights: snapshot.insights as unknown as AIInsights,
+      plan: snapshot.plan as UserPlan,
+      generatedAt: snapshot.createdAt.toISOString(),
+      expiresAt: snapshot.expiresAt.toISOString(),
+      createdAt: snapshot.createdAt.toISOString(),
+      updatedAt: snapshot.updatedAt.toISOString(),
+    }
   }
 
   /**

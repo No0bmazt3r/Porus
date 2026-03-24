@@ -1,6 +1,3 @@
-import { useState } from 'react'
-import { History } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { Header } from '@/components/layout/header'
 import { Main } from '@/components/layout/main'
 import { ThemeSwitch } from '@/components/theme-switch'
@@ -12,7 +9,6 @@ import { WelcomeScreen } from './components/welcome-screen'
 import { useChat } from './hooks/use-chat'
 
 export function AIConsultant() {
-  const [model, setModel] = useState('gpt-4o')
   const { messages, input, setInput, isTyping, handleSend, handleKeyDown } =
     useChat()
 
@@ -55,8 +51,6 @@ export function AIConsultant() {
                   handleSend={handleSend}
                   handleKeyDown={handleKeyDown}
                   isTyping={isTyping}
-                  model={model}
-                  setModel={setModel}
                 />
               </div>
             </div>

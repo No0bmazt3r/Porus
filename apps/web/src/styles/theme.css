@@ -63,6 +63,12 @@
   --sidebar-accent-foreground: var(--accent-foreground);
   --sidebar-border: var(--border);
   --sidebar-ring: var(--ring);
+
+  --tier-free: #22c55e;
+  --tier-1: #86efac;
+  --tier-2: #fde68a;
+  --tier-3: #fdba74;
+  --tier-4: #f87171;
 }
 
 .dark {

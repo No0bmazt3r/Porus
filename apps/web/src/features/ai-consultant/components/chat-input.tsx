@@ -1,8 +1,8 @@
+import React from 'react'
 import { ArrowUp, Globe, Paperclip } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
-import { ModelSelector } from './model-selector'
 
 interface ChatInputProps {
   input: string
@@ -10,8 +10,6 @@ interface ChatInputProps {
   handleSend: () => void
   handleKeyDown: (e: React.KeyboardEvent) => void
   isTyping: boolean
-  model: string
-  setModel: (model: string) => void
 }
 
 export function ChatInput({
@@ -20,8 +18,6 @@ export function ChatInput({
   handleSend,
   handleKeyDown,
   isTyping,
-  model,
-  setModel,
 }: ChatInputProps) {
   return (
     <div className='flex flex-col items-center bg-background pt-2 pb-6'>
@@ -48,8 +44,8 @@ export function ChatInput({
           />
 
           <div className='flex items-center justify-between px-3 pt-1 pb-3'>
-            <div className='flex items-center gap-1'>
-              <ModelSelector selectedModelId={model} onModelSelect={setModel} />
+            <div className='relative flex items-center gap-1'>
+              {/* Model selection disabled */}
             </div>
 
             <div className='flex items-center gap-2'>
