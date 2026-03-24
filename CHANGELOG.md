@@ -2,6 +2,41 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.94](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.93...v0.0.94) (2026-03-24)
+
+
+### Features
+
+* add AI insights and recommendations feature with caching and database support ([d8d4be9](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/d8d4be95b4b767fbf8101bb9cb4742beb9d65cf0))
+* add DialogDescription to upload and new post dialogs for improved user guidance ([2476fa9](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/2476fa9fd96b130eae507931c0c9ba473213b95f))
+* add PushSubscriptionManager component for managing push notifications ([fbc7bfe](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/fbc7bfe936a55ee01918d167a2dcc30638f5f72d))
+* **auth,analytics,ui:** complete clerk auth integration, fix analytics insights, and refactor servi ([210003e](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/210003ee57d167514aba6d69155df030af6cf03b))
+* enhance analytics features with top posts and performance metrics endpoints ([b8070c2](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/b8070c2f8d36113aacef5a08cad7f73db144074e))
+* enhance error handling for item deletion and post cancellation with clearer messages ([a3a5e29](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/a3a5e29152cb6e312bc07fb5f3f3e594c3bb15a5))
+* enhance follower metrics handling and overview refresh logic ([b17ca27](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/b17ca27b88f2d127320a7e7dad96b3b232571e26))
+* enhance media URL handling for custom domains and improve logging in scheduled post processing ([c6a53f6](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/c6a53f68b3b3f1d95a43ac1b817ddef4fa861c41))
+* enhance push notification handling with remote test capabilities and improved error validation ([f2f0f87](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/f2f0f876dedda72117aae05e6f9b1edade0b9b3c))
+* implement analytics data mode and user plan resolution for dynamic content rendering ([69aeb91](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/69aeb9137d56d3a6db3378f3a309220d33b71955))
+* implement analytics feature with overview and upcoming posts endpoints, including API client setup ([7bc8769](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/7bc876997de17f10cf704afed4a107612efe6533))
+* implement analytics refresh job and metrics service ([dc14528](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/dc145284eb652ce4a7a77f9f4a76b6bb451dd08c))
+* implement notifications settings and management features ([6acec96](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/6acec962145f66623b755a3e746bd54e96b64bfa))
+* implement push notifications form and integrate with push subscription logic ([3aff9bb](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/3aff9bb9f5b81855cc2b16702d29f5037fd560cb))
+* integrate Clerk authentication and authorization ([6f61685](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/6f6168501c9237bc1a1a8486aa4e5a5881bc0df8))
+* update queryKey in AISuggestion to include user plan for enhanced analytics insights ([a300266](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/a300266980b365c0f857c68d5df0602d9a84fcc1))
+* update ScheduleStatus enum and clean up related migration scripts ([c2866c1](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/c2866c1485fc17aa15086293231e2f06ccc01001))
+
+
+### Bug Fixes
+
+* add error handling for blocked notifications in PushSubscriptionManager ([79805b4](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/79805b436edde8f6b91fbe161d9beb098dbf3017))
+* add validation for VAPID_PUBLIC_KEY in push subscription handling ([9987fef](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/9987fef180da8d19707128394d2dfa92c5680129))
+* improve error message for missing push notification subscription in music reminder posts ([c15f21b](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/c15f21b4fa77d47a3dcd77e8d312743349a8c56f))
+* improve error message for missing push notification subscription in music reminder posts ([43038a2](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/43038a2df80a84692d40c053c9f54fe563e0aa10))
+* remove unused DialogDescription import from upload metadata dialog ([4f42fa2](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/4f42fa2be967d40d64e18d6b17cfc23bd1a0857f))
+* simplify error handling in push notifications enabling process ([92c68d2](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/92c68d2d85d1867f2da77a36709c3d3b23b59ca7))
+* update Node.js version to 24 and add railwayignore file ([e6f92c7](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/e6f92c745bb251e9a1cabf170bcfb41260f714cb))
+* update VITE_VAPID_PUBLIC_KEY in .env.example and improve error handling in PushSubscriptionManager ([feb9342](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/feb9342fad41378c6ad5dcc968406e9e0a250d6d))
+
 ### [0.0.93](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.92...v0.0.93) (2026-03-19)
 
 
