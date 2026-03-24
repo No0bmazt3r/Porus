@@ -50,24 +50,6 @@ export function ChatInput({
 
             <div className='flex items-center gap-2'>
               <Button
-                variant='ghost'
-                size='sm'
-                className='h-8 gap-1.5 rounded-lg px-3 text-xs font-semibold text-muted-foreground/70 hover:bg-muted/50 hover:text-foreground'
-              >
-                <Globe className='size-3.5' />
-                Search
-              </Button>
-
-              <Button
-                variant='ghost'
-                size='sm'
-                className='h-8 gap-1.5 rounded-lg px-3 text-xs font-semibold text-muted-foreground/70 hover:bg-muted/50 hover:text-foreground'
-              >
-                <Paperclip className='size-3.5' />
-                Attach
-              </Button>
-
-              <Button
                 onClick={handleSend}
                 size='icon'
                 disabled={!input.trim() || isTyping}

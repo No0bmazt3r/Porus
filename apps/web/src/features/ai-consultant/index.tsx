@@ -9,8 +9,17 @@ import { WelcomeScreen } from './components/welcome-screen'
 import { useChat } from './hooks/use-chat'
 
 export function AIConsultant() {
-  const { messages, input, setInput, isTyping, handleSend, handleKeyDown } =
-    useChat()
+  const { 
+    messages, 
+    input, 
+    setInput, 
+    isTyping, 
+    handleSend, 
+    handleKeyDown,
+    currentChatId,
+    loadChat,
+    startNewChat
+  } = useChat()
 
   // Consider it "empty" if there are no messages
   const isEmpty = messages.length === 0
@@ -34,7 +43,11 @@ export function AIConsultant() {
         <div className='relative mx-4 mb-4 flex h-full min-h-0 flex-grow bg-muted/5'>
           {/* Unified Floating Container */}
           <div className='flex w-full flex-grow overflow-hidden rounded-3xl border bg-background shadow-sm'>
-            <RecentChats />
+            <RecentChats 
+              onSelectChat={loadChat} 
+              onNewChat={startNewChat}
+              currentChatId={currentChatId}
+            />
 
             {/* Main Chat Area */}
             <div className='relative flex min-h-0 flex-1 flex-col overflow-hidden'>

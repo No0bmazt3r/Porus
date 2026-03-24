@@ -12,18 +12,20 @@
     "db:up": "docker compose -f apps/api/docker-compose.yml up -d",
     "db:down": "docker compose -f apps/api/docker-compose.yml down",
     "db:migrate": "pnpm --filter @porus/api prisma:migrate",
+    "db:reset": "pnpm --filter @porus/api prisma:reset",
     "db:seed": "pnpm --filter @porus/api db:seed",
     "format": "prettier --write \"**/*.{ts,tsx,md}\"",
     "commit": "cz",
     "release": "standard-version"
   },
   "devDependencies": {
+    "@release-it/conventional-changelog": "^10.0.6",
     "@trivago/prettier-plugin-sort-imports": "^6.0.0",
     "commitizen": "^4.3.1",
     "cz-conventional-changelog": "^3.3.0",
     "prettier": "^3.8.1",
     "prettier-plugin-tailwindcss": "^0.7.2",
-    "standard-version": "^9.5.0",
+    "release-it": "^19.2.4",
     "turbo": "^2.8.20"
   },
   "config": {
