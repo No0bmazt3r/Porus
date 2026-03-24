@@ -16,7 +16,7 @@
     "db:seed": "pnpm --filter @porus/api db:seed",
     "format": "prettier --write \"**/*.{ts,tsx,md}\"",
     "commit": "cz",
-    "release": "standard-version"
+    "release": "release-it"
   },
   "devDependencies": {
     "@release-it/conventional-changelog": "^10.0.6",
@@ -27,6 +27,23 @@
     "prettier-plugin-tailwindcss": "^0.7.2",
     "release-it": "^19.2.4",
     "turbo": "^2.8.20"
+  },
+  "release-it": {
+    "git": {
+      "commitMessage": "chore: release v${version}"
+    },
+    "github": {
+      "release": false
+    },
+    "npm": {
+      "publish": false
+    },
+    "plugins": {
+      "@release-it/conventional-changelog": {
+        "preset": "conventionalcommits",
+        "infile": "CHANGELOG.md"
+      }
+    }
   },
   "config": {
     "commitizen": {
