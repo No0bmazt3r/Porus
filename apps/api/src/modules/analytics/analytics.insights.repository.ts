@@ -1,4 +1,4 @@
-import type { PrismaClient } from '@prisma/client'
+import type { PrismaClient, Prisma } from '@prisma/client'
 import type { AIInsights, AIInsightSnapshot, UserPlan } from './analytics.insights.types.js'
 
 export class AnalyticsInsightsRepository {
@@ -29,7 +29,7 @@ export class AnalyticsInsightsRepository {
         },
       },
       update: {
-        insights: insights as any,
+        insights: insights as unknown as Prisma.InputJsonValue,
         confidence: insights.confidence,
         expiresAt,
         updatedAt: now,
@@ -38,7 +38,7 @@ export class AnalyticsInsightsRepository {
         userId,
         period: insights.period,
         plan,
-        insights: insights as any,
+        insights: insights as unknown as Prisma.InputJsonValue,
         confidence: insights.confidence,
         expiresAt,
         createdAt: now,
@@ -92,7 +92,7 @@ export class AnalyticsInsightsRepository {
   /**
    * Determine if fresh insights should be generated based on plan
    */
-  shouldRefresh(snapshot: AIInsightSnapshot | null, plan: UserPlan): boolean {
+  shouldRefresh(snapshot: AIInsightSnapshot | null, _plan: UserPlan): boolean {
     if (!snapshot) return true
 
     const expiresAt = new Date(snapshot.expiresAt)
@@ -100,9 +100,8 @@ export class AnalyticsInsightsRepository {
 
     if (now > expiresAt) return true
 
-    // Free plan: always recompute (TTL=0)
-    if (plan === 'free') return true
-
+    // Only force refresh if explicitly requested or if we don't have a snapshot
+    // The expiresAt check above handles the TTL (1h for paid, 24h for free)
     return false
   }
 }

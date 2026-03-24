@@ -12,6 +12,7 @@ export function useProfileForm() {
   const { user, isLoaded } = useUser()
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const hasInitializedRef = useRef(false)
 
   const form = useForm<ProfileFormValues>({
     resolver: zodResolver(profileFormSchema as never),
@@ -21,17 +22,23 @@ export function useProfileForm() {
 
   // Safely sync Clerk data once it's loaded
   useEffect(() => {
-    if (isLoaded && user) {
-      form.reset({
+    if (isLoaded && user && !hasInitializedRef.current) {
+      const initialValues = {
         ...defaultValues,
         name: user.fullName || user.firstName || defaultValues.name || '',
         username: user.username || user.firstName?.toLowerCase() || defaultValues.username || '',
         email: user.primaryEmailAddress?.emailAddress || defaultValues.email || '',
-      })
-      if (user.imageUrl) {
-        setAvatarPreview(user.imageUrl)
-        form.setValue('avatar', user.imageUrl)
+        avatar: user.imageUrl || '',
       }
+      
+      form.reset(initialValues)
+      
+      if (user.imageUrl) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setAvatarPreview(user.imageUrl)
+      }
+      
+      hasInitializedRef.current = true
     }
   }, [user, isLoaded, form])
 

@@ -147,8 +147,12 @@ Return ONLY valid JSON in this exact format (no markdown, no code blocks):
 
       return insights
     } catch (error) {
+      if (error instanceof Error && error.message.includes('Invalid insights format')) {
+        throw error
+      }
       console.error('Error generating AI insights:', error)
-      throw new Error('Failed to generate AI insights')
+      // Propagate original error (likely GoogleGenerativeAIFetchError)
+      throw error
     }
   }
 

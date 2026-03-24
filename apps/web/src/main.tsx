@@ -163,7 +163,11 @@ if (!rootElement.innerHTML) {
   } else {
   root.render(
     <StrictMode>
-      <ClerkProvider publishableKey={clerkPublishableKey}>
+      <ClerkProvider 
+        publishableKey={clerkPublishableKey}
+        routerPush={(to) => router.navigate({ to })}
+        routerReplace={(to) => router.navigate({ to, replace: true })}
+      >
         <ClerkSessionSync />
         <QueryClientProvider client={queryClient}>
           <ThemeProvider>

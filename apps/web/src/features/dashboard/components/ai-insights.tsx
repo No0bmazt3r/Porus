@@ -21,7 +21,7 @@ export function AIInsightsWidget() {
     confidence: number
     cached?: boolean
   }>({
-    queryKey: ['analytics', 'insights-summary', '7days'],
+    queryKey: ['analytics', 'insights-summary', '7days', { isManualRefresh }],
     queryFn: async () => {
       const url = `/v1/analytics/insights/7days/summary?plan=free${isManualRefresh ? '&refresh=1' : ''}`
       const response = await fetch(url, {

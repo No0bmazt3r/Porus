@@ -5,6 +5,7 @@ import { asyncHandler } from '../../middleware/async-handler.js'
 import { getRequestAuth, requireAuth, requireOwner } from '../../middleware/auth.js'
 import { requireAdmin } from '../../middleware/adminOnly.js'
 import { prisma } from '../../shared/prisma.js'
+import type { WebhookEvent, UserJSON, DeletedObjectJSON } from '@clerk/backend'
 
 type Order = {
   id: string
@@ -35,14 +36,6 @@ const reviews = new Map<string, Review>([
   ['review-1', { id: 'review-1', userId: 'user_1', rating: 5, comment: 'Great' }],
   ['review-2', { id: 'review-2', userId: 'user_2', rating: 4, comment: 'Solid' }],
 ])
-
-type ClerkUserEventData = {
-  id: string
-  email_addresses?: Array<{ email_address?: string }>
-  first_name?: string | null
-  last_name?: string | null
-  image_url?: string | null
-}
 
 type RawBodyRequest = Request & {
   rawBody?: string
@@ -76,34 +69,36 @@ async function handleClerkWebhook(req: Request, res: Response) {
   }
 
   const webhook = new Webhook(webhookSecret)
-  let event: any
+  let event: WebhookEvent
 
   try {
     event = webhook.verify(rawBody, {
       'svix-id': svixId,
       'svix-timestamp': svixTimestamp,
       'svix-signature': svixSignature,
-    })
-  } catch (err: any) {
-    console.error('[Webhook Error] Verification failed', err.message)
+    }) as WebhookEvent
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : 'Unknown error'
+    console.error('[Webhook Error] Verification failed', message)
     res.status(400).json({ error: 'Bad Request', message: 'Webhook verification failed' })
     return
   }
 
-  const payload = event as { type: string; data: ClerkUserEventData }
+  const payload = event
   console.log(`[Webhook Success] Received event: ${payload.type}`)
 
   try {
     if (payload.type === 'user.created' || payload.type === 'user.updated') {
-      const email = payload.data.email_addresses?.[0]?.email_address ?? null
-      const name = `${payload.data.first_name ?? ''} ${payload.data.last_name ?? ''}`.trim() || null
-      const imageUrl = payload.data.image_url ?? null
+      const userData = payload.data as UserJSON
+      const email = userData.email_addresses?.[0]?.email_address ?? null
+      const name = `${userData.first_name ?? ''} ${userData.last_name ?? ''}`.trim() || null
+      const imageUrl = userData.image_url ?? null
 
-      console.log(`[Webhook DB] Syncing user: ${payload.data.id}`)
+      console.log(`[Webhook DB] Syncing user: ${userData.id}`)
       await prisma.user.upsert({
-        where: { clerkId: payload.data.id },
+        where: { clerkId: userData.id },
         create: {
-          clerkId: payload.data.id,
+          clerkId: userData.id,
           email,
           name,
           imageUrl,
@@ -114,21 +109,27 @@ async function handleClerkWebhook(req: Request, res: Response) {
           imageUrl,
         },
       })
-      console.log(`[Webhook DB] Successfully synced user: ${payload.data.id}`)
+      console.log(`[Webhook DB] Successfully synced user: ${userData.id}`)
     }
 
     if (payload.type === 'user.deleted') {
-      console.log(`[Webhook DB] Deleting user: ${payload.data.id}`)
-      await prisma.user.deleteMany({
-        where: { clerkId: payload.data.id },
-      })
-      console.log(`[Webhook DB] Successfully deleted user: ${payload.data.id}`)
+      const deletedData = payload.data as DeletedObjectJSON
+      console.log(`[Webhook DB] Deleting user: ${deletedData.id}`)
+      if (deletedData.id) {
+        await prisma.user.deleteMany({
+          where: { clerkId: deletedData.id },
+        })
+      }
+      console.log(`[Webhook DB] Successfully deleted user: ${deletedData.id}`)
     }
-  } catch (dbError: any) {
+  } catch (dbError: unknown) {
+    const error = dbError instanceof Error ? dbError : new Error(String(dbError))
+    const prismaError = dbError as { code?: string; meta?: unknown }
+    
     console.error('[Webhook DB Error] Database operation failed', {
-      error: dbError.message,
-      code: dbError.code,
-      meta: dbError.meta,
+      error: error.message,
+      code: prismaError.code,
+      meta: prismaError.meta,
     })
     // We return 500 here because the sync failed
     res.status(500).json({ error: 'Database Error', message: 'Failed to sync user to database' })

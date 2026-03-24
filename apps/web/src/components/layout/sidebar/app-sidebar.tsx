@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useMemo } from 'react'
 import { useUser } from '@clerk/clerk-react'
 import { useLayout } from '@/context/layout-provider'
 import {
@@ -17,16 +17,16 @@ import { TeamSwitcher } from './team-switcher'
 export function AppSidebar() {
   const { collapsible, variant } = useLayout()
   const { user, isLoaded } = useUser()
-  const [userData, setUserData] = useState(sidebarData.user)
 
-  useEffect(() => {
+  const userData = useMemo(() => {
     if (isLoaded && user) {
-      setUserData({
+      return {
         name: user.fullName || user.firstName || sidebarData.user.name,
         email: user.primaryEmailAddress?.emailAddress || sidebarData.user.email,
         avatar: user.imageUrl || sidebarData.user.avatar,
-      })
+      }
     }
+    return sidebarData.user
   }, [user, isLoaded])
 
   return (

@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { useAuth, useUser } from '@clerk/clerk-react'
 import { useAuthStore } from '@/stores/auth-store'
 
@@ -23,6 +23,8 @@ function decodeJwtExpMs(token: string): number {
 export function ClerkSessionSync() {
   const { isLoaded: isAuthLoaded, isSignedIn, getToken } = useAuth()
   const { isLoaded: isUserLoaded, user } = useUser()
+  const lastTokenRef = useRef<string | null>(null)
+  const lastUserIdRef = useRef<string | null>(null)
 
   useEffect(() => {
     if (!isAuthLoaded || !isUserLoaded) {
@@ -32,35 +34,57 @@ export function ClerkSessionSync() {
     const { auth } = useAuthStore.getState()
 
     if (!isSignedIn || !user) {
-      auth.reset()
+      if (auth.accessToken || auth.user) {
+        auth.reset()
+        lastTokenRef.current = null
+        lastUserIdRef.current = null
+      }
       return
     }
 
     void (async () => {
-      const token = await getToken()
-      if (!token) {
-        auth.reset()
-        return
+      try {
+        const token = await getToken()
+        
+        // If no token, reset session
+        if (!token) {
+          if (auth.accessToken || auth.user) {
+            auth.reset()
+            lastTokenRef.current = null
+            lastUserIdRef.current = null
+          }
+          return
+        }
+
+        // Only update if token or user changed to prevent infinite re-renders
+        if (token === lastTokenRef.current && user.id === lastUserIdRef.current) {
+          return
+        }
+
+        const roleFromMetadata = user.publicMetadata?.role
+        const roles = Array.isArray(roleFromMetadata)
+          ? roleFromMetadata.map(String)
+          : typeof roleFromMetadata === 'string'
+            ? [roleFromMetadata]
+            : ['user']
+
+        const mappedUser = {
+          userId: user.id,
+          email: user.primaryEmailAddress?.emailAddress ?? '',
+          role: roles,
+          exp: decodeJwtExpMs(token),
+        }
+
+        auth.setSession({
+          user: mappedUser,
+          accessToken: token,
+        })
+
+        lastTokenRef.current = token
+        lastUserIdRef.current = user.id
+      } catch {
+        // Error syncing Clerk session
       }
-
-      const roleFromMetadata = user.publicMetadata?.role
-      const roles = Array.isArray(roleFromMetadata)
-        ? roleFromMetadata.map(String)
-        : typeof roleFromMetadata === 'string'
-          ? [roleFromMetadata]
-          : ['user']
-
-      const mappedUser = {
-        userId: user.id,
-        email: user.primaryEmailAddress?.emailAddress ?? '',
-        role: roles,
-        exp: decodeJwtExpMs(token),
-      }
-
-      auth.setSession({
-        user: mappedUser,
-        accessToken: token,
-      })
     })()
   }, [getToken, isAuthLoaded, isSignedIn, isUserLoaded, user])
 
