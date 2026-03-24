@@ -1,21 +1,5 @@
-/**
- * ============================================================================
- * APP SIDEBAR
- * ============================================================================
- *
- * Main sidebar component that renders:
- *   - TeamSwitcher (logo/brand) at top
- *   - NavGroup (navigation menus) in middle
- *   - NavUser (user profile) at bottom
- *
- * Configuration:
- *   - Menu items: Edit `./data/sidebar-data.ts`
- *   - Sidebar styling: Edit `../ui/sidebar.tsx`
- *   - User dropdown: Edit `./nav-user.tsx`
- *   - Logo/brand: Edit `./team-switcher.tsx`
- *
- * ============================================================================
- */
+import { useEffect, useState } from 'react'
+import { useUser } from '@clerk/clerk-react'
 import { useLayout } from '@/context/layout-provider'
 import {
   Sidebar,
@@ -32,14 +16,23 @@ import { TeamSwitcher } from './team-switcher'
 
 export function AppSidebar() {
   const { collapsible, variant } = useLayout()
+  const { user, isLoaded } = useUser()
+  const [userData, setUserData] = useState(sidebarData.user)
+
+  useEffect(() => {
+    if (isLoaded && user) {
+      setUserData({
+        name: user.fullName || user.firstName || sidebarData.user.name,
+        email: user.primaryEmailAddress?.emailAddress || sidebarData.user.email,
+        avatar: user.imageUrl || sidebarData.user.avatar,
+      })
+    }
+  }, [user, isLoaded])
+
   return (
     <Sidebar collapsible={collapsible} variant={variant}>
       <SidebarHeader>
         <TeamSwitcher teams={sidebarData.teams} />
-
-        {/* Replace <TeamSwitch /> with the following <AppTitle />
-         /* if you want to use the normal app title instead of TeamSwitch dropdown */}
-        {/* <AppTitle /> */}
       </SidebarHeader>
       <SidebarContent>
         {sidebarData.navGroups.map((props) => (
@@ -47,7 +40,7 @@ export function AppSidebar() {
         ))}
       </SidebarContent>
       <SidebarFooter>
-        <NavUser user={sidebarData.user} />
+        <NavUser user={userData} />
       </SidebarFooter>
       <SidebarRail />
     </Sidebar>

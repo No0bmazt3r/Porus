@@ -24,7 +24,9 @@ export class InstagramAccountApiClient {
     metric: string,
     period: string,
     since?: number,
-    until?: number
+    until?: number,
+    metricType?: string,
+    breakdown?: string
   ) {
     const response = await axios.get(`${GRAPH_API}/${igUserId}/insights`, {
       params: {
@@ -32,6 +34,8 @@ export class InstagramAccountApiClient {
         period,
         ...(since ? { since } : {}),
         ...(until ? { until } : {}),
+        ...(metricType ? { metric_type: metricType } : {}),
+        ...(breakdown ? { breakdown } : {}),
         access_token: accessToken,
       },
     })

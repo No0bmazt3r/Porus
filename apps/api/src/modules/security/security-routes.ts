@@ -51,7 +51,9 @@ type RawBodyRequest = Request & {
 async function handleClerkWebhook(req: Request, res: Response) {
   const request = req as RawBodyRequest
   const webhookSecret = process.env.CLERK_WEBHOOK_SECRET
+  
   if (!webhookSecret) {
+    console.error('[Webhook Error] Missing CLERK_WEBHOOK_SECRET')
     res.status(500).json({ error: 'Server Misconfigured', message: 'Missing webhook secret' })
     return
   }
@@ -61,14 +63,20 @@ async function handleClerkWebhook(req: Request, res: Response) {
   const svixSignature = request.header('svix-signature')
 
   if (!svixId || !svixTimestamp || !svixSignature) {
+    console.error('[Webhook Error] Missing svix headers', { svixId, svixTimestamp, hasSignature: !!svixSignature })
     res.status(400).json({ error: 'Bad Request', message: 'Missing svix headers' })
     return
   }
 
-  const rawBody = request.rawBody ?? JSON.stringify(request.body ?? {})
+  const rawBody = request.rawBody
+  if (!rawBody) {
+    console.error('[Webhook Error] No raw body available for verification')
+    res.status(400).json({ error: 'Bad Request', message: 'No raw body available' })
+    return
+  }
 
   const webhook = new Webhook(webhookSecret)
-  let event: unknown
+  let event: any
 
   try {
     event = webhook.verify(rawBody, {
@@ -76,38 +84,55 @@ async function handleClerkWebhook(req: Request, res: Response) {
       'svix-timestamp': svixTimestamp,
       'svix-signature': svixSignature,
     })
-  } catch {
+  } catch (err: any) {
+    console.error('[Webhook Error] Verification failed', err.message)
     res.status(400).json({ error: 'Bad Request', message: 'Webhook verification failed' })
     return
   }
 
   const payload = event as { type: string; data: ClerkUserEventData }
+  console.log(`[Webhook Success] Received event: ${payload.type}`)
 
-  if (payload.type === 'user.created') {
-    const email = payload.data.email_addresses?.[0]?.email_address ?? null
-    const name = `${payload.data.first_name ?? ''} ${payload.data.last_name ?? ''}`.trim() || null
-    const imageUrl = payload.data.image_url ?? null
+  try {
+    if (payload.type === 'user.created' || payload.type === 'user.updated') {
+      const email = payload.data.email_addresses?.[0]?.email_address ?? null
+      const name = `${payload.data.first_name ?? ''} ${payload.data.last_name ?? ''}`.trim() || null
+      const imageUrl = payload.data.image_url ?? null
 
-    await prisma.user.upsert({
-      where: { clerkId: payload.data.id },
-      create: {
-        clerkId: payload.data.id,
-        email,
-        name,
-        imageUrl,
-      },
-      update: {
-        email,
-        name,
-        imageUrl,
-      },
+      console.log(`[Webhook DB] Syncing user: ${payload.data.id}`)
+      await prisma.user.upsert({
+        where: { clerkId: payload.data.id },
+        create: {
+          clerkId: payload.data.id,
+          email,
+          name,
+          imageUrl,
+        },
+        update: {
+          email,
+          name,
+          imageUrl,
+        },
+      })
+      console.log(`[Webhook DB] Successfully synced user: ${payload.data.id}`)
+    }
+
+    if (payload.type === 'user.deleted') {
+      console.log(`[Webhook DB] Deleting user: ${payload.data.id}`)
+      await prisma.user.deleteMany({
+        where: { clerkId: payload.data.id },
+      })
+      console.log(`[Webhook DB] Successfully deleted user: ${payload.data.id}`)
+    }
+  } catch (dbError: any) {
+    console.error('[Webhook DB Error] Database operation failed', {
+      error: dbError.message,
+      code: dbError.code,
+      meta: dbError.meta,
     })
-  }
-
-  if (payload.type === 'user.deleted') {
-    await prisma.user.deleteMany({
-      where: { clerkId: payload.data.id },
-    })
+    // We return 500 here because the sync failed
+    res.status(500).json({ error: 'Database Error', message: 'Failed to sync user to database' })
+    return
   }
 
   res.status(200).json({ ok: true })

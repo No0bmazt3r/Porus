@@ -29,40 +29,71 @@ export class InstagramFollowerInsightsService {
 
       let cityData: Record<string, number> = {}
       let countryData: Record<string, number> = {}
-      let genderAgeData: Record<string, number> = {}
+      let ageRanges: Record<string, number> = {}
+      let maleTotal = 0
+      let femaleTotal = 0
+      let unknownTotal = 0
 
       try {
-        const demographics = await this.client.getAccountInsights(
-          connection.igUserId,
-          accessToken,
-          'follower_demographics',
-          'lifetime'
-        )
+        // Demographic data must be requested with a specific breakdown parameter and metric_type=total_value.
+        // We fetch city, country, age, and gender separately as required by the API.
+        const [cityRes, countryRes, ageRes, genderRes] = await Promise.all([
+          this.client.getAccountInsights(
+            connection.igUserId,
+            accessToken,
+            'follower_demographics',
+            'lifetime',
+            undefined,
+            undefined,
+            'total_value',
+            'city'
+          ),
+          this.client.getAccountInsights(
+            connection.igUserId,
+            accessToken,
+            'follower_demographics',
+            'lifetime',
+            undefined,
+            undefined,
+            'total_value',
+            'country'
+          ),
+          this.client.getAccountInsights(
+            connection.igUserId,
+            accessToken,
+            'follower_demographics',
+            'lifetime',
+            undefined,
+            undefined,
+            'total_value',
+            'age'
+          ),
+          this.client.getAccountInsights(
+            connection.igUserId,
+            accessToken,
+            'follower_demographics',
+            'lifetime',
+            undefined,
+            undefined,
+            'total_value',
+            'gender'
+          ),
+        ])
 
-        cityData = readBreakdownMap(demographics, 'follower_demographics', 'city')
-        countryData = readBreakdownMap(demographics, 'follower_demographics', 'country')
-        genderAgeData = readBreakdownMap(demographics, 'follower_demographics', 'gender_age')
+        cityData = readBreakdownMap(cityRes, 'follower_demographics', 'city')
+        countryData = readBreakdownMap(countryRes, 'follower_demographics', 'country')
+        ageRanges = readBreakdownMap(ageRes, 'follower_demographics', 'age')
+        
+        const genderData = readBreakdownMap(genderRes, 'follower_demographics', 'gender')
+        maleTotal = genderData['M'] || 0
+        femaleTotal = genderData['F'] || 0
+        unknownTotal = genderData['U'] || 0
       } catch (error) {
         console.warn('[instagram] follower demographics unavailable', {
           userId,
           igUserId: connection.igUserId,
           reason: parseInstagramError(error),
         })
-      }
-
-      const ageRanges: Record<string, number> = {}
-      let maleTotal = 0
-      let femaleTotal = 0
-      let unknownTotal = 0
-
-      for (const [key, value] of Object.entries(genderAgeData)) {
-        const [gender, ageRange] = key.split('.')
-        if (!ageRange) continue
-
-        ageRanges[ageRange] = (ageRanges[ageRange] ?? 0) + value
-        if (gender === 'M') maleTotal += value
-        else if (gender === 'F') femaleTotal += value
-        else unknownTotal += value
       }
 
       const followerValues = readMetricValues(growth, 'follower_count')

@@ -62,9 +62,20 @@ export class InstagramClient {
     metric: string,
     period: string,
     since?: number,
-    until?: number
+    until?: number,
+    metricType?: string,
+    breakdown?: string
   ) {
-    return this.accountApi.getAccountInsights(igUserId, accessToken, metric, period, since, until)
+    return this.accountApi.getAccountInsights(
+      igUserId,
+      accessToken,
+      metric,
+      period,
+      since,
+      until,
+      metricType,
+      breakdown
+    )
   }
 
   listRecentMedia(igUserId: string, accessToken: string, limit = 20) {

@@ -35,6 +35,8 @@ import { Route as AuthenticatedSettingsIntegrationsRouteImport } from './routes/
 import { Route as AuthenticatedSettingsBillingRouteImport } from './routes/_authenticated/settings/billing'
 import { Route as AuthenticatedSettingsAppearanceRouteImport } from './routes/_authenticated/settings/appearance'
 import { Route as AuthenticatedErrorsErrorRouteImport } from './routes/_authenticated/errors/$error'
+import { Route as authSignUpSplatRouteImport } from './routes/(auth)/sign-up.$'
+import { Route as authSignInSplatRouteImport } from './routes/(auth)/sign-in.$'
 
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
@@ -179,15 +181,25 @@ const AuthenticatedErrorsErrorRoute =
     path: '/errors/$error',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const authSignUpSplatRoute = authSignUpSplatRouteImport.update({
+  id: '/$',
+  path: '/$',
+  getParentRoute: () => authSignUpRoute,
+} as any)
+const authSignInSplatRoute = authSignInSplatRouteImport.update({
+  id: '/$',
+  path: '/$',
+  getParentRoute: () => authSignInRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
   '/settings': typeof AuthenticatedSettingsRouteRouteWithChildren
   '/forgot-password': typeof authForgotPasswordRoute
   '/otp': typeof authOtpRoute
-  '/sign-in': typeof authSignInRoute
+  '/sign-in': typeof authSignInRouteWithChildren
   '/sign-in-2': typeof authSignIn2Route
-  '/sign-up': typeof authSignUpRoute
+  '/sign-up': typeof authSignUpRouteWithChildren
   '/401': typeof errors401Route
   '/403': typeof errors403Route
   '/404': typeof errors404Route
@@ -198,6 +210,8 @@ export interface FileRoutesByFullPath {
   '/content-planner': typeof AuthenticatedContentPlannerRoute
   '/image-generator': typeof AuthenticatedImageGeneratorRoute
   '/video-generator': typeof AuthenticatedVideoGeneratorRoute
+  '/sign-in/$': typeof authSignInSplatRoute
+  '/sign-up/$': typeof authSignUpSplatRoute
   '/errors/$error': typeof AuthenticatedErrorsErrorRoute
   '/settings/appearance': typeof AuthenticatedSettingsAppearanceRoute
   '/settings/billing': typeof AuthenticatedSettingsBillingRoute
@@ -210,9 +224,9 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/forgot-password': typeof authForgotPasswordRoute
   '/otp': typeof authOtpRoute
-  '/sign-in': typeof authSignInRoute
+  '/sign-in': typeof authSignInRouteWithChildren
   '/sign-in-2': typeof authSignIn2Route
-  '/sign-up': typeof authSignUpRoute
+  '/sign-up': typeof authSignUpRouteWithChildren
   '/401': typeof errors401Route
   '/403': typeof errors403Route
   '/404': typeof errors404Route
@@ -224,6 +238,8 @@ export interface FileRoutesByTo {
   '/image-generator': typeof AuthenticatedImageGeneratorRoute
   '/video-generator': typeof AuthenticatedVideoGeneratorRoute
   '/': typeof AuthenticatedIndexRoute
+  '/sign-in/$': typeof authSignInSplatRoute
+  '/sign-up/$': typeof authSignUpSplatRoute
   '/errors/$error': typeof AuthenticatedErrorsErrorRoute
   '/settings/appearance': typeof AuthenticatedSettingsAppearanceRoute
   '/settings/billing': typeof AuthenticatedSettingsBillingRoute
@@ -239,9 +255,9 @@ export interface FileRoutesById {
   '/_authenticated/settings': typeof AuthenticatedSettingsRouteRouteWithChildren
   '/(auth)/forgot-password': typeof authForgotPasswordRoute
   '/(auth)/otp': typeof authOtpRoute
-  '/(auth)/sign-in': typeof authSignInRoute
+  '/(auth)/sign-in': typeof authSignInRouteWithChildren
   '/(auth)/sign-in-2': typeof authSignIn2Route
-  '/(auth)/sign-up': typeof authSignUpRoute
+  '/(auth)/sign-up': typeof authSignUpRouteWithChildren
   '/(errors)/401': typeof errors401Route
   '/(errors)/403': typeof errors403Route
   '/(errors)/404': typeof errors404Route
@@ -253,6 +269,8 @@ export interface FileRoutesById {
   '/_authenticated/image-generator': typeof AuthenticatedImageGeneratorRoute
   '/_authenticated/video-generator': typeof AuthenticatedVideoGeneratorRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
+  '/(auth)/sign-in/$': typeof authSignInSplatRoute
+  '/(auth)/sign-up/$': typeof authSignUpSplatRoute
   '/_authenticated/errors/$error': typeof AuthenticatedErrorsErrorRoute
   '/_authenticated/settings/appearance': typeof AuthenticatedSettingsAppearanceRoute
   '/_authenticated/settings/billing': typeof AuthenticatedSettingsBillingRoute
@@ -282,6 +300,8 @@ export interface FileRouteTypes {
     | '/content-planner'
     | '/image-generator'
     | '/video-generator'
+    | '/sign-in/$'
+    | '/sign-up/$'
     | '/errors/$error'
     | '/settings/appearance'
     | '/settings/billing'
@@ -308,6 +328,8 @@ export interface FileRouteTypes {
     | '/image-generator'
     | '/video-generator'
     | '/'
+    | '/sign-in/$'
+    | '/sign-up/$'
     | '/errors/$error'
     | '/settings/appearance'
     | '/settings/billing'
@@ -336,6 +358,8 @@ export interface FileRouteTypes {
     | '/_authenticated/image-generator'
     | '/_authenticated/video-generator'
     | '/_authenticated/'
+    | '/(auth)/sign-in/$'
+    | '/(auth)/sign-up/$'
     | '/_authenticated/errors/$error'
     | '/_authenticated/settings/appearance'
     | '/_authenticated/settings/billing'
@@ -350,9 +374,9 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   authForgotPasswordRoute: typeof authForgotPasswordRoute
   authOtpRoute: typeof authOtpRoute
-  authSignInRoute: typeof authSignInRoute
+  authSignInRoute: typeof authSignInRouteWithChildren
   authSignIn2Route: typeof authSignIn2Route
-  authSignUpRoute: typeof authSignUpRoute
+  authSignUpRoute: typeof authSignUpRouteWithChildren
   errors401Route: typeof errors401Route
   errors403Route: typeof errors403Route
   errors404Route: typeof errors404Route
@@ -544,6 +568,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedErrorsErrorRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/(auth)/sign-up/$': {
+      id: '/(auth)/sign-up/$'
+      path: '/$'
+      fullPath: '/sign-up/$'
+      preLoaderRoute: typeof authSignUpSplatRouteImport
+      parentRoute: typeof authSignUpRoute
+    }
+    '/(auth)/sign-in/$': {
+      id: '/(auth)/sign-in/$'
+      path: '/$'
+      fullPath: '/sign-in/$'
+      preLoaderRoute: typeof authSignInSplatRouteImport
+      parentRoute: typeof authSignInRoute
+    }
   }
 }
 
@@ -600,13 +638,37 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
 const AuthenticatedRouteRouteWithChildren =
   AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
 
+interface authSignInRouteChildren {
+  authSignInSplatRoute: typeof authSignInSplatRoute
+}
+
+const authSignInRouteChildren: authSignInRouteChildren = {
+  authSignInSplatRoute: authSignInSplatRoute,
+}
+
+const authSignInRouteWithChildren = authSignInRoute._addFileChildren(
+  authSignInRouteChildren,
+)
+
+interface authSignUpRouteChildren {
+  authSignUpSplatRoute: typeof authSignUpSplatRoute
+}
+
+const authSignUpRouteChildren: authSignUpRouteChildren = {
+  authSignUpSplatRoute: authSignUpSplatRoute,
+}
+
+const authSignUpRouteWithChildren = authSignUpRoute._addFileChildren(
+  authSignUpRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   authForgotPasswordRoute: authForgotPasswordRoute,
   authOtpRoute: authOtpRoute,
-  authSignInRoute: authSignInRoute,
+  authSignInRoute: authSignInRouteWithChildren,
   authSignIn2Route: authSignIn2Route,
-  authSignUpRoute: authSignUpRoute,
+  authSignUpRoute: authSignUpRouteWithChildren,
   errors401Route: errors401Route,
   errors403Route: errors403Route,
   errors404Route: errors404Route,

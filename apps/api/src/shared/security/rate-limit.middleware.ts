@@ -39,6 +39,6 @@ export const generalRateLimiter = createLimiter(
   60,
   'Too many requests. Please slow down.',
   {
-    skip: (req) => req.path === '/v1/integrations/catalog',
+    skip: (req) => req.path === '/v1/integrations/catalog' || req.path.startsWith('/assets/'),
   }
 )

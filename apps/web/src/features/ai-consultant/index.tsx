@@ -42,17 +42,6 @@ export function AIConsultant() {
 
             {/* Main Chat Area */}
             <div className='relative flex min-h-0 flex-1 flex-col overflow-hidden'>
-              {/* History Button - Moved inside the main chat area but kept subtle */}
-              <div className='absolute top-4 right-4 z-10'>
-                <Button
-                  variant='ghost'
-                  size='icon'
-                  className='size-9 rounded-full text-muted-foreground/60 transition-colors hover:bg-muted/50 hover:text-foreground'
-                >
-                  <History className='size-5' />
-                </Button>
-              </div>
-
               {isEmpty ? (
                 <WelcomeScreen onQuestionClick={handleQuestionClick} />
               ) : (
