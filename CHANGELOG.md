@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.1.0](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.94...v0.1.0) (2026-03-24)
+
+### Features
+
+* **ai-consultant:** implement persistent AI consultant chat with Porus branding ([d523185](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/d5231859d2d47a01dca661a24bc7069cf114c3e3))
+* enhance AI insights and profile form initialization ([c789c25](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/c789c2552b2525790d3bd8024658ef01714e8f24))
+* enhance analytics insights with caching and manual refresh options, update auth layout and sign-in components, and improve theme styling ([3dd1b41](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/3dd1b41e0c13135517fb586b200d59c7f2145387))
+
+### Bug Fixes
+
+* fix small issue for release ([eed254a](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/eed254a3e4054d13721b0b58c5077517a84512cd))
+
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
 ### [0.0.94](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.93...v0.0.94) (2026-03-24)
