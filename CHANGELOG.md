@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.2.0](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.1.0...v0.2.0) (2026-03-26)
+
+### Features
+
+* **auth:** add clerk auth integration with onboarding and idle session management ([77da548](https://github.com/No0bmazt3r/Post-Terus-Porus-/commit/77da5485358ffe2f7813830362b567f46e84f466))
+
 ## [0.1.0](https://github.com/No0bmazt3r/Post-Terus-Porus-/compare/v0.0.94...v0.1.0) (2026-03-24)
 
 ### Features
