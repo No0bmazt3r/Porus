@@ -1,7 +1,6 @@
 import { useEffect } from 'react'
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useUser } from '@clerk/clerk-react'
-import { useNavigate } from '@tanstack/react-router'
 import { OnboardingPage } from '@/features/onboarding'
 
 /**

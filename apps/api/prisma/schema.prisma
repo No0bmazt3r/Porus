@@ -284,6 +284,28 @@ model GenerationPromptHistory {
   @@map("generation_prompt_history")
 }
 
+enum NotificationType {
+  POST_PUBLISHED
+  POST_FAILED
+  GENERATION_DONE
+  CREDITS_LOW
+  SYSTEM
+}
+
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String
+  type      NotificationType
+  title     String
+  body      String
+  isRead    Boolean          @default(false)
+  meta      Json?
+  createdAt DateTime         @default(now())
+
+  @@index([userId, isRead, createdAt(sort: Desc)])
+  @@map("notifications")
+}
+
 model Chat {
   id        String        @id @default(cuid())
   userId    String

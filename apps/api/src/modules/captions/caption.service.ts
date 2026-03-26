@@ -89,9 +89,9 @@ export class CaptionService {
     }
 
     const objectKey = request.objectKey as string
-    const allowedPrefix = `users/${userId}/`
+    const allowedPrefixes = [`users/${userId}/`, `images/${userId}/`]
 
-    if (!objectKey.startsWith(allowedPrefix)) {
+    if (!allowedPrefixes.some((prefix) => objectKey.startsWith(prefix))) {
       throw Object.assign(new Error('You can only generate captions for your own media objects'), {
         statusCode: 403,
       })

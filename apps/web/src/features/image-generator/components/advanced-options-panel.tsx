@@ -14,7 +14,8 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@/components/ui/tooltip'
-import type { Quality, UserPlan } from '../types'
+import type { Quality } from '../types'
+import type { UserPlan } from '@/lib/user-plan'
 
 // Re-export UserPlan so callers don't need a second import
 export type { UserPlan }

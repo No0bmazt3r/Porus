@@ -11,6 +11,7 @@ interface ImageGridProps {
   onToggleSelect: (id: string) => void
   onToggleFavorite?: (id: string) => void
   onDelete?: (id: string) => void
+  onAddToLibrary?: (imageId: string, params: { caption: string; platforms: string[] }) => Promise<void>
 }
 
 export function ImageGrid({
@@ -20,6 +21,7 @@ export function ImageGrid({
   onToggleSelect,
   onToggleFavorite,
   onDelete,
+  onAddToLibrary,
 }: ImageGridProps) {
   if (images.length === 0) {
     return <EmptyState />
@@ -33,6 +35,7 @@ export function ImageGrid({
         onToggleSelect={onToggleSelect}
         onToggleFavorite={onToggleFavorite}
         onDelete={onDelete}
+        onAddToLibrary={onAddToLibrary}
       />
     )
   }
@@ -58,6 +61,7 @@ export function ImageGrid({
           onToggle={() => onToggleSelect(image.id)}
           onToggleFavorite={onToggleFavorite}
           onDelete={onDelete}
+          onAddToLibrary={onAddToLibrary}
         />
       ))}
     </div>

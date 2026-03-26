@@ -27,6 +27,7 @@ export function ImageGenerator() {
     handleDeleteSelected,
     handleDeleteImage,
     handleToggleFavorite,
+    handleAddToLibrary,
     handlePromptClick,
     activePrompt,
     stats,
@@ -75,6 +76,7 @@ export function ImageGenerator() {
                 onToggleSelect={toggleSelect}
                 onToggleFavorite={handleToggleFavorite}
                 onDelete={handleDeleteImage}
+                onAddToLibrary={handleAddToLibrary}
               />
             </div>
           </div>

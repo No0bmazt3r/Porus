@@ -15,9 +15,8 @@
  * ============================================================================
  */
 import { useEffect } from 'react'
-import { createFileRoute, redirect } from '@tanstack/react-router'
+import { createFileRoute, redirect, useNavigate, useLocation } from '@tanstack/react-router'
 import { useAuth, useUser } from '@clerk/clerk-react'
-import { useNavigate, useLocation } from '@tanstack/react-router'
 import { AuthenticatedLayout } from '@/components/layout/authenticated-layout'
 import { isAuthSessionValid, useAuthStore } from '@/stores/auth-store'
 

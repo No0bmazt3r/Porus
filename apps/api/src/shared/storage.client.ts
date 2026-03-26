@@ -19,4 +19,8 @@ export const storageClient = {
   deleteObject(key: string): Promise<void> {
     return client.deleteObject(key)
   },
+
+  statObject(key: string): Promise<{ size: number }> {
+    return client.statObject(key)
+  },
 }

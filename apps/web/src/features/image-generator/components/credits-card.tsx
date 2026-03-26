@@ -67,15 +67,17 @@ function FreeCard({ credits }: { credits?: CreditsBalance }) {
       <CardContent className='p-4'>
         <IconBadge icon={Zap} color='bg-violet-500' />
         <h3 className='font-semibold'>
-          {credits ? `${credits.balance} / 10 credits left` : 'Need more credits?'}
+          {credits ? `${credits.balance} / 10 credits left` : 'Running low?'}
         </h3>
         <p className='mt-1 text-xs text-muted-foreground'>
-          Upgrade to Pro for 100 credits/month, high quality access, and up to 4 images per generation.
+          {credits && credits.balance <= 3
+            ? "Almost out. Pro gives you 100 credits a month, better quality, and up to 4 images at once."
+            : "Pro gives you 100 credits a month, better quality, and up to 4 images at once."}
         </p>
         <Button className='mt-3 w-full gap-2' size='sm' asChild>
           <Link to='/settings/billing'>
             <Zap className='size-3' />
-            Upgrade to Pro
+            Go Pro
           </Link>
         </Button>
       </CardContent>

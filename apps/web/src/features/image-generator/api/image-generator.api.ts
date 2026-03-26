@@ -65,6 +65,14 @@ export const imageGeneratorApi = {
     return data.data
   },
 
+  async addToLibrary(
+    imageId: string,
+    params: { caption?: string; hashtags?: string[]; platforms: string[] }
+  ): Promise<{ libraryItemId: string }> {
+    const { data } = await apiClient.post(`/v1/image-generator/images/${imageId}/add-to-library`, params)
+    return data.data
+  },
+
   async getModels(): Promise<{
     providers: {
       huggingface: { textToImage: string[]; imageToImage: string[] }

@@ -12,8 +12,12 @@ import {
   RATIO_DIMENSIONS,
   type GenerateTextToImageDto,
   type GenerationResult,
+  type Provider,
+  type AspectRatio,
+  type Quality,
 } from './image-generator.types.js'
 import { TIER_LIMITS, type UserPlan } from './image-generator.tier-limits.js'
+import { NotificationsRepository } from '../notifications/notifications.repository.js'
 
 const IMAGE_URL_TTL_SECONDS = 7 * 24 * 3600
 
@@ -90,6 +94,14 @@ export class ImageGenerationService {
       throw new Error('All image generations failed. Credits have been refunded.')
     }
 
+    const notifRepo = new NotificationsRepository()
+    notifRepo.create({
+      userId,
+      type: 'GENERATION_DONE',
+      title: `${results.length} image${results.length > 1 ? 's' : ''} generated`,
+      body: `Your image${results.length > 1 ? 's have' : ' has'} been generated successfully. ${totalCost} credit${totalCost !== 1 ? 's' : ''} used.`,
+    }).catch(() => {/* non-critical */})
+
     return results
   }
 
@@ -98,12 +110,14 @@ export class ImageGenerationService {
     dto: GenerateTextToImageDto,
     creditsUsed: number
   ): Promise<GenerationResult> {
-    const imageBuffer = await imageGenClient.generateFromText(dto)
+    const { buffer: imageBuffer, mimeType } = await imageGenClient.generateFromText(dto)
+    console.log(`[image-generation] HF returned mimeType=${mimeType} size=${imageBuffer.length}b`)
 
+    const ext = mimeType === 'image/jpeg' ? 'jpg' : mimeType.split('/')[1] ?? 'png'
     const nonce = Math.random().toString(36).slice(2, 8)
-    const key = `images/${userId}/${Date.now()}-${nonce}.png`
+    const key = `images/${userId}/${Date.now()}-${nonce}.${ext}`
 
-    await storageClient.putObject(key, imageBuffer, 'image/png')
+    await storageClient.putObject(key, imageBuffer, mimeType)
 
     const storageUrl = await storageClient.presignGet(key, IMAGE_URL_TTL_SECONDS)
     const dims = RATIO_DIMENSIONS[dto.ratio] ?? { width: 1024, height: 1024 }
@@ -126,13 +140,14 @@ export class ImageGenerationService {
 
     return {
       id: record.id,
+      storageKey: record.storageKey,
       storageUrl,
       prompt: record.prompt,
-      provider: record.provider as any,
+      provider: record.provider as Provider,
       model: record.model,
       style: record.style ?? undefined,
-      ratio: record.ratio as any,
-      quality: record.quality as any,
+      ratio: record.ratio as AspectRatio,
+      quality: record.quality as Quality,
       width: record.width,
       height: record.height,
       creditsUsed: record.creditsUsed,

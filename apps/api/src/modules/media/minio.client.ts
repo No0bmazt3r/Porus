@@ -100,4 +100,9 @@ export class MinioClient implements IMinioClient {
       return false
     }
   }
+
+  async statObject(key: string): Promise<{ size: number }> {
+    const stat = await this.client.statObject(env.MINIO_BUCKET, key)
+    return { size: stat.size }
+  }
 }

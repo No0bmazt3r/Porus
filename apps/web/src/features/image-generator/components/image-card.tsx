@@ -1,5 +1,6 @@
+import { useState } from 'react'
 import { format } from 'date-fns'
-import { Download, Copy, Trash2, MoreHorizontal, Loader2, ImageOff, Heart, Star } from 'lucide-react'
+import { Download, Copy, Trash2, MoreHorizontal, Loader2, ImageOff, Heart, Star, Library } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import {
@@ -9,6 +10,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { AddToLibraryDialog } from './add-to-library-dialog'
 import { pickGradient } from '../constants'
 import type { GeneratedImage } from '../types'
 
@@ -20,6 +22,7 @@ interface ImageCardProps {
   onToggle: () => void
   onToggleFavorite?: (id: string) => void
   onDelete?: (id: string) => void
+  onAddToLibrary?: (imageId: string, params: { caption: string; platforms: string[] }) => Promise<void>
 }
 
 async function copyImageToClipboard(url: string) {
@@ -49,7 +52,9 @@ export function ImageCard({
   onToggle,
   onToggleFavorite,
   onDelete,
+  onAddToLibrary,
 }: ImageCardProps) {
+  const [showAddDialog, setShowAddDialog] = useState(false)
   const isGenerating = image.status === 'generating'
   const isFailed = image.status === 'failed'
   const gradient = pickGradient(parseInt(image.id.replace(/\D/g, '').slice(-6) || '0', 10))
@@ -132,8 +137,23 @@ export function ImageCard({
             onClick={(e) => { e.stopPropagation(); void copyImageToClipboard(image.storageUrl) }}>
             <Copy className='size-4' />
           </Button>
-          <CardActionsMenu image={image} onToggleFavorite={onToggleFavorite} onDelete={onDelete} />
+          <CardActionsMenu
+            image={image}
+            onToggleFavorite={onToggleFavorite}
+            onDelete={onDelete}
+            onAddToLibrary={onAddToLibrary ? () => setShowAddDialog(true) : undefined}
+          />
         </div>
+      )}
+
+      {onAddToLibrary && (
+        <AddToLibraryDialog
+          open={showAddDialog}
+          onOpenChange={setShowAddDialog}
+          prompt={image.prompt}
+          storageKey={image.storageKey}
+          onConfirm={(params) => onAddToLibrary(image.id, params)}
+        />
       )}
 
       {/* Info */}
@@ -163,10 +183,12 @@ function CardActionsMenu({
   image,
   onToggleFavorite,
   onDelete,
+  onAddToLibrary,
 }: {
   image: GeneratedImage
   onToggleFavorite?: (id: string) => void
   onDelete?: (id: string) => void
+  onAddToLibrary?: () => void
 }) {
   return (
     <DropdownMenu>
@@ -176,6 +198,12 @@ function CardActionsMenu({
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align='end'>
+        {onAddToLibrary && (
+          <DropdownMenuItem onClick={(e) => { e.stopPropagation(); onAddToLibrary() }}>
+            <Library className='mr-2 size-4' />
+            Add to Library
+          </DropdownMenuItem>
+        )}
         <DropdownMenuItem onClick={(e) => { e.stopPropagation(); onToggleFavorite?.(image.id) }}>
           <Star className='mr-2 size-4' />
           {image.isFavorited ? 'Remove favourite' : 'Add to favourites'}

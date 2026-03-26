@@ -27,16 +27,9 @@
  * ============================================================================
  */
 import {
-  Construction,
   LayoutDashboard,
-  Bug,
-  FileX,
   HelpCircle,
-  Lock,
   Package,
-  ServerOff,
-  UserX,
-  ShieldCheck,
   Cog,
   PaletteIcon,
 } from 'lucide-react'
@@ -47,7 +40,6 @@ import { BillingIcon } from '@/assets/ai-icons/billing-icon'
 import { ContentLibraryIcon } from '@/assets/ai-icons/content-library-icon'
 import { ContentPlannerIcon } from '@/assets/ai-icons/content-planner-icon'
 import { ImageGeneratorIcon } from '@/assets/ai-icons/image-generator-icon'
-import { NotificationsIcon } from '@/assets/ai-icons/notifications-icon'
 import { VideoGeneratorIcon } from '@/assets/ai-icons/video-generator-icon'
 import { Logo } from '@/assets/logo'
 import { type SidebarData } from '../types'
@@ -125,13 +117,13 @@ export const sidebarData: SidebarData = {
     },
 
     // ════════════════════════════════════════════════════════════════════════
-    // PAGES - Secondary/utility pages
+    // ACCOUNT - Settings and support
     // ════════════════════════════════════════════════════════════════════════
     {
       title: 'Account',
       items: [
         {
-          title: 'Settings ',
+          title: 'Settings',
           icon: Cog,
           items: [
             {
@@ -154,56 +146,12 @@ export const sidebarData: SidebarData = {
               url: '/settings/appearance',
               icon: PaletteIcon,
             },
-            {
-              title: 'Notifications',
-              url: '/settings/notifications',
-              icon: NotificationsIcon,
-            },
           ],
         },
         {
           title: 'Help & Support',
           url: '/help-center',
           icon: HelpCircle,
-        },
-      ],
-    },
-
-    // ════════════════════════════════════════════════════════════════════════
-    // PAGES - Secondary/utility pages
-    // ════════════════════════════════════════════════════════════════════════
-    {
-      title: 'Pages',
-      items: [
-        {
-          title: 'Auth',
-          icon: ShieldCheck,
-          items: [
-            { title: 'Sign In', url: '/sign-in' },
-            { title: 'Sign In (2 Col)', url: '/sign-in-2' },
-            { title: 'Sign Up', url: '/sign-up' },
-            { title: 'Forgot Password', url: '/forgot-password' },
-            { title: 'OTP', url: '/otp' },
-          ],
-        },
-        {
-          title: 'Errors',
-          icon: Bug,
-          items: [
-            { title: 'Unauthorized', url: '/errors/unauthorized', icon: Lock },
-            { title: 'Forbidden', url: '/errors/forbidden', icon: UserX },
-            { title: 'Not Found', url: '/errors/not-found', icon: FileX },
-            {
-              title: 'Internal Server Error',
-              url: '/errors/internal-server-error',
-              icon: ServerOff,
-            },
-            {
-              title: 'Maintenance Error',
-              url: '/errors/maintenance-error',
-              icon: Construction,
-            },
-          ],
         },
       ],
     },

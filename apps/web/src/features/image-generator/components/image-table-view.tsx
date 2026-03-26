@@ -1,5 +1,6 @@
+import { useState } from 'react'
 import { format } from 'date-fns'
-import { Download, Trash2, MoreHorizontal, Star } from 'lucide-react'
+import { Download, Trash2, MoreHorizontal, Star, Library } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -10,6 +11,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { AddToLibraryDialog } from './add-to-library-dialog'
 import { pickGradient } from '../constants'
 import type { GeneratedImage } from '../types'
 
@@ -19,6 +21,7 @@ interface ImageTableViewProps {
   onToggleSelect: (id: string) => void
   onToggleFavorite?: (id: string) => void
   onDelete?: (id: string) => void
+  onAddToLibrary?: (imageId: string, params: { caption: string; platforms: string[] }) => Promise<void>
 }
 
 export function ImageTableView({
@@ -27,6 +30,7 @@ export function ImageTableView({
   onToggleSelect,
   onToggleFavorite,
   onDelete,
+  onAddToLibrary,
 }: ImageTableViewProps) {
   return (
     <div className='overflow-hidden rounded-xl border bg-card'>
@@ -46,6 +50,7 @@ export function ImageTableView({
             onToggle={() => onToggleSelect(image.id)}
             onToggleFavorite={onToggleFavorite}
             onDelete={onDelete}
+            onAddToLibrary={onAddToLibrary}
           />
         ))}
       </div>
@@ -59,16 +64,29 @@ function TableRow({
   onToggle,
   onToggleFavorite,
   onDelete,
+  onAddToLibrary,
 }: {
   image: GeneratedImage
   isSelected: boolean
   onToggle: () => void
   onToggleFavorite?: (id: string) => void
   onDelete?: (id: string) => void
+  onAddToLibrary?: (imageId: string, params: { caption: string; platforms: string[] }) => Promise<void>
 }) {
+  const [showAddDialog, setShowAddDialog] = useState(false)
   const gradient = pickGradient(parseInt(image.id.replace(/\D/g, '').slice(-6) || '0', 10))
 
   return (
+    <>
+    {onAddToLibrary && (
+      <AddToLibraryDialog
+        open={showAddDialog}
+        onOpenChange={setShowAddDialog}
+        prompt={image.prompt}
+        storageKey={image.storageKey}
+        onConfirm={(params) => onAddToLibrary(image.id, params)}
+      />
+    )}
     <div
       onClick={onToggle}
       className={cn(
@@ -138,6 +156,12 @@ function TableRow({
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align='end'>
+                {onAddToLibrary && (
+                  <DropdownMenuItem onClick={(e) => { e.stopPropagation(); setShowAddDialog(true) }}>
+                    <Library className='mr-2 size-4' />
+                    Add to Library
+                  </DropdownMenuItem>
+                )}
                 <DropdownMenuItem onClick={(e) => { e.stopPropagation(); onToggleFavorite?.(image.id) }}>
                   <Star className='mr-2 size-4' />
                   {image.isFavorited ? 'Remove favourite' : 'Add to favourites'}
@@ -156,5 +180,6 @@ function TableRow({
         )}
       </div>
     </div>
+    </>
   )
 }

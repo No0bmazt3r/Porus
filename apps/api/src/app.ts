@@ -40,6 +40,9 @@ import { InstagramPublishStrategy } from './workers/strategies/instagram.strateg
 import { PublishStrategyRegistry } from './workers/strategies/strategy.registry.js'
 import { prisma } from './shared/prisma.js'
 import { createSecurityRouter } from './modules/security/security-routes.js'
+import { NotificationsRepository } from './modules/notifications/notifications.repository.js'
+import { NotificationsService } from './modules/notifications/notifications.service.js'
+import { createNotificationsRouter } from './modules/notifications/notifications.controller.js'
 
 export function createApp() {
   const app = express()
@@ -183,6 +186,9 @@ export function createApp() {
     createImageGeneratorRouter(imageGenerationService, imageHistoryService, imageStatsService)
   )
   app.use('/v1/credits', requireAuth, createCreditsRouter(creditsService))
+
+  const notificationsService = new NotificationsService(new NotificationsRepository())
+  app.use('/v1/notifications', requireAuth, createNotificationsRouter(notificationsService))
 
   app.use(errorMiddleware)
 

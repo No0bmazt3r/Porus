@@ -23,6 +23,7 @@ export interface IMinioClient {
   putObjectBuffer(key: string, buffer: Buffer, mimeType: string): Promise<void>
   deleteObject(key: string): Promise<void>
   objectExists(key: string): Promise<boolean>
+  statObject(key: string): Promise<{ size: number }>
 }
 
 export interface IMediaRepository {

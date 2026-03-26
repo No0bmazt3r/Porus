@@ -1,177 +1,194 @@
 import {
   Bell,
   CheckCircle2,
-  AlertCircle,
-  TrendingDown,
-  Clock,
+  XCircle,
+  Sparkles,
+  AlertTriangle,
+  Trash2,
+  Check,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
+import {
+  useNotifications,
+  useMarkReadMutation,
+  useMarkAllReadMutation,
+  useDeleteNotificationMutation,
+} from '@/features/notifications/hooks/use-notifications'
+import type { Notification } from '@/features/notifications/types'
+import { formatDistanceToNow } from 'date-fns'
 
-const notifications = [
-  {
-    id: 1,
-    title: 'Instagram account needs reconnecting',
-    description:
-      'Your Instagram token has expired. Reconnect to continue posting.',
-    time: '2 hours ago',
-    type: 'alert',
-    action: 'Reconnect Now',
-    icon: AlertCircle,
-    color: 'border-orange-500',
-    iconColor: 'text-orange-600 bg-orange-50',
-  },
-  {
-    id: 2,
-    title: 'Post successfully scheduled',
-    description:
-      'Your "Product Launch" post is scheduled for Feb 20 at 8:00 PM.',
-    time: '5 hours ago',
-    type: 'success',
-    action: 'View Post',
+const TYPE_CONFIG: Record<
+  Notification['type'],
+  { icon: React.ElementType; iconColor: string; borderColor: string }
+> = {
+  POST_PUBLISHED: {
     icon: CheckCircle2,
-    color: 'border-green-500',
-    iconColor: 'text-green-600 bg-green-50',
+    iconColor: 'text-green-600 bg-green-50 dark:bg-green-950 dark:text-green-400',
+    borderColor: 'before:text-green-500',
   },
-  {
-    id: 3,
-    title: 'Engagement dropped 5% this week',
-    description:
-      'Your engagement rate is lower than usual. Check Analytics for insights.',
-    time: '1 day ago',
-    type: 'warning',
-    action: 'View Analytics',
-    icon: TrendingDown,
-    color: 'border-red-500',
-    iconColor: 'text-red-600 bg-red-50',
+  POST_FAILED: {
+    icon: XCircle,
+    iconColor: 'text-red-600 bg-red-50 dark:bg-red-950 dark:text-red-400',
+    borderColor: 'before:text-red-500',
   },
-  {
-    id: 4,
-    title: 'Scheduled post going live soon',
-    description: 'Your TikTok video will be published in 30 minutes.',
-    time: '1 day ago',
-    type: 'info',
-    action: 'Preview',
-    icon: Clock,
-    color: 'border-blue-500',
-    iconColor: 'text-blue-600 bg-blue-50',
+  GENERATION_DONE: {
+    icon: Sparkles,
+    iconColor: 'text-violet-600 bg-violet-50 dark:bg-violet-950 dark:text-violet-400',
+    borderColor: 'before:text-violet-500',
   },
-  {
-    id: 5,
-    title: 'Weekly report generated',
-    description: 'Your performance report for this week is ready to download.',
-    time: '2 days ago',
-    type: 'success',
-    action: 'Download',
-    icon: CheckCircle2,
-    color: 'border-green-500',
-    iconColor: 'text-green-600 bg-green-50',
+  CREDITS_LOW: {
+    icon: AlertTriangle,
+    iconColor: 'text-orange-600 bg-orange-50 dark:bg-orange-950 dark:text-orange-400',
+    borderColor: 'before:text-orange-500',
   },
-  {
-    id: 6,
-    title: 'Low AI credits',
-    description:
-      'You have 50 AI credits remaining. Consider upgrading your plan.',
-    time: '3 days ago',
-    type: 'alert',
-    action: 'Upgrade Plan',
-    icon: AlertCircle,
-    color: 'border-orange-500',
-    iconColor: 'text-orange-600 bg-orange-50',
-  },
-  {
-    id: 7,
-    title: 'LinkedIn post published successfully',
-    description: 'Your tutorial video has been posted to LinkedIn.',
-    time: '4 days ago',
-    type: 'success',
-    icon: CheckCircle2,
-    color: 'border-green-500',
-    iconColor: 'text-green-600 bg-green-50',
-  },
-  {
-    id: 8,
-    title: 'New AI suggestion available',
-    description: 'We have new insights about your content performance.',
-    time: '5 days ago',
-    type: 'info',
-    action: 'View Insights',
+  SYSTEM: {
     icon: Bell,
-    color: 'border-blue-500',
-    iconColor: 'text-blue-600 bg-blue-50',
+    iconColor: 'text-blue-600 bg-blue-50 dark:bg-blue-950 dark:text-blue-400',
+    borderColor: 'before:text-blue-500',
   },
-]
+}
+
+function NotificationSkeleton() {
+  return (
+    <div className='flex items-center gap-4 rounded-xl border p-5'>
+      <Skeleton className='size-10 rounded-full' />
+      <div className='flex-1 space-y-2'>
+        <Skeleton className='h-4 w-1/3' />
+        <Skeleton className='h-3 w-2/3' />
+      </div>
+    </div>
+  )
+}
 
 export function DashboardNotifications() {
+  const { data: notifications, isLoading } = useNotifications('all')
+  const markRead = useMarkReadMutation()
+  const markAllRead = useMarkAllReadMutation()
+  const deleteNotification = useDeleteNotificationMutation()
+
+  const unreadCount = (notifications ?? []).filter((n) => !n.isRead).length
+
+  if (isLoading) {
+    return (
+      <div className='space-y-6'>
+        <div className='flex items-center justify-between'>
+          <Skeleton className='h-5 w-40' />
+          <Skeleton className='h-8 w-28' />
+        </div>
+        <div className='space-y-3'>
+          {Array.from({ length: 4 }).map((_, i) => (
+            <NotificationSkeleton key={i} />
+          ))}
+        </div>
+      </div>
+    )
+  }
+
+  if (!notifications || notifications.length === 0) {
+    return (
+      <div className='flex h-64 flex-col items-center justify-center rounded-xl border-2 border-dashed text-center'>
+        <Bell className='mb-3 size-10 text-muted-foreground/40' />
+        <p className='text-sm font-medium text-muted-foreground'>No notifications yet</p>
+        <p className='mt-1 text-xs text-muted-foreground/60'>
+          Activity from your posts and account will show up here.
+        </p>
+      </div>
+    )
+  }
+
   return (
     <div className='space-y-6'>
       <div className='flex items-center justify-between'>
         <div>
-          <h2 className='text-base font-bold text-slate-900'>
-            All Notifications
-          </h2>
-          <p className='text-xs font-medium text-slate-500'>8 notifications</p>
+          <h2 className='text-base font-bold'>All Notifications</h2>
+          <p className='text-xs font-medium text-muted-foreground'>
+            {notifications.length} notification{notifications.length !== 1 ? 's' : ''}
+            {unreadCount > 0 && ` · ${unreadCount} unread`}
+          </p>
         </div>
-        <Button
-          variant='ghost'
-          size='sm'
-          className='text-xs font-bold text-slate-500 hover:bg-transparent hover:text-slate-900'
-        >
-          Mark all as read
-        </Button>
+        {unreadCount > 0 && (
+          <Button
+            variant='ghost'
+            size='sm'
+            className='text-xs font-bold text-muted-foreground hover:bg-transparent hover:text-foreground'
+            onClick={() => markAllRead.mutate()}
+            disabled={markAllRead.isPending}
+          >
+            Mark all as read
+          </Button>
+        )}
       </div>
 
       <div className='space-y-3'>
-        {notifications.map((notif) => (
-          <div
-            key={notif.id}
-            className={cn(
-              'relative flex items-center justify-between gap-4 rounded-xl border bg-white p-5 pl-6 transition-all hover:shadow-sm',
-              'before:absolute before:top-3 before:bottom-3 before:left-0 before:w-1 before:rounded-r-full before:bg-current',
-              notif.type === 'alert' && 'before:text-orange-500',
-              notif.type === 'success' && 'before:text-green-500',
-              notif.type === 'warning' && 'before:text-red-500',
-              notif.type === 'info' && 'before:text-blue-500'
-            )}
-          >
-            <div className='flex items-center gap-4'>
-              <div
-                className={cn(
-                  'flex size-10 shrink-0 items-center justify-center rounded-full',
-                  notif.iconColor
-                )}
-              >
-                <notif.icon className='size-5' />
+        {notifications.map((notif) => {
+          const { icon: Icon, iconColor, borderColor } =
+            TYPE_CONFIG[notif.type] ?? TYPE_CONFIG.SYSTEM
+
+          return (
+            <div
+              key={notif.id}
+              className={cn(
+                'group relative flex items-center justify-between gap-4 rounded-xl border p-5 pl-6 transition-all hover:shadow-sm',
+                'before:absolute before:top-3 before:bottom-3 before:left-0 before:w-1 before:rounded-r-full before:bg-current',
+                borderColor,
+                notif.isRead && 'opacity-70'
+              )}
+            >
+              <div className='flex items-center gap-4'>
+                <div
+                  className={cn(
+                    'flex size-10 shrink-0 items-center justify-center rounded-full',
+                    iconColor
+                  )}
+                >
+                  <Icon className='size-5' />
+                </div>
+                <div className='min-w-0 space-y-1'>
+                  <div className='flex items-center gap-2'>
+                    <h4 className='text-[14px] leading-none font-bold'>
+                      {notif.title}
+                    </h4>
+                    {!notif.isRead && (
+                      <span className='size-2 rounded-full bg-violet-500 shrink-0' />
+                    )}
+                  </div>
+                  <p className='text-[13px] leading-relaxed text-muted-foreground'>
+                    {notif.body}
+                  </p>
+                  <p className='text-[11px] font-medium text-muted-foreground/60'>
+                    {formatDistanceToNow(new Date(notif.createdAt), { addSuffix: true })}
+                  </p>
+                </div>
               </div>
-              <div className='min-w-0 space-y-1'>
-                <h4 className='text-[14px] leading-none font-bold text-slate-900'>
-                  {notif.title}
-                </h4>
-                <p className='text-[13px] leading-relaxed text-slate-500'>
-                  {notif.description}
-                </p>
-                <p className='text-[11px] font-medium text-slate-400'>
-                  {notif.time}
-                </p>
+
+              {/* Actions */}
+              <div className='flex shrink-0 items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100'>
+                {!notif.isRead && (
+                  <Button
+                    size='icon'
+                    variant='ghost'
+                    className='size-8'
+                    title='Mark as read'
+                    onClick={() => markRead.mutate(notif.id)}
+                  >
+                    <Check className='size-3.5' />
+                  </Button>
+                )}
+                <Button
+                  size='icon'
+                  variant='ghost'
+                  className='size-8 text-destructive/60 hover:text-destructive'
+                  title='Delete'
+                  onClick={() => deleteNotification.mutate(notif.id)}
+                >
+                  <Trash2 className='size-3.5' />
+                </Button>
               </div>
             </div>
-
-            {notif.action && (
-              <button className='shrink-0 text-[13px] font-bold text-slate-500 transition-colors hover:text-slate-900'>
-                {notif.action}
-              </button>
-            )}
-          </div>
-        ))}
-      </div>
-
-      <div className='flex justify-center pt-4'>
-        <Button
-          variant='outline'
-          className='h-10 rounded-xl border-slate-200 px-6 font-bold text-slate-600'
-        >
-          Load More Notifications
-        </Button>
+          )
+        })}
       </div>
     </div>
   )

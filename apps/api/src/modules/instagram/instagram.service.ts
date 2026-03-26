@@ -3,6 +3,7 @@ import { InstagramRepository } from './instagram.repository.js'
 import { InstagramAnalyticsService } from './instagram-analytics.service.js'
 import { InstagramAuthService } from './instagram-auth.service.js'
 import { InstagramPublishingService } from './instagram-publishing.service.js'
+import { NotificationsRepository } from '../notifications/notifications.repository.js'
 import {
   type PostCarouselInput,
   type PostImageInput,
@@ -15,22 +16,39 @@ export class InstagramService {
   private readonly authService: InstagramAuthService
   private readonly publishingService: InstagramPublishingService
   private readonly analyticsService: InstagramAnalyticsService
+  private readonly notificationsRepo: NotificationsRepository
 
   constructor(
     repository: InstagramRepository,
-    client: InstagramClient
+    client: InstagramClient,
+    notificationsRepo = new NotificationsRepository()
   ) {
     this.authService = new InstagramAuthService(repository, client)
     this.publishingService = new InstagramPublishingService(repository, client)
     this.analyticsService = new InstagramAnalyticsService(repository, client)
+    this.notificationsRepo = notificationsRepo
   }
 
   createAuthUrl(userId: string, redirectTo?: string) {
     return this.authService.createAuthUrl(userId, redirectTo)
   }
 
-  handleCallback(code: string, encodedState: string) {
-    return this.authService.handleCallback(code, encodedState)
+  async handleCallback(code: string, encodedState: string) {
+    const result = await this.authService.handleCallback(code, encodedState)
+
+    if (result.connected && result.connections.length > 0) {
+      const names = result.connections
+        .map((c) => c.pageName ?? c.igUserId)
+        .join(', ')
+      this.notificationsRepo.create({
+        userId: result.userId,
+        type: 'SYSTEM',
+        title: 'Instagram connected',
+        body: `Your Instagram account${result.connections.length > 1 ? 's' : ''} (${names}) ${result.connections.length > 1 ? 'have' : 'has'} been connected successfully.`,
+      }).catch(() => {/* non-critical */})
+    }
+
+    return result
   }
 
   postImage(input: PostImageInput) {
@@ -75,8 +93,17 @@ export class InstagramService {
     return this.analyticsService.listConnections(userId)
   }
 
-  disconnectConnection(userId: string, igUserId: string) {
-    return this.analyticsService.disconnectConnection(userId, igUserId)
+  async disconnectConnection(userId: string, igUserId: string) {
+    const result = await this.analyticsService.disconnectConnection(userId, igUserId)
+
+    this.notificationsRepo.create({
+      userId,
+      type: 'SYSTEM',
+      title: 'Instagram disconnected',
+      body: `Your Instagram account (${igUserId}) has been disconnected. Reconnect anytime from Settings → Integrations.`,
+    }).catch(() => {/* non-critical */})
+
+    return result
   }
 
   setPrimaryConnection(userId: string, igUserId: string) {

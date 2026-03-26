@@ -35,6 +35,7 @@ export function useImageGeneration({ onSuccess }: UseImageGenerationOptions) {
         { length: params.count },
         (_, i) => ({
           id: `pending-${now}-${i}`,
+          storageKey: '',
           prompt: params.prompt,
           provider: params.provider,
           model: params.model,

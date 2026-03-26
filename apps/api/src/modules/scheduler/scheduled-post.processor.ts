@@ -2,6 +2,7 @@ import type { ILibraryRepository } from '../../interfaces/library.interfaces.js'
 import type { ISchedulerRepository, ScheduledPostWithRelations } from '../../interfaces/scheduler.interfaces.js'
 import { MediaService } from '../media/media.service.js'
 import { PublishStrategyRegistry } from '../../workers/strategies/strategy.registry.js'
+import { NotificationsRepository } from '../notifications/notifications.repository.js'
 
 export class ScheduledPostProcessor {
   constructor(
@@ -104,6 +105,14 @@ export class ScheduledPostProcessor {
     })
 
     await this.libraryRepository.updateStatus(post.libraryItemId, 'POSTED')
+
+    const platform = post.platform.charAt(0).toUpperCase() + post.platform.slice(1)
+    new NotificationsRepository().create({
+      userId: post.userId,
+      type: 'POST_PUBLISHED',
+      title: `Post published to ${platform}`,
+      body: `Your scheduled post has been published successfully to ${platform}.`,
+    }).catch(() => {/* non-critical */})
   }
 
   private async markFailed(post: ScheduledPostWithRelations, error: unknown) {
@@ -115,5 +124,13 @@ export class ScheduledPostProcessor {
     })
 
     await this.libraryRepository.updateStatus(post.libraryItemId, 'FAILED')
+
+    const platform = post.platform.charAt(0).toUpperCase() + post.platform.slice(1)
+    new NotificationsRepository().create({
+      userId: post.userId,
+      type: 'POST_FAILED',
+      title: `Post failed on ${platform}`,
+      body: `Your scheduled post could not be published to ${platform}. ${message}`,
+    }).catch(() => {/* non-critical */})
   }
 }

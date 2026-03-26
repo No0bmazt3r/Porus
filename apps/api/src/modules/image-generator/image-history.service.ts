@@ -5,7 +5,8 @@
  */
 import { prisma } from '../../shared/prisma.js'
 import { storageClient } from '../../shared/storage.client.js'
-import type { GenerationResult, PaginatedImages } from './image-generator.types.js'
+import { env } from '../../shared/env.js'
+import type { GenerationResult, PaginatedImages, Provider, AspectRatio, Quality } from './image-generator.types.js'
 
 const IMAGE_URL_TTL_SECONDS = 7 * 24 * 3600
 
@@ -34,13 +35,14 @@ export class ImageHistoryService {
     const items: GenerationResult[] = await Promise.all(
       records.map(async (r) => ({
         id: r.id,
+        storageKey: r.storageKey,
         storageUrl: await storageClient.presignGet(r.storageKey, IMAGE_URL_TTL_SECONDS),
         prompt: r.prompt,
-        provider: r.provider as any,
+        provider: r.provider as Provider,
         model: r.model,
         style: r.style ?? undefined,
-        ratio: r.ratio as any,
-        quality: r.quality as any,
+        ratio: r.ratio as AspectRatio,
+        quality: r.quality as Quality,
         width: r.width,
         height: r.height,
         creditsUsed: r.creditsUsed,
@@ -62,6 +64,57 @@ export class ImageHistoryService {
       storageClient.deleteObject(image.storageKey),
       prisma.generatedImage.delete({ where: { id: imageId } }),
     ])
+  }
+
+  async addToLibrary(
+    userId: string,
+    imageId: string,
+    dto: { caption?: string; hashtags: string[]; platforms: string[] }
+  ): Promise<{ libraryItemId: string }> {
+    const image = await prisma.generatedImage.findFirst({ where: { id: imageId, userId } })
+    if (!image) throw new Error('Image not found')
+
+    // Idempotent: reuse an existing MediaAsset for this key if already registered
+    let assetId: string
+    const existing = await prisma.mediaAsset.findUnique({ where: { key: image.storageKey } })
+
+    if (existing) {
+      assetId = existing.id
+    } else {
+      const { size } = await storageClient.statObject(image.storageKey)
+      const asset = await prisma.mediaAsset.create({
+        data: {
+          userId,
+          key: image.storageKey,
+          filename: `generated-${image.id}.png`,
+          mimeType: 'image/png',
+          size,
+          width: image.width,
+          height: image.height,
+          bucketName: env.MINIO_BUCKET,
+          status: 'READY',
+        },
+      })
+      assetId = asset.id
+    }
+
+    // Idempotent: return existing library item if already added
+    const existingItem = await prisma.libraryItem.findFirst({ where: { userId, assetId } })
+    if (existingItem) return { libraryItemId: existingItem.id }
+
+    const libraryItem = await prisma.libraryItem.create({
+      data: {
+        userId,
+        assetId,
+        assetIds: [assetId],
+        caption: dto.caption ?? null,
+        hashtags: dto.hashtags,
+        platforms: dto.platforms,
+        status: 'DRAFT',
+      },
+    })
+
+    return { libraryItemId: libraryItem.id }
   }
 
   async toggleFavorite(userId: string, imageId: string): Promise<{ isFavorited: boolean }> {

@@ -36,7 +36,7 @@ export const imageGenClient = {
     }
   },
 
-  async generateFromText(dto: GenerateTextToImageDto): Promise<Buffer> {
+  async generateFromText(dto: GenerateTextToImageDto): Promise<{ buffer: Buffer; mimeType: string }> {
     const dims = RATIO_DIMENSIONS[dto.ratio] ?? { width: 1024, height: 1024 }
 
     const controller = new AbortController()
@@ -58,8 +58,19 @@ export const imageGenClient = {
         throw new ImageGenApiError(res.status, text)
       }
 
+      const contentType = res.headers.get('content-type') ?? ''
+      if (!contentType.startsWith('image/')) {
+        // Non-image response despite 200 OK (e.g. model loading JSON)
+        const body = await res.text().catch(() => '(unreadable body)')
+        throw new ImageGenApiError(
+          200,
+          `HuggingFace returned non-image content-type "${contentType}": ${body.slice(0, 300)}`
+        )
+      }
+
+      const mimeType = contentType.split(';')[0].trim() // strip charset if present
       const arrayBuffer = await res.arrayBuffer()
-      return Buffer.from(arrayBuffer)
+      return { buffer: Buffer.from(arrayBuffer), mimeType }
     } catch (err) {
       if (err instanceof ImageGenApiError) throw err
       if ((err as Error).name === 'AbortError') {

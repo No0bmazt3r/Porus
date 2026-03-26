@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { Sparkles, Wand2, Settings2, Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -50,10 +50,12 @@ export function PromptBox({
   const [count, setCount] = useState<1 | 2 | 4>(1)
   const [showAdvanced, setShowAdvanced] = useState(false)
 
-  // Sync prompt from sidebar "Recent Prompts" click
-  useEffect(() => {
-    if (activePrompt) setPrompt(activePrompt)
-  }, [activePrompt])
+  // Sync prompt from sidebar "Recent Prompts" click using derived-state pattern
+  const [prevActivePrompt, setPrevActivePrompt] = useState(activePrompt)
+  if (activePrompt && activePrompt !== prevActivePrompt) {
+    setPrevActivePrompt(activePrompt)
+    setPrompt(activePrompt)
+  }
 
   const modelList = availableModels?.huggingface?.textToImage ?? [DEFAULT_HF_MODEL]
   const costPreview = CREDIT_COST[quality] * count

@@ -14,6 +14,7 @@ export interface GenerateTextToImageDto {
 
 export interface GenerationResult {
   id: string
+  storageKey: string
   storageUrl: string
   prompt: string
   provider: Provider

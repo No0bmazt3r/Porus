@@ -16,6 +16,7 @@ export interface GenerateParams {
 
 export interface GeneratedImage {
   id: string
+  storageKey: string
   prompt: string
   provider: Provider
   model: string

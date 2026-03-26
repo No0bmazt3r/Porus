@@ -54,7 +54,6 @@ export function useProfileForm() {
       })
 
       if (user.imageUrl) {
-        // eslint-disable-next-line react-hooks/set-state-in-effect
         setAvatarPreview(user.imageUrl)
       }
 

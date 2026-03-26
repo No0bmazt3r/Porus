@@ -8,6 +8,12 @@ import { ImageStatsService } from './image-stats.service.js'
 import { CreditsService } from './credits.service.js'
 import type { UserPlan } from './image-generator.tier-limits.js'
 
+const addToLibrarySchema = z.object({
+  caption: z.string().max(2200).optional(),
+  hashtags: z.array(z.string()).default([]),
+  platforms: z.array(z.string()).min(1, 'Select at least one platform'),
+})
+
 const generateSchema = z.object({
   prompt: z.string().min(1).max(1000),
   provider: z.enum(['huggingface']),
@@ -53,6 +59,16 @@ export function createImageGeneratorRouter(
       const user = getAuthUser(res)
       await historyService.deleteImage(user.id, req.params.id)
       res.status(204).send()
+    })
+  )
+
+  router.post(
+    '/images/:id/add-to-library',
+    asyncHandler(async (req, res) => {
+      const user = getAuthUser(res)
+      const dto = addToLibrarySchema.parse(req.body)
+      const result = await historyService.addToLibrary(user.id, req.params.id, dto)
+      res.status(200).json({ data: result })
     })
   )
 
