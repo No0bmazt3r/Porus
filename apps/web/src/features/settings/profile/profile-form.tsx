@@ -16,6 +16,7 @@ export function ProfileForm() {
   const {
     form,
     avatarPreview,
+    avatarFile,
     fileInputRef,
     handleAvatarChange,
     handleAvatarClick,
@@ -24,13 +25,12 @@ export function ProfileForm() {
 
   const onSubmit = async (data: ProfileFormValues) => {
     try {
-      // 1. Update Backend
-      await apiClient.post('/v1/onboarding', {
-        companyName: data.companyName,
-        companyBrief: data.companyBrief,
-      })
+      // 1. Upload new avatar to Clerk if the user selected a file
+      if (user && avatarFile) {
+        await user.setProfileImage({ file: avatarFile })
+      }
 
-      // 2. Update Clerk profile fields (name, username only — publicMetadata is backend-only)
+      // 2. Update Clerk profile fields (name, username)
       if (user) {
         await user.update({
           firstName: data.name.split(' ')[0],
@@ -38,6 +38,12 @@ export function ProfileForm() {
           username: data.username,
         })
       }
+
+      // 3. Persist company data to backend
+      await apiClient.post('/v1/onboarding', {
+        companyName: data.companyName,
+        companyBrief: data.companyBrief,
+      })
 
       toast.success('Profile updated successfully')
     } catch (_err) {

@@ -47,6 +47,18 @@ export class OnboardingService {
     });
     return user?.isOnboarded ?? false;
   }
+
+  async getUserProfile(userId: string) {
+    return prisma.user.findUnique({
+      where: { clerkId: userId },
+      select: {
+        companyName: true,
+        companyBrief: true,
+        companyLogoKey: true,
+        isOnboarded: true,
+      },
+    });
+  }
 }
 
 export const onboardingService = new OnboardingService();

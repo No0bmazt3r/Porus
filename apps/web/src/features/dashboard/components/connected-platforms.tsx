@@ -5,6 +5,13 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { IntegrationIcon } from '@/features/settings/integrations/integration-icon'
 import { useIntegrationsCatalog } from '@/features/settings/integrations/hooks/use-integrations-catalog'
+import { analyticsDataMode } from '@/config/analytics-data-mode'
+import { getApiBaseUrl } from '@/features/settings/integrations/api/get-integrations-catalog'
+
+const MOCK_PLATFORMS = [
+  { name: 'Instagram', connected: true, desc: '', iconUrl: `${getApiBaseUrl()}/assets/integrations/instagram.svg` },
+  { name: 'TikTok', connected: true, desc: '', iconUrl: `${getApiBaseUrl()}/assets/integrations/tiktok.svg` },
+]
 
 export function ConnectedPlatforms() {
   const scrollContainerRef = useRef<HTMLDivElement>(null)
@@ -21,7 +28,9 @@ export function ConnectedPlatforms() {
   }
 
   // Only show connected apps or those that need attention on the dashboard
-  const activePlatforms = apps.filter((app) => app.connected)
+  const activePlatforms = analyticsDataMode.overviewLive
+    ? apps.filter((app) => app.connected)
+    : (MOCK_PLATFORMS as typeof apps)
 
   return (
     <Card className='shadow-none'>
@@ -85,7 +94,7 @@ export function ConnectedPlatforms() {
               </div>
             ))}
 
-            {isLoading && (
+            {isLoading && analyticsDataMode.overviewLive && (
               <div className='flex w-full items-center justify-center py-4'>
                 <p className='text-sm text-muted-foreground'>
                   Loading connected platforms...

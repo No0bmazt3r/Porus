@@ -16,16 +16,9 @@ export function AuthenticatedLayout({ children }: AuthenticatedLayoutProps) {
   const location = useLocation()
   const isOnboarding = location.pathname === '/onboarding'
 
+  // Onboarding manages its own full-screen two-column layout
   if (isOnboarding) {
-    return (
-      <SearchProvider>
-        <LayoutProvider>
-          <div className='flex min-h-svh w-full items-center justify-center bg-muted/30'>
-            {children ?? <Outlet />}
-          </div>
-        </LayoutProvider>
-      </SearchProvider>
-    )
+    return <Outlet />
   }
 
   return (

@@ -31,15 +31,27 @@ export function UpcomingPosts() {
           setPosts([
             {
               id: 'mock-upcoming-1',
-              title: 'Product Launch Reel',
+              title: 'Behind-the-scenes of our creative process 🎨',
               platform: 'Instagram',
-              date: 'Mar 22, 2026',
+              date: 'Mar 26, 2026 · 6:00 PM',
             },
             {
               id: 'mock-upcoming-2',
-              title: 'Founder Story Carousel',
+              title: 'Top 3 content tips for Q2 growth 🚀',
               platform: 'Instagram',
-              date: 'Mar 24, 2026',
+              date: 'Mar 27, 2026 · 9:00 AM',
+            },
+            {
+              id: 'mock-upcoming-3',
+              title: 'Our brand story — from idea to reality',
+              platform: 'Instagram',
+              date: 'Mar 28, 2026 · 12:00 PM',
+            },
+            {
+              id: 'mock-upcoming-4',
+              title: 'Ramadan special: community-first content ✨',
+              platform: 'Instagram',
+              date: 'Mar 29, 2026 · 7:00 PM',
             },
           ])
           return

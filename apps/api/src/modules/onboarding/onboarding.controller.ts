@@ -34,6 +34,23 @@ export class OnboardingController {
     }
   }
 
+  async getProfile(req: Request, res: Response, next: NextFunction) {
+    const auth = getRequestAuth(req);
+    const userId = auth?.userId;
+
+    if (!userId) {
+      res.status(401).json({ error: "Unauthorized" });
+      return;
+    }
+
+    try {
+      const profile = await onboardingService.getUserProfile(userId);
+      res.status(200).json({ success: true, data: profile ?? {} });
+    } catch (err) {
+      next(err);
+    }
+  }
+
   async getStatus(req: Request, res: Response, next: NextFunction) {
     const auth = getRequestAuth(req);
     const userId = auth?.userId;
@@ -57,5 +74,6 @@ const router = Router();
 
 router.post("/", requireAuth, (req, res, next) => controller.completeOnboarding(req, res, next));
 router.get("/status", requireAuth, (req, res, next) => controller.getStatus(req, res, next));
+router.get("/profile", requireAuth, (req, res, next) => controller.getProfile(req, res, next));
 
 export { router as onboardingRouter };
