@@ -86,6 +86,44 @@ export function PersonalInformationForm({
           </FormItem>
         )}
       />
+
+      <div className='pt-6 space-y-4'>
+        <h4 className='text-sm font-medium'>Company Information</h4>
+        <FormField
+          control={control}
+          name='companyName'
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Company Name</FormLabel>
+              <FormControl>
+                <Input placeholder='Acme Inc.' {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={control}
+          name='companyBrief'
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Business Brief</FormLabel>
+              <FormControl>
+                <Textarea
+                  placeholder='Describe your business model and audience'
+                  className='resize-none'
+                  rows={4}
+                  {...field}
+                />
+              </FormControl>
+              <FormDescription>
+                This information helps our AI consultant provide better recommendations.
+              </FormDescription>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+      </div>
     </div>
   )
 }

@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
 import { Route as AuthenticatedVideoGeneratorRouteImport } from './routes/_authenticated/video-generator'
+import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
 import { Route as AuthenticatedImageGeneratorRouteImport } from './routes/_authenticated/image-generator'
 import { Route as AuthenticatedContentPlannerRouteImport } from './routes/_authenticated/content-planner'
 import { Route as AuthenticatedContentLibraryRouteImport } from './routes/_authenticated/content-library'
@@ -53,6 +54,11 @@ const AuthenticatedVideoGeneratorRoute =
     path: '/video-generator',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedOnboardingRoute = AuthenticatedOnboardingRouteImport.update({
+  id: '/onboarding',
+  path: '/onboarding',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedImageGeneratorRoute =
   AuthenticatedImageGeneratorRouteImport.update({
     id: '/image-generator',
@@ -209,6 +215,7 @@ export interface FileRoutesByFullPath {
   '/content-library': typeof AuthenticatedContentLibraryRoute
   '/content-planner': typeof AuthenticatedContentPlannerRoute
   '/image-generator': typeof AuthenticatedImageGeneratorRoute
+  '/onboarding': typeof AuthenticatedOnboardingRoute
   '/video-generator': typeof AuthenticatedVideoGeneratorRoute
   '/sign-in/$': typeof authSignInSplatRoute
   '/sign-up/$': typeof authSignUpSplatRoute
@@ -236,6 +243,7 @@ export interface FileRoutesByTo {
   '/content-library': typeof AuthenticatedContentLibraryRoute
   '/content-planner': typeof AuthenticatedContentPlannerRoute
   '/image-generator': typeof AuthenticatedImageGeneratorRoute
+  '/onboarding': typeof AuthenticatedOnboardingRoute
   '/video-generator': typeof AuthenticatedVideoGeneratorRoute
   '/': typeof AuthenticatedIndexRoute
   '/sign-in/$': typeof authSignInSplatRoute
@@ -267,6 +275,7 @@ export interface FileRoutesById {
   '/_authenticated/content-library': typeof AuthenticatedContentLibraryRoute
   '/_authenticated/content-planner': typeof AuthenticatedContentPlannerRoute
   '/_authenticated/image-generator': typeof AuthenticatedImageGeneratorRoute
+  '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/_authenticated/video-generator': typeof AuthenticatedVideoGeneratorRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
   '/(auth)/sign-in/$': typeof authSignInSplatRoute
@@ -299,6 +308,7 @@ export interface FileRouteTypes {
     | '/content-library'
     | '/content-planner'
     | '/image-generator'
+    | '/onboarding'
     | '/video-generator'
     | '/sign-in/$'
     | '/sign-up/$'
@@ -326,6 +336,7 @@ export interface FileRouteTypes {
     | '/content-library'
     | '/content-planner'
     | '/image-generator'
+    | '/onboarding'
     | '/video-generator'
     | '/'
     | '/sign-in/$'
@@ -356,6 +367,7 @@ export interface FileRouteTypes {
     | '/_authenticated/content-library'
     | '/_authenticated/content-planner'
     | '/_authenticated/image-generator'
+    | '/_authenticated/onboarding'
     | '/_authenticated/video-generator'
     | '/_authenticated/'
     | '/(auth)/sign-in/$'
@@ -405,6 +417,13 @@ declare module '@tanstack/react-router' {
       path: '/video-generator'
       fullPath: '/video-generator'
       preLoaderRoute: typeof AuthenticatedVideoGeneratorRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/onboarding': {
+      id: '/_authenticated/onboarding'
+      path: '/onboarding'
+      fullPath: '/onboarding'
+      preLoaderRoute: typeof AuthenticatedOnboardingRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/image-generator': {
@@ -615,6 +634,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedContentLibraryRoute: typeof AuthenticatedContentLibraryRoute
   AuthenticatedContentPlannerRoute: typeof AuthenticatedContentPlannerRoute
   AuthenticatedImageGeneratorRoute: typeof AuthenticatedImageGeneratorRoute
+  AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
   AuthenticatedVideoGeneratorRoute: typeof AuthenticatedVideoGeneratorRoute
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
   AuthenticatedErrorsErrorRoute: typeof AuthenticatedErrorsErrorRoute
@@ -628,6 +648,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedContentLibraryRoute: AuthenticatedContentLibraryRoute,
   AuthenticatedContentPlannerRoute: AuthenticatedContentPlannerRoute,
   AuthenticatedImageGeneratorRoute: AuthenticatedImageGeneratorRoute,
+  AuthenticatedOnboardingRoute: AuthenticatedOnboardingRoute,
   AuthenticatedVideoGeneratorRoute: AuthenticatedVideoGeneratorRoute,
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,
   AuthenticatedErrorsErrorRoute: AuthenticatedErrorsErrorRoute,

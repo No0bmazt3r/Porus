@@ -18,6 +18,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { apiClient } from '@/lib/api-client'
+import { toast } from 'sonner'
 
 interface RecentChatsProps {
   onSelectChat: (chatId: string) => void
@@ -40,8 +41,8 @@ export function RecentChats({ onSelectChat, onNewChat, currentChatId }: RecentCh
     try {
       const response = await apiClient.get('/v1/chat/recent')
       setChats(response.data.data)
-    } catch (err) {
-      console.error('Failed to fetch recent chats:', err)
+    } catch (_err) {
+      toast.error('Failed to fetch recent chats')
     } finally {
       setIsLoading(false)
     }

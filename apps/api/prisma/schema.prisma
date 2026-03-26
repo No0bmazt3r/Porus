@@ -8,17 +8,26 @@ datasource db {
 }
 
 model User {
-  id        String   @id @default(cuid())
-  clerkId   String   @unique
-  email     String?
-  name      String?
-  imageUrl  String?
+  id              String   @id @default(cuid())
+  clerkId         String   @unique
+  email           String?
+  name            String?
+  imageUrl        String?
+
+  // Onboarding & Company Fields
+  isOnboarded     Boolean  @default(false)
+  companyName     String?
+  companyLogoKey  String?
+  companyBrief    String?
+  companyBriefKey String?
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@index([email])
   @@map("users")
 }
+
 
 model IntegrationProvider {
   id          String   @id @default(uuid())

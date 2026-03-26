@@ -1,7 +1,15 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
+import type { AxiosError } from 'axios'
+import { toast } from 'sonner'
 import { apiClient } from '@/lib/api-client'
 import { INITIAL_MESSAGES } from '../constants'
 import { type Message } from '../types'
+
+interface ChatHistoryMessage {
+  id: string | number
+  role: 'user' | 'assistant'
+  content: string
+}
 
 export function useChat() {
   const [messages, setMessages] = useState<Message[]>(INITIAL_MESSAGES)
@@ -55,9 +63,10 @@ export function useChat() {
       }
       
       setMessages((prev) => [...prev, aiMessage])
-    } catch (err: any) {
-      console.error('Failed to get AI response:', err)
-      setError(err.response?.data?.error || 'Failed to connect to AI consultant')
+    } catch (err) {
+      toast.error('Failed to get AI response')
+      const axiosError = err as AxiosError<{ error?: string }>
+      setError(axiosError.response?.data?.error || 'Failed to connect to AI consultant')
       
       const errorMessage: Message = {
         id: Date.now() + 1,
@@ -76,7 +85,7 @@ export function useChat() {
       const response = await apiClient.get(`/v1/chat/${chatId}`)
       const chatData = response.data.data
       
-      const historyMessages: Message[] = chatData.messages.map((m: any) => ({
+      const historyMessages: Message[] = chatData.messages.map((m: ChatHistoryMessage) => ({
         id: m.id,
         role: m.role,
         content: m.content
@@ -84,8 +93,8 @@ export function useChat() {
       
       setMessages(historyMessages)
       setCurrentChatId(chatId)
-    } catch (err) {
-      console.error('Failed to load chat history:', err)
+    } catch {
+      toast.error('Failed to load chat history')
       setError('Failed to load chat history')
     } finally {
       setIsTyping(false)

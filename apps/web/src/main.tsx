@@ -19,7 +19,7 @@
  * ============================================================================
  */
 import { StrictMode } from 'react'
-import ReactDOM from 'react-dom/client'
+import { createRoot } from 'react-dom/client'
 import { ClerkProvider } from '@clerk/clerk-react'
 import { AxiosError } from 'axios'
 import {
@@ -30,7 +30,6 @@ import {
 import { RouterProvider, createRouter } from '@tanstack/react-router'
 import { toast } from 'sonner'
 import { useAuthStore } from '@/stores/auth-store'
-import { ClerkSessionSync } from '@/context/clerk-session-sync'
 import { handleServerError } from '@/lib/handle-server-error'
 import { DirectionProvider } from './context/direction-provider'
 import { FontProvider } from './context/font-provider'
@@ -144,31 +143,29 @@ declare module '@tanstack/react-router' {
 
 // Render the app
 const rootElement = document.getElementById('root')!
-if (!rootElement.innerHTML) {
-  const root = ReactDOM.createRoot(rootElement)
+const root = createRoot(rootElement)
 
-  if (!hasValidClerkKey) {
-    root.render(
-      <StrictMode>
-        <div style={{ fontFamily: 'sans-serif', padding: '2rem', lineHeight: 1.5 }}>
-          <h1 style={{ marginTop: 0 }}>Missing or invalid Clerk key</h1>
-          <p>
-            Set <strong>VITE_CLERK_PUBLISHABLE_KEY</strong> in
-            <strong> apps/web/.env.local</strong> with your real Clerk publishable key,
-            then restart the Vite dev server.
-          </p>
-        </div>
-      </StrictMode>
-    )
-  } else {
+if (!hasValidClerkKey) {
   root.render(
     <StrictMode>
-      <ClerkProvider 
+      <div style={{ fontFamily: 'sans-serif', padding: '2rem', lineHeight: 1.5 }}>
+        <h1 style={{ marginTop: 0 }}>Missing or invalid Clerk key</h1>
+        <p>
+          Set <strong>VITE_CLERK_PUBLISHABLE_KEY</strong> in
+          <strong> apps/web/.env.local</strong> with your real Clerk publishable key,
+          then restart the Vite dev server.
+        </p>
+      </div>
+    </StrictMode>
+  )
+} else {
+  root.render(
+    <StrictMode>
+      <ClerkProvider
         publishableKey={clerkPublishableKey}
         routerPush={(to) => router.navigate({ to })}
         routerReplace={(to) => router.navigate({ to, replace: true })}
       >
-        <ClerkSessionSync />
         <QueryClientProvider client={queryClient}>
           <ThemeProvider>
             <FontProvider>
@@ -181,5 +178,4 @@ if (!rootElement.innerHTML) {
       </ClerkProvider>
     </StrictMode>
   )
-  }
 }

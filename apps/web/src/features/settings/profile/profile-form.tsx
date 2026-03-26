@@ -1,4 +1,6 @@
-import { showSubmittedData } from '@/lib/show-submitted-data'
+import { useUser } from '@clerk/clerk-react'
+import { toast } from 'sonner'
+import { apiClient } from '@/lib/api-client'
 import { Button } from '@/components/ui/button'
 import { Form } from '@/components/ui/form'
 import { Separator } from '@/components/ui/separator'
@@ -7,8 +9,10 @@ import { AvatarManager } from './avatar-manager'
 import { useProfileForm } from './hooks/use-profile-form'
 import { PersonalInformationForm } from './personal-information-form'
 import { SocialLinksForm } from './social-links-form'
+import { type ProfileFormValues } from './types'
 
 export function ProfileForm() {
+  const { user } = useUser()
   const {
     form,
     avatarPreview,
@@ -18,10 +22,33 @@ export function ProfileForm() {
     handleRemoveAvatar,
   } = useProfileForm()
 
+  const onSubmit = async (data: ProfileFormValues) => {
+    try {
+      // 1. Update Backend
+      await apiClient.post('/v1/onboarding', {
+        companyName: data.companyName,
+        companyBrief: data.companyBrief,
+      })
+
+      // 2. Update Clerk profile fields (name, username only — publicMetadata is backend-only)
+      if (user) {
+        await user.update({
+          firstName: data.name.split(' ')[0],
+          lastName: data.name.split(' ').slice(1).join(' '),
+          username: data.username,
+        })
+      }
+
+      toast.success('Profile updated successfully')
+    } catch (_err) {
+      toast.error('Failed to update profile')
+    }
+  }
+
   return (
     <Form {...form}>
       <form
-        onSubmit={form.handleSubmit((data) => showSubmittedData(data))}
+        onSubmit={form.handleSubmit(onSubmit)}
         className='space-y-6'
       >
         <AvatarManager

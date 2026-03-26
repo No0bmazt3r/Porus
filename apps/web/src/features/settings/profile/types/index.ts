@@ -25,6 +25,8 @@ export const profileFormSchema = z.object({
     .max(30, 'Username must not be longer than 30 characters.'),
   email: z.string().email('Please enter a valid email address.'),
   bio: z.string().max(160, 'Bio must be 160 characters or less.').optional(),
+  companyName: z.string().min(1, 'Company name is required.').optional(),
+  companyBrief: z.string().optional(),
   dob: z.date().optional(),
   language: z.string().optional(),
   urls: z

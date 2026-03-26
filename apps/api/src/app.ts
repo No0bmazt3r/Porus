@@ -22,6 +22,7 @@ import { createPlannerRouter } from './modules/planner/planner.controller.js'
 import { createAnalyticsRouter } from './modules/analytics/analytics.controller.js'
 import { AnalyticsService } from './modules/analytics/analytics.service.js'
 import { chatRouter } from './modules/chat/chat.router.js'
+import { onboardingRouter } from './modules/onboarding/onboarding.controller.js'
 import { requireAuth } from './middleware/auth.js'
 import { errorMiddleware } from './middleware/error.middleware.js'
 import { requestContextMiddleware } from './middleware/request-context.middleware.js'
@@ -160,6 +161,7 @@ export function createApp() {
     createAnalyticsRouter(analyticsService, prisma)
   )
   app.use('/v1/chat', chatRouter)
+  app.use('/v1/onboarding', onboardingRouter)
   app.use('/v1/internal/scheduler', createInternalSchedulerRouter(scheduledPostProcessor))
 
   app.use(errorMiddleware)

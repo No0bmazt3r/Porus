@@ -8,6 +8,7 @@ interface AuthUser {
   userId: string
   email: string
   role: string[]
+  isOnboarded: boolean
   exp: number
 }
 
@@ -47,7 +48,8 @@ export function isAuthSessionValid() {
   // If exp is in seconds (10 digits), convert to milliseconds
   const expMs = user.exp < 10000000000 ? user.exp * 1000 : user.exp
 
-  if (expMs <= Date.now()) {
+  // 10 second buffer to avoid sending tokens that expire mid-flight
+  if (expMs <= Date.now() + 10000) {
     auth.reset()
     return false
   }

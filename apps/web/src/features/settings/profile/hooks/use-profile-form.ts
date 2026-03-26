@@ -29,6 +29,8 @@ export function useProfileForm() {
         username: user.username || user.firstName?.toLowerCase() || defaultValues.username || '',
         email: user.primaryEmailAddress?.emailAddress || defaultValues.email || '',
         avatar: user.imageUrl || '',
+        companyName: (user.publicMetadata?.companyName as string) || '',
+        companyBrief: (user.publicMetadata?.companyBrief as string) || '',
       }
       
       form.reset(initialValues)

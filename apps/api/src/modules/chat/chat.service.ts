@@ -1,18 +1,9 @@
 import { env } from "../../shared/env.js";
 import { prisma } from "../../shared/prisma.js";
-import { ChatMessage, ChatRequest, ChatResponse, GeminiContent } from "./chat.types.js";
+import { ChatRequest, ChatResponse, GeminiContent } from "./chat.types.js";
+import { promptService } from "./prompt.service.js";
 
 const GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta";
-
-const SYSTEM_PROMPT = `You are Porus Pulse, an expert AI brand strategist and business consultant.
-You help users grow their social media presence, develop content strategies, analyse competitors,
-and make data-driven decisions. Be concise, actionable, and professional.
-Always reply in the same language the user writes in.
-Use Markdown for formatting:
-- Use **bold** for emphasis or key terms.
-- Use bullet points for lists.
-- Use ### for sub-headers if needed.
-Keep it visually structured and easy to read.`;
 
 export class ChatService {
   private readonly apiKey: string;
@@ -56,9 +47,10 @@ export class ChatService {
     });
 
     // 3. Prepare AI Prompt
+    const systemPrompt = await promptService.getSystemPrompt(req.userId);
     const contents: GeminiContent[] = this.buildContents(req);
     const body = {
-      system_instruction: { parts: [{ text: SYSTEM_PROMPT }] },
+      system_instruction: { parts: [{ text: systemPrompt }] },
       contents,
       generationConfig: { temperature: 0.7, maxOutputTokens: 2048 },
     };

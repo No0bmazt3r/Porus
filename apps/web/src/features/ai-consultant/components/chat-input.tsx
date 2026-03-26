@@ -1,5 +1,5 @@
 import React from 'react'
-import { ArrowUp, Globe, Paperclip } from 'lucide-react'
+import { ArrowUp } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'

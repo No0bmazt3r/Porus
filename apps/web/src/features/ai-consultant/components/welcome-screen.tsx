@@ -6,28 +6,28 @@ interface WelcomeScreenProps {
 
 const SUGGESTIONS = [
   {
-    icon: <Plus className='size-3.5' />,
-    label: 'Create',
-  },
-  {
     icon: <Search className='size-3.5' />,
-    label: 'Explore',
+    label: 'Brand Audit',
   },
   {
-    icon: <Code className='size-3.5' />,
-    label: 'Code',
+    icon: <Plus className='size-3.5' />,
+    label: 'Content Strategy',
   },
   {
     icon: <GraduationCap className='size-3.5' />,
-    label: 'Learn',
+    label: 'Market Trends',
+  },
+  {
+    icon: <Code className='size-3.5' />,
+    label: 'Competitor Analysis',
   },
 ]
 
 const QUESTIONS = [
-  'How does AI work?',
-  'Are black holes real?',
-  'How many Rs are in the word "strawberry"?',
-  'What is the meaning of life?',
+  'How can I improve my brand engagement on Instagram?',
+  'Suggest a 30-day content calendar based on my business brief.',
+  'What are the trending content pillars for my industry?',
+  'Analyze my current brand voice and suggest improvements.',
 ]
 
 export function WelcomeScreen({ onQuestionClick }: WelcomeScreenProps) {

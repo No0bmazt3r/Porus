@@ -20,7 +20,7 @@
  */
 import { createFileRoute, redirect } from '@tanstack/react-router'
 import { AuthenticatedLayout } from '@/components/layout/authenticated-layout'
-import { isAuthSessionValid } from '@/stores/auth-store'
+import { isAuthSessionValid, useAuthStore } from '@/stores/auth-store'
 
 export const Route = createFileRoute('/_authenticated')({
   beforeLoad: ({ location }) => {
@@ -28,6 +28,16 @@ export const Route = createFileRoute('/_authenticated')({
       throw redirect({
         to: '/sign-in',
         search: { redirect: location.href },
+      })
+    }
+
+    const { auth } = useAuthStore.getState()
+    const user = auth.user
+    
+    // Redirect to onboarding if not done yet
+    if (user && !user.isOnboarded && location.pathname !== '/onboarding') {
+      throw redirect({
+        to: '/onboarding',
       })
     }
   },

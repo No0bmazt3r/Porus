@@ -1,4 +1,4 @@
-import { Outlet } from '@tanstack/react-router'
+import { Outlet, useLocation } from '@tanstack/react-router'
 import { getCookie } from '@/lib/cookies'
 import { cn } from '@/lib/utils'
 import { LayoutProvider } from '@/context/layout-provider'
@@ -13,6 +13,21 @@ type AuthenticatedLayoutProps = {
 
 export function AuthenticatedLayout({ children }: AuthenticatedLayoutProps) {
   const defaultOpen = getCookie('sidebar_state') !== 'false'
+  const location = useLocation()
+  const isOnboarding = location.pathname === '/onboarding'
+
+  if (isOnboarding) {
+    return (
+      <SearchProvider>
+        <LayoutProvider>
+          <div className='flex min-h-svh w-full items-center justify-center bg-muted/30'>
+            {children ?? <Outlet />}
+          </div>
+        </LayoutProvider>
+      </SearchProvider>
+    )
+  }
+
   return (
     <SearchProvider>
       <LayoutProvider>

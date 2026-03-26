@@ -12,7 +12,7 @@ export function SignOutDialog({ open, onOpenChange }: SignOutDialogProps) {
   const navigate = useNavigate()
   const location = useLocation()
   const { signOut } = useClerk()
-  const { auth } = useAuthStore()
+  const auth = useAuthStore((state) => state.auth)
 
   const handleSignOut = async () => {
     await signOut()

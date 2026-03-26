@@ -1,11 +1,13 @@
 import { Request, Response, NextFunction } from "express";
 import { chatService } from "./chat.service.js";
 import { ChatRequest } from "./chat.types.js";
+import { getRequestAuth } from "../../middleware/auth.js";
 
 export class ChatController {
   async sendMessage(req: Request, res: Response, next: NextFunction): Promise<void> {
     const { message, history, context, chatId } = req.body as ChatRequest;
-    const userId = (req as any).auth?.userId;
+    const auth = getRequestAuth(req);
+    const userId = auth?.userId;
 
     if (!userId) {
       res.status(401).json({ error: "Unauthorized" });
@@ -33,7 +35,8 @@ export class ChatController {
   }
 
   async getRecentChats(req: Request, res: Response, next: NextFunction): Promise<void> {
-    const userId = (req as any).auth?.userId;
+    const auth = getRequestAuth(req);
+    const userId = auth?.userId;
     if (!userId) {
       res.status(401).json({ error: "Unauthorized" });
       return;
@@ -48,7 +51,8 @@ export class ChatController {
   }
 
   async getChatHistory(req: Request, res: Response, next: NextFunction): Promise<void> {
-    const userId = (req as any).auth?.userId;
+    const auth = getRequestAuth(req);
+    const userId = auth?.userId;
     const { chatId } = req.params;
 
     if (!userId) {
