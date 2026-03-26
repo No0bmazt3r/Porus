@@ -1,5 +1,6 @@
 import { createClerkClient } from "@clerk/backend";
 import { prisma } from "../../shared/prisma.js";
+import { creditsService } from "../image-generator/credits.service.js";
 
 const clerk = createClerkClient({ secretKey: process.env.CLERK_SECRET_KEY });
 
@@ -36,6 +37,9 @@ export class OnboardingService {
     await clerk.users.updateUserMetadata(userId, {
       publicMetadata: { isOnboarded: true },
     });
+
+    // Seed initial image generation credits (no-op if already seeded)
+    await creditsService.seedForUser(userId, 'free');
 
     return user;
   }

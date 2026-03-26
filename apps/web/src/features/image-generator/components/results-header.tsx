@@ -7,7 +7,7 @@ import { type Filter, type ViewMode } from '../types'
 interface ResultsHeaderProps {
   filter: Filter
   setFilter: (filter: Filter) => void
-  selected: number[]
+  selected: string[]
   handleDeleteSelected: () => void
   imageCount: number
   view: ViewMode

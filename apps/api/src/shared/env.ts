@@ -91,6 +91,9 @@ const envSchema = z.object({
   MINIO_PUBLIC_BASE_URL: z.string().url().default('http://localhost:9000'),
   REDIS_URL: z.string().url().default('redis://localhost:6379'),
   PUBLISH_PRESIGN_TTL_SECONDS: z.coerce.number().int().positive().default(3600),
+  IMAGE_GEN_BASE_URL: z.string().url().default('https://router.huggingface.co'),
+  IMAGE_GEN_TIMEOUT_MS: z.coerce.number().int().positive().default(120000),
+  HF_API_TOKEN: z.string().min(1).optional(),
 })
 
 const parsed = envSchema.safeParse(process.env)

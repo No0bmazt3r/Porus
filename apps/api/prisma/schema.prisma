@@ -237,6 +237,53 @@ model AnalyticsInsightSnapshot {
   @@map("analytics_insight_snapshots")
 }
 
+model GeneratedImage {
+  id          String   @id @default(cuid())
+  userId      String
+  prompt      String
+  provider    String
+  model       String
+  style       String?
+  ratio       String
+  quality     String
+  width       Int
+  height      Int
+  storageKey  String   @unique
+  creditsUsed Int
+  isFavorited Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@map("generated_images")
+}
+
+model UserCredits {
+  id          String   @id @default(cuid())
+  userId      String   @unique
+  balance     Int      @default(0)
+  totalEarned Int      @default(0)
+  totalSpent  Int      @default(0)
+  lastResetAt DateTime @default(now())
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("user_credits")
+}
+
+model GenerationPromptHistory {
+  id        String   @id @default(cuid())
+  userId    String
+  prompt    String
+  provider  String
+  model     String
+  status    String
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@map("generation_prompt_history")
+}
+
 model Chat {
   id        String        @id @default(cuid())
   userId    String

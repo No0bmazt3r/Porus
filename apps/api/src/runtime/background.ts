@@ -18,6 +18,7 @@ import { InstagramPublishStrategy } from '../workers/strategies/instagram.strate
 import { PublishStrategyRegistry } from '../workers/strategies/strategy.registry.js'
 import { env } from '../shared/env.js'
 import { prisma } from '../shared/prisma.js'
+import { scheduleCreditsResetJob } from '../modules/image-generator/credits-reset.job.js'
 
 type Stoppable = {
   stop(): void
@@ -73,11 +74,14 @@ export function startCronProcess() {
   const analyticsService = new AnalyticsService(prisma, instagramAnalyticsService)
   const analyticsRefreshJob = scheduleAnalyticsRefreshJob(analyticsService)
 
+  const creditsResetJob = scheduleCreditsResetJob()
+
   const jobs: Stoppable[] = [
     ...createInstagramBackgroundJobs(),
     statusSyncJob,
     quotaCheckJob,
     analyticsRefreshJob,
+    creditsResetJob,
   ]
 
   if (env.SCHEDULER_DRIVER === 'database') {

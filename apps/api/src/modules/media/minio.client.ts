@@ -50,6 +50,24 @@ export class MinioClient implements IMinioClient {
     }
   }
 
+  async putObjectBuffer(key: string, buffer: Buffer, mimeType: string): Promise<void> {
+    try {
+      await this.client.putObject(env.MINIO_BUCKET, key, buffer, buffer.length, {
+        'Content-Type': mimeType,
+      })
+    } catch (error) {
+      const code = (error as { code?: string }).code
+      if (code === 'NoSuchBucket') {
+        await this.ensureBucketExists()
+        await this.client.putObject(env.MINIO_BUCKET, key, buffer, buffer.length, {
+          'Content-Type': mimeType,
+        })
+        return
+      }
+      throw error
+    }
+  }
+
   async getObjectBuffer(key: string): Promise<Buffer> {
     const stream = await this.client.getObject(env.MINIO_BUCKET, key)
     const chunks: Buffer[] = []
