@@ -11,6 +11,12 @@ import { getApiBaseUrl } from '@/features/settings/integrations/api/get-integrat
 const MOCK_PLATFORMS = [
   { name: 'Instagram', connected: true, desc: '', iconUrl: `${getApiBaseUrl()}/assets/integrations/instagram.svg` },
   { name: 'TikTok', connected: true, desc: '', iconUrl: `${getApiBaseUrl()}/assets/integrations/tiktok.svg` },
+  { name: 'Facebook', connected: true, desc: '', iconUrl: `${getApiBaseUrl()}/assets/integrations/facebook.svg` },
+  { name: 'YouTube', connected: true, desc: '', iconUrl: `${getApiBaseUrl()}/assets/integrations/youtube.svg` },
+  { name: 'LinkedIn', connected: true, desc: '', iconUrl: `${getApiBaseUrl()}/assets/integrations/linkedin.svg` },
+  { name: 'X (Twitter)', connected: true, desc: '', iconUrl: `${getApiBaseUrl()}/assets/integrations/twitter.svg` },
+  { name: 'Pinterest', connected: true, desc: '', iconUrl: `${getApiBaseUrl()}/assets/integrations/pinterest.svg` },
+  { name: 'Threads', connected: true, desc: '', iconUrl: `${getApiBaseUrl()}/assets/integrations/threads.svg` },
 ]
 
 export function ConnectedPlatforms() {
