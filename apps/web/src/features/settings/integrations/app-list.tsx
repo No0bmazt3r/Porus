@@ -31,7 +31,7 @@ export function AppList({ apps, onConnect, connectingSlug }: AppListProps) {
           </h3>
           <ul className='grid gap-4 md:grid-cols-2 lg:grid-cols-3'>
             {categoryApps.map((app) => {
-              const isConnectAvailable = app.slug === 'instagram'
+              const isConnectAvailable = app.slug === 'instagram' || app.slug === 'bluesky'
 
               return (
                 <li

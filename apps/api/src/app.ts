@@ -3,6 +3,7 @@ import cors from 'cors'
 import { resolve } from 'node:path'
 import { createIntegrationModuleRouter } from './modules/integrations/integration.module.js'
 import { createInstagramModule } from './modules/instagram/instagram.module.js'
+import { createBlueskyModule } from './modules/bluesky/bluesky.module.js'
 import { healthRouter } from './modules/health/health.controller.js'
 import { createMediaRouter } from './modules/media/media.controller.js'
 import { MediaRepository } from './modules/media/media.repository.js'
@@ -37,6 +38,7 @@ import { requestContextMiddleware } from './middleware/request-context.middlewar
 import { env } from './shared/env.js'
 import { generalRateLimiter } from './shared/security/rate-limit.middleware.js'
 import { InstagramPublishStrategy } from './workers/strategies/instagram.strategy.js'
+import { BlueskyPublishStrategy } from './workers/strategies/bluesky.strategy.js'
 import { PublishStrategyRegistry } from './workers/strategies/strategy.registry.js'
 import { prisma } from './shared/prisma.js'
 import { createSecurityRouter } from './modules/security/security-routes.js'
@@ -62,6 +64,7 @@ export function createApp() {
 
   // Existing module kept intact; includes OAuth/auth + posting + insights + token refresh job.
   const instagramModule = createInstagramModule()
+  const blueskyModule = createBlueskyModule()
 
   // Media domain: object storage + media metadata persistence.
   const minioClient = new MinioClient()
@@ -74,6 +77,7 @@ export function createApp() {
 
   const strategies = new PublishStrategyRegistry()
   strategies.register('instagram', new InstagramPublishStrategy())
+  strategies.register('bluesky', new BlueskyPublishStrategy())
 
   const schedulerQueue =
     env.SCHEDULER_DRIVER === 'database' ? new DatabasePublishQueue() : new PublishQueue()
@@ -156,6 +160,7 @@ export function createApp() {
   app.use('/api', createSecurityRouter())
   app.use(createIntegrationModuleRouter())
   app.use(instagramModule.router)
+  app.use(blueskyModule.router)
 
   // New content pipeline modules.
   app.use('/v1/media', requireAuth, createMediaRouter(mediaService))

@@ -13,8 +13,10 @@ import { InstagramAnalyticsService } from '../modules/instagram/instagram-analyt
 import { InstagramClient } from '../modules/instagram/instagram.client.js'
 import { InstagramRepository } from '../modules/instagram/instagram.repository.js'
 import { createInstagramBackgroundJobs } from '../modules/instagram/instagram.module.js'
+import { createBlueskyBackgroundJobs } from '../modules/bluesky/bluesky.module.js'
 import { PublishWorker } from '../workers/publish.worker.js'
 import { InstagramPublishStrategy } from '../workers/strategies/instagram.strategy.js'
+import { BlueskyPublishStrategy } from '../workers/strategies/bluesky.strategy.js'
 import { PublishStrategyRegistry } from '../workers/strategies/strategy.registry.js'
 import { env } from '../shared/env.js'
 import { prisma } from '../shared/prisma.js'
@@ -32,6 +34,7 @@ export function startWorkerProcess() {
   const strategies = new PublishStrategyRegistry()
 
   strategies.register('instagram', new InstagramPublishStrategy())
+  strategies.register('bluesky', new BlueskyPublishStrategy())
 
   const worker = new PublishWorker(
     new ScheduledPostProcessor(
@@ -57,6 +60,7 @@ export function startCronProcess() {
   const strategies = new PublishStrategyRegistry()
 
   strategies.register('instagram', new InstagramPublishStrategy())
+  strategies.register('bluesky', new BlueskyPublishStrategy())
 
   const scheduledPostProcessor = new ScheduledPostProcessor(
     strategies,
@@ -78,6 +82,7 @@ export function startCronProcess() {
 
   const jobs: Stoppable[] = [
     ...createInstagramBackgroundJobs(),
+    ...createBlueskyBackgroundJobs(),
     statusSyncJob,
     quotaCheckJob,
     analyticsRefreshJob,

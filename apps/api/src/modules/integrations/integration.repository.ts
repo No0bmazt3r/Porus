@@ -18,4 +18,15 @@ export class IntegrationRepository {
 
     return count > 0
   }
+
+  async hasBlueskyConnection(userId: string) {
+    const count = await prisma.blueskyConnection.count({
+      where: {
+        userId,
+        status: 'CONNECTED',
+      },
+    })
+
+    return count > 0
+  }
 }

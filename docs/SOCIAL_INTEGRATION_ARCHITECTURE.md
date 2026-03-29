@@ -548,3 +548,209 @@ Examples:
 ```
 
 Keep all files for a provider inside its own module folder. Nothing from one provider's module should import directly from another provider's module.
+
+---
+
+## Frontend Integration Architecture
+
+The integrations settings page (`apps/web/src/features/settings/integrations/`) handles connecting, listing, and managing all provider accounts. Adding frontend support for a new provider requires touching specific files in a predictable pattern.
+
+### Frontend Directory Structure
+
+```
+apps/web/src/features/settings/integrations/
+│
+├── index.tsx                                    # Page root — all connect handlers live here
+├── app-list.tsx                                 # Renders provider cards, Connect/Coming soon buttons
+│
+├── # Per-provider connect UI
+├── <provider>-connect-dialog.tsx                # For direct-login providers (e.g. Bluesky)
+│                                                # OAuth providers don't need a dialog
+│
+├── # Per-provider account management
+├── <provider>-connection-card.tsx               # Mobile card view for a connected account
+├── <provider>-connection-row.tsx                # Desktop table row for a connected account
+│
+├── # Shared account management
+├── connected-accounts.tsx                       # Aggregates all connected providers
+├── connected-accounts-table.tsx                 # Table view of all connected accounts
+├── connected-provider-card.tsx                  # Generic card wrapper per provider group
+├── connected-provider-row.tsx                   # Generic row wrapper per provider group
+├── connected-account-badges.tsx                 # Status badges (Connected / Token Expired / etc.)
+├── connected-accounts-view-toggle.tsx           # Grid / table toggle
+│
+├── # Toolbar and header
+├── integrations-header.tsx                      # Page title
+├── integrations-toolbar.tsx                     # Search, filter by type/category/sort
+├── integration-icon.tsx                         # Renders iconUrl (catalog) or logo (static)
+│
+├── # OAuth-specific
+├── instagram-oauth-status-alert.tsx             # Alert shown after OAuth callback redirect
+│
+├── api/
+│   ├── get-integrations-catalog.ts              # GET /v1/integrations/catalog (public, DB-driven)
+│   ├── get-instagram-auth-url.ts                # GET /v1/integrations/instagram/auth-url
+│   ├── connect-bluesky.ts                       # POST /v1/integrations/bluesky/connect
+│   ├── get-instagram-connections.ts             # GET /v1/integrations/instagram/connections
+│   ├── disconnect-instagram-connection.ts       # DELETE /v1/integrations/instagram/connections/:id
+│   ├── set-primary-instagram-connection.ts      # POST /v1/integrations/instagram/connections/:id/primary
+│   └── get-instagram-follower-stats.ts          # GET /v1/integrations/instagram/follower-stats
+│
+├── hooks/
+│   ├── use-integrations-catalog.ts              # TanStack Query: loads and maps catalog to App[]
+│   ├── use-integrations-filter.ts               # Client-side filter/sort/search state
+│   ├── use-instagram-connections.ts             # TanStack Query: lists Instagram connections
+│   └── use-instagram-oauth-callback.ts          # Reads ?code=&state= from URL after OAuth redirect
+│
+├── data/
+│   └── apps.tsx                                 # Static fallback list (only used if catalog fails)
+│
+└── types/
+    └── index.ts                                 # App, AppType shared types
+```
+
+### Integration Catalog (How Provider Cards Are Populated)
+
+The catalog is **database-driven** — it comes from `GET /v1/integrations/catalog`, which queries the `integrationProvider` table. The `slug` field from the DB drives all conditional logic in the frontend.
+
+```
+DB: integrationProvider.slug → API response → useIntegrationsCatalog → App.slug
+                                                                           ↓
+                                                             app-list.tsx: isConnectAvailable
+                                                             index.tsx: handleConnect routing
+```
+
+**To make a new provider appear in the catalog**, a row must exist in `integrationProvider` with `isActive: true`. The seed file is `apps/api/prisma/data/integration-providers.json`.
+
+**To show `connected: true`** for a provider, update `IntegrationService.getCatalog()` in `integration.service.ts`:
+```typescript
+if (provider.slug === 'yourprovider') {
+  return { ...baseFields, connected: hasYourProviderConnection }
+}
+```
+And add `hasYourProviderConnection(userId)` to `IntegrationRepository`.
+
+### Connect Button Gate
+
+`app-list.tsx` controls which providers show "Connect" vs "Coming soon":
+
+```typescript
+const isConnectAvailable = app.slug === 'instagram' || app.slug === 'bluesky'
+//                                                      ↑ add new provider slug here
+```
+
+### Two Connect Flow Patterns
+
+#### Pattern A — OAuth Redirect (Instagram, Facebook, LinkedIn, etc.)
+
+```
+User clicks Connect
+  → handleConnect detects app.slug === 'instagram'
+  → getInstagramAuthUrl(userId, redirectTo) → GET /v1/integrations/instagram/auth-url
+  → window.location.href = authUrl         ← redirect to provider OAuth page
+  → Provider redirects back with ?code=&state=
+  → useInstagramOauthCallback detects params, fires callback
+  → refetchCatalog() + invalidate queries
+```
+
+**Frontend files to add:**
+- `api/get-<provider>-auth-url.ts` — fetch auth URL from backend
+- `hooks/use-<provider>-oauth-callback.ts` — detect redirect params + trigger success handler
+- `<provider>-oauth-status-alert.tsx` — optional: show result banner after redirect
+
+**`index.tsx` handler:**
+```typescript
+if (app.slug === 'yourprovider') {
+  setConnectingSlug(app.slug)
+  const authUrl = await getYourProviderAuthUrl(userId, redirectTo)
+  window.location.href = authUrl
+  return
+}
+```
+
+#### Pattern B — Direct Login Modal (Bluesky, Mastodon, etc.)
+
+Used when the provider uses username+password or API key auth instead of OAuth redirect.
+
+```
+User clicks Connect
+  → handleConnect detects app.slug === 'bluesky'
+  → setBlueskyDialogOpen(true)             ← open modal, NO redirect
+  → User submits identifier + app password
+  → POST /v1/integrations/bluesky/connect
+  → Success: dialog closes, refetchCatalog()
+  → Failure: toast error, dialog stays open
+```
+
+**Frontend files to add:**
+- `<provider>-connect-dialog.tsx` — form dialog with provider-specific credential fields
+- `api/connect-<provider>.ts` — POST call using `apiClient` (has Bearer token interceptor)
+
+**`index.tsx` handler:**
+```typescript
+const [yourProviderDialogOpen, setYourProviderDialogOpen] = useState(false)
+
+// In handleConnect:
+if (app.slug === 'yourprovider') {
+  setYourProviderDialogOpen(true)
+  return
+}
+
+// Separate submit handler:
+const handleYourProviderConnect = async (credentials) => {
+  try {
+    setConnectingSlug('yourprovider')
+    await connectYourProvider(credentials)
+    toast.success('Connected successfully.')
+    setYourProviderDialogOpen(false)
+    refetchCatalog()
+    void queryClient.invalidateQueries({ queryKey: ['integrations', 'catalog', userId] })
+  } catch {
+    toast.error('Failed to connect. Check your credentials.')
+  } finally {
+    setConnectingSlug(null)
+  }
+}
+```
+
+### Connected Accounts Section
+
+The "Connected accounts" section below the catalog shows all live connections with disconnect/set-primary actions. Each provider needs its own connection card/row components.
+
+**Pattern (Instagram reference):**
+- `use-instagram-connections.ts` — TanStack Query hook: `GET /v1/integrations/instagram/connections`
+- `instagram-connection-card.tsx` — mobile card for one connection
+- `instagram-connection-row.tsx` — desktop table row for one connection
+- `connected-accounts.tsx` — aggregates all providers, renders `ConnectedProviderCard` per provider
+
+**To add a new provider's connected accounts:**
+1. Create `api/get-<provider>-connections.ts`
+2. Create `hooks/use-<provider>-connections.ts`
+3. Create `<provider>-connection-card.tsx` + `<provider>-connection-row.tsx`
+4. Mount them inside `connected-accounts.tsx`
+
+### API Authentication
+
+All authenticated calls use the shared `apiClient` (axios, `apps/web/src/lib/api-client.ts`), which injects `Authorization: Bearer <token>` automatically via an interceptor. Import it directly in API functions:
+
+```typescript
+import { apiClient } from '@/lib/api-client'
+
+export async function connectYourProvider(params) {
+  const response = await apiClient.post('/v1/integrations/yourprovider/connect', params)
+  return response.data
+}
+```
+
+Unauthenticated endpoints (like the catalog) use plain `fetch()`.
+
+### Frontend Checklist for a New Provider
+
+1. **Seed DB** — add row to `apps/api/prisma/data/integration-providers.json` with correct `slug`
+2. **Catalog status** — update `integration.service.ts` + `integration.repository.ts` to reflect `connected: true/false`
+3. **Enable button** — add `|| app.slug === 'yourprovider'` to `isConnectAvailable` in `app-list.tsx`
+4. **Connect flow** — choose OAuth (Pattern A) or Direct Login (Pattern B) and implement handler in `index.tsx`
+5. **API function** — create `api/connect-<provider>.ts` or `api/get-<provider>-auth-url.ts`
+6. **Dialog** (Pattern B only) — create `<provider>-connect-dialog.tsx`
+7. **OAuth callback** (Pattern A only) — create `hooks/use-<provider>-oauth-callback.ts`
+8. **Connected accounts** — create connection card/row components + wire into `connected-accounts.tsx`

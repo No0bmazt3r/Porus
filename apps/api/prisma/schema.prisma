@@ -156,6 +156,79 @@ model InstagramInsightSnapshot {
   @@map("instagram_insight_snapshots")
 }
 
+// ─── Bluesky ────────────────────────────────────────────────────────────────
+
+enum BlueskyConnectionStatus {
+  CONNECTED
+  DISCONNECTED
+  TOKEN_EXPIRED
+  REFRESH_FAILED
+}
+
+enum BlueskyMediaType {
+  TEXT
+  IMAGE
+}
+
+enum BlueskyPostStatus {
+  DRAFT
+  POSTED
+  FAILED
+}
+
+model BlueskyConnection {
+  id                    String                 @id @default(uuid())
+  userId                String
+  bskyDid               String                 // AT Protocol DID
+  handle                String?                // e.g. alice.bsky.social
+  encryptedToken        String                 // accessJwt (encrypted)
+  encryptedRefreshToken String?                // refreshJwt (encrypted)
+  tokenExpiresAt        DateTime?
+  followersCount        Int?
+  isPrimary             Boolean                @default(false)
+  status                BlueskyConnectionStatus @default(CONNECTED)
+  connectedAt           DateTime               @default(now())
+  updatedAt             DateTime               @updatedAt
+
+  posts             BlueskyPost[]
+  insightSnapshots  BlueskyInsightSnapshot[]
+
+  @@unique([userId, bskyDid])
+  @@index([userId, status])
+  @@map("bluesky_connections")
+}
+
+model BlueskyPost {
+  id           String            @id @default(uuid())
+  connectionId String
+  connection   BlueskyConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+  bskyUri      String?           // AT URI after publishing
+  bskyCid      String?           // Content hash
+  caption      String
+  mediaUrls    Json
+  mediaType    BlueskyMediaType
+  status       BlueskyPostStatus @default(DRAFT)
+  postedAt     DateTime?
+  errorMessage String?
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+
+  @@index([connectionId, status])
+  @@map("bluesky_posts")
+}
+
+model BlueskyInsightSnapshot {
+  id           String            @id @default(uuid())
+  connectionId String
+  connection   BlueskyConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+  scope        String            // 'account' only
+  payload      Json
+  fetchedAt    DateTime          @default(now())
+
+  @@index([connectionId, scope, fetchedAt])
+  @@map("bluesky_insight_snapshots")
+}
+
 model MediaAsset {
   id          String      @id @default(cuid())
   userId      String

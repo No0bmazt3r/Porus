@@ -6,7 +6,9 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { AppList } from './app-list'
 import { ConnectedAccounts } from './connected-accounts'
 import { InstagramOauthStatusAlert } from './instagram-oauth-status-alert'
+import { BlueskyConnectDialog } from './bluesky-connect-dialog'
 import { getInstagramAuthUrl } from './api/get-instagram-auth-url'
+import { connectBluesky } from './api/connect-bluesky'
 import { useIntegrationsCatalog } from './hooks/use-integrations-catalog'
 import { useInstagramConnections } from './hooks/use-instagram-connections'
 import { useIntegrationsFilter } from './hooks/use-integrations-filter'
@@ -18,6 +20,7 @@ import { useAuthStore } from '@/stores/auth-store'
 
 export function SettingsIntegrations() {
   const [connectingSlug, setConnectingSlug] = useState<string | null>(null)
+  const [blueskyDialogOpen, setBlueskyDialogOpen] = useState(false)
   const queryClient = useQueryClient()
   const { auth } = useAuthStore()
   const userId = auth.user?.userId
@@ -63,6 +66,11 @@ export function SettingsIntegrations() {
 
     if (!app.slug || app.connected) return
 
+    if (app.slug === 'bluesky') {
+      setBlueskyDialogOpen(true)
+      return
+    }
+
     if (app.slug !== 'instagram') {
       toast.info(`${app.name} connect flow is not implemented yet.`)
       return
@@ -75,6 +83,21 @@ export function SettingsIntegrations() {
       window.location.href = authUrl
     } catch {
       toast.error('Unable to start Instagram connection flow.')
+      setConnectingSlug(null)
+    }
+  }
+
+  const handleBlueskyConnect = async (identifier: string, appPassword: string) => {
+    try {
+      setConnectingSlug('bluesky')
+      await connectBluesky(identifier, appPassword)
+      toast.success('Bluesky account connected successfully.')
+      setBlueskyDialogOpen(false)
+      refetchCatalog()
+      void queryClient.invalidateQueries({ queryKey: ['integrations', 'catalog', userId] })
+    } catch {
+      toast.error('Failed to connect Bluesky. Check your handle and app password.')
+    } finally {
       setConnectingSlug(null)
     }
   }
@@ -97,6 +120,13 @@ export function SettingsIntegrations() {
       <Separator className='my-4 flex-none shadow-sm' />
 
       <InstagramOauthStatusAlert statusMessage={oauthStatusMessage} />
+
+      <BlueskyConnectDialog
+        open={blueskyDialogOpen}
+        onOpenChange={setBlueskyDialogOpen}
+        onConnect={handleBlueskyConnect}
+        isConnecting={connectingSlug === 'bluesky'}
+      />
 
       {isLoading ? (
         <div className='flex h-40 items-center justify-center rounded-lg border border-dashed'>
