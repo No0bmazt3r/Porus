@@ -137,7 +137,10 @@ export class AnalyticsContentService {
       .sort((a, b) => b.interactionCount - a.interactionCount)
       .slice(0, 8)
 
-    if (topPostsFromDb.length > 0) return topPostsFromDb
+    const hasRealMetrics = topPostsFromDb.some(
+      (p) => p.likeCount > 0 || p.commentCount > 0 || p.viewCount > 0
+    )
+    if (topPostsFromDb.length > 0 && hasRealMetrics) return topPostsFromDb
 
     // 2. Fallback to live media if DB is empty
     if (normalizedPlatform !== 'all' && normalizedPlatform !== 'instagram') return []

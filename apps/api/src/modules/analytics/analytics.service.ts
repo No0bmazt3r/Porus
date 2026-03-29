@@ -27,7 +27,7 @@ export class AnalyticsService {
   private readonly contentService: AnalyticsContentService
 
   constructor(
-    prisma: PrismaClient,
+    private readonly prisma: PrismaClient,
     private readonly instagramAnalyticsService: InstagramAnalyticsService
   ) {
     this.snapshotRepository = new AnalyticsSnapshotRepository(prisma)
@@ -106,9 +106,60 @@ export class AnalyticsService {
       await Promise.allSettled([
         this.refreshOverview(userId, '7days'),
         this.refreshOverview(userId, 'monthly'),
+        this.refreshPostInsights(userId),
       ])
     }
     return { processedUsers: userIds.length }
+  }
+
+  private async refreshPostInsights(userId: string): Promise<void> {
+    const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000)
+
+    const posts = await this.prisma.instagramPost.findMany({
+      where: {
+        connection: { userId, status: 'CONNECTED' },
+        status: 'POSTED',
+        postedAt: { gte: since },
+        instagramMediaId: { not: null },
+      },
+      select: {
+        instagramMediaId: true,
+        mediaType: true,
+        connection: { select: { igUserId: true } },
+      },
+      take: 50,
+    })
+
+    if (posts.length === 0) return
+
+    const mediaIds = posts.map((p) => p.instagramMediaId).filter((id): id is string => Boolean(id))
+    const recentCutoff = new Date(Date.now() - 12 * 60 * 60 * 1000)
+
+    const alreadySynced = await this.prisma.instagramInsightSnapshot.findMany({
+      where: {
+        connection: { userId },
+        scope: 'post',
+        mediaId: { in: mediaIds },
+        fetchedAt: { gte: recentCutoff },
+      },
+      select: { mediaId: true },
+    })
+
+    const syncedIds = new Set(alreadySynced.map((s: { mediaId: string | null }) => s.mediaId))
+
+    for (const post of posts) {
+      if (!post.instagramMediaId || syncedIds.has(post.instagramMediaId)) continue
+      try {
+        await this.instagramAnalyticsService.getPostInsights(
+          userId,
+          post.connection.igUserId,
+          post.instagramMediaId,
+          post.mediaType
+        )
+      } catch {
+        // skip individual failures to not block the rest
+      }
+    }
   }
 
   // --- Delegated Methods ---
