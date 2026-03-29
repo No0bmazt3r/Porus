@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { toast } from 'sonner'
-import { ExternalLink, Heart, Images } from 'lucide-react'
+import { ExternalLink, Heart, Images, MessageCircle } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import {
   Select,
@@ -217,13 +217,19 @@ export function TopPosts() {
                         ) : null}
                         {post.platformLabel}
                       </div>
-                      <div className='text-indigo-600 dark:text-indigo-400'>
-                        {post.likeCount.toLocaleString()} likes
+                      <div className='flex items-center gap-1 text-red-500'>
+                        <Heart className='size-3.5 fill-red-500' />
+                        {post.likeCount.toLocaleString()}
                       </div>
                     </div>
                     <div className='flex items-center justify-between text-xs text-muted-foreground'>
-                      <span>{post.commentCount.toLocaleString()} comments</span>
-                      <span>{post.viewCount.toLocaleString()} views</span>
+                      <div className='flex items-center gap-1 text-sky-500'>
+                        <MessageCircle className='size-3.5' />
+                        {post.commentCount.toLocaleString()}
+                      </div>
+                      {post.mediaType === 'REELS' || post.mediaType === 'VIDEO' ? (
+                        <span>{post.viewCount.toLocaleString()} views</span>
+                      ) : null}
                     </div>
                     {post.permalink ? (
                       <a

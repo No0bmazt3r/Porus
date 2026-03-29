@@ -53,6 +53,7 @@ export interface TopPost {
   platformLabel: string
   thumbnailUrl?: string
   mediaCount?: number
+  mediaType?: string
   likeCount: number
   commentCount: number
   viewCount: number
