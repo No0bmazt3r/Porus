@@ -95,6 +95,7 @@ export function SettingsIntegrations() {
       setBlueskyDialogOpen(false)
       refetchCatalog()
       void queryClient.invalidateQueries({ queryKey: ['integrations', 'catalog', userId] })
+      void queryClient.invalidateQueries({ queryKey: ['bluesky', 'connections', userId] })
     } catch {
       toast.error('Failed to connect Bluesky. Check your handle and app password.')
     } finally {

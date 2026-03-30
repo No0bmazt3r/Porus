@@ -1,26 +1,30 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Plus, RefreshCw } from 'lucide-react'
-import { useQuery } from '@tanstack/react-query'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { getApiBaseUrl } from './api/get-integrations-catalog'
-import { getInstagramFollowerStats } from './api/get-instagram-follower-stats'
 import { useInstagramConnections } from './hooks/use-instagram-connections'
+import { useInstagramFollowerStats } from './hooks/use-instagram-follower-stats'
+import { useBlueskyConnections } from './hooks/use-bluesky-connections'
 import { useIntegrationsCatalog } from './hooks/use-integrations-catalog'
 import { useAuthStore } from '@/stores/auth-store'
 import { useInstagramConnectionActions } from './use-instagram-connection-actions'
+import { useBlueskyConnectionActions } from './use-bluesky-connection-actions'
 import { cn } from '@/lib/utils'
 import {
   ConnectedAccountsViewToggle,
   type ConnectedAccountsViewMode,
 } from './connected-accounts-view-toggle'
 import { InstagramConnectionRow } from './instagram-connection-row'
+import { BlueskyConnectionRow } from './bluesky-connection-row'
 import { ConnectedProviderRow } from './connected-provider-row'
 import { InstagramConnectionCard } from './instagram-connection-card'
+import { BlueskyConnectionCard } from './bluesky-connection-card'
 import { ConnectedProviderCard } from './connected-provider-card'
 import { ConnectedAccountsTable } from './connected-accounts-table'
 
 const instagramIconUrl = `${getApiBaseUrl()}/assets/integrations/instagram.svg`
+const blueskyIconUrl = `${getApiBaseUrl()}/assets/integrations/bluesky.svg`
 const VIEW_MODE_STORAGE_KEY = 'settings.integrations.connectedAccountsViewMode'
 const DEFAULT_VIEW_MODE: ConnectedAccountsViewMode = 'grid'
 
@@ -40,6 +44,7 @@ function getInitialViewMode(): ConnectedAccountsViewMode {
 export function ConnectedAccounts() {
   const [viewMode, setViewMode] = useState<ConnectedAccountsViewMode>(getInitialViewMode)
   const { connections, isLoading, isFetching, isError, refetch } = useInstagramConnections()
+  const { connections: blueskyConnections, isLoading: isBlueskyLoading, isFetching: isBlueskyFetching, refetch: refetchBluesky } = useBlueskyConnections()
   const { apps, isLoading: isCatalogLoading } = useIntegrationsCatalog()
   const { auth } = useAuthStore()
   const userId = auth.user?.userId
@@ -53,56 +58,24 @@ export function ConnectedAccounts() {
     makePrimaryConnection,
   } = useInstagramConnectionActions(userId, refetch)
 
+  const {
+    actingConnectionId: blueskyActingConnectionId,
+    disconnectConnection: disconnectBlueskyConnection,
+    makePrimaryConnection: makeBlueskyPrimaryConnection,
+  } = useBlueskyConnectionActions(refetchBluesky)
+
   const connectedApps = useMemo(() => apps.filter((app) => app.connected), [apps])
-
-  type FollowerSnapshot = {
-    count: number
-    fetchedAt: string
-  }
-
-  const followerStatsQuery = useQuery({
-    queryKey: ['instagram', 'followers-stats', userId, connections.map((c) => c.igUserId).join(',')],
-    enabled: false,
-    staleTime: 30 * 1000,
-    queryFn: async () => {
-      if (!userId) {
-        return {}
-      }
-
-      const settled = await Promise.allSettled(
-        connections.map(async (connection) => {
-          const stats = await getInstagramFollowerStats(userId, connection.igUserId)
-          return [connection.igUserId, stats.currentCount, new Date().toISOString()] as const
-        })
-      )
-
-      const map: Record<string, FollowerSnapshot> = {}
-      for (const result of settled) {
-        if (result.status === 'fulfilled') {
-          const [igUserId, currentCount, fetchedAt] = result.value
-          map[igUserId] = {
-            count: currentCount,
-            fetchedAt,
-          }
-        }
-      }
-
-      return map
-    },
-  })
+  const followerStatsQuery = useInstagramFollowerStats(userId, connections)
 
   const providerApps = useMemo(() => {
-    const nonInstagramApps = connectedApps.filter((app) => app.slug !== 'instagram')
-    const hasInstagramCatalogEntry = connectedApps.some((app) => app.slug === 'instagram')
+    // Exclude providers that have dedicated connection components
+    return connectedApps.filter(
+      (app) => app.slug !== 'instagram' && app.slug !== 'bluesky'
+    )
+  }, [connectedApps])
 
-    if (hasInstagramCatalogEntry && connections.length === 0) {
-      return connectedApps
-    }
-
-    return nonInstagramApps
-  }, [connectedApps, connections.length])
-
-  const hasConnectedAccounts = connections.length > 0 || providerApps.length > 0
+  const hasConnectedAccounts =
+    connections.length > 0 || blueskyConnections.length > 0 || providerApps.length > 0
 
   useEffect(() => {
     try {
@@ -112,7 +85,7 @@ export function ConnectedAccounts() {
     }
   }, [viewMode])
 
-  if (isLoading || isCatalogLoading) {
+  if (isLoading || isBlueskyLoading || isCatalogLoading) {
     return (
       <div className='space-y-3'>
         <Skeleton className='h-16 w-full rounded-lg' />
@@ -142,7 +115,7 @@ export function ConnectedAccounts() {
         <ConnectedAccountsViewToggle viewMode={viewMode} setViewMode={setViewMode} />
 
         <div className='flex items-center gap-2'>
-          {connections.length > 0 ? (
+          {connections.length > 0 || blueskyConnections.length > 0 ? (
             <Button
               size='sm'
               variant='outline'
@@ -201,6 +174,18 @@ export function ConnectedAccounts() {
             />
           ))}
 
+          {blueskyConnections.map((connection) => (
+            <BlueskyConnectionRow
+              key={connection.id}
+              connection={connection}
+              blueskyIconUrl={blueskyIconUrl}
+              isBusy={blueskyActingConnectionId === connection.id}
+              isFetching={isBlueskyFetching}
+              onDisconnect={disconnectBlueskyConnection}
+              onSetPrimary={makeBlueskyPrimaryConnection}
+            />
+          ))}
+
           {providerApps.map((app) => (
             <ConnectedProviderRow key={app.slug ?? app.name} app={app} />
           ))}
@@ -225,6 +210,18 @@ export function ConnectedAccounts() {
               isFetching={isFetching}
               onReconnect={reconnectConnection}
               onDisconnect={disconnectConnection}
+            />
+          ))}
+
+          {blueskyConnections.map((connection) => (
+            <BlueskyConnectionCard
+              key={connection.id}
+              connection={connection}
+              blueskyIconUrl={blueskyIconUrl}
+              isBusy={blueskyActingConnectionId === connection.id}
+              isFetching={isBlueskyFetching}
+              onDisconnect={disconnectBlueskyConnection}
+              onSetPrimary={makeBlueskyPrimaryConnection}
             />
           ))}
 

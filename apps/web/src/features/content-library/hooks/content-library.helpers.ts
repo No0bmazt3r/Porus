@@ -19,6 +19,7 @@ export function toApiPlatform(platform: PlatformName): string {
   if (platform === 'TikTok') return 'tiktok'
   if (platform === 'LinkedIn') return 'linkedin'
   if (platform === 'Twitter') return 'twitter'
+  if (platform === 'Bluesky') return 'bluesky'
   return 'facebook'
 }
 
@@ -28,6 +29,7 @@ export function platformFromSlug(slug: string): PlatformName | null {
   if (slug === 'linkedin') return 'LinkedIn'
   if (slug === 'twitter') return 'Twitter'
   if (slug === 'facebook') return 'Facebook'
+  if (slug === 'bluesky') return 'Bluesky'
   return null
 }
 
@@ -74,6 +76,7 @@ function normalizePlatform(platform: string): PlatformName {
   if (normalized === 'tiktok') return 'TikTok'
   if (normalized === 'linkedin') return 'LinkedIn'
   if (normalized === 'twitter') return 'Twitter'
+  if (normalized === 'bluesky') return 'Bluesky'
   return 'Facebook'
 }
 

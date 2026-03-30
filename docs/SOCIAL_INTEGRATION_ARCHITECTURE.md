@@ -551,6 +551,83 @@ Keep all files for a provider inside its own module folder. Nothing from one pro
 
 ---
 
+## Platform References Across the Frontend
+
+When adding a new provider, these files outside the integrations settings page must also be updated. Missing any one of these causes stale data, silently ignored platforms, or broken UI.
+
+### Dashboard Analytics (`features/dashboard/`)
+
+| File | What to update |
+|---|---|
+| `api/analytics.api.ts` | Add slug to `AnalyticsPlatform` union type |
+| `components/top-posts.tsx` | Add entry to `PLATFORM_LABELS` map and `normalizePlatformSlug()` |
+| `components/performance-chart.tsx` | Check if it references `AnalyticsPlatform` — update if needed |
+
+```typescript
+// analytics.api.ts
+export type AnalyticsPlatform = 'all' | 'instagram' | 'bluesky' // ← add here
+
+// top-posts.tsx
+const PLATFORM_LABELS: Record<AnalyticsPlatform, string> = {
+  bluesky: 'Bluesky',  // ← add here
+}
+
+function normalizePlatformSlug(value: string): AnalyticsPlatform | null {
+  if (normalized === 'bluesky') return 'bluesky'  // ← add here
+}
+```
+
+### Content Library (`features/content-library/`)
+
+| File | What to update |
+|---|---|
+| `types/index.ts` | Add display name to `PlatformName` union type |
+| `hooks/content-library.helpers.ts` | Add to `toApiPlatform()`, `platformFromSlug()`, `normalizePlatform()` |
+
+```typescript
+// types/index.ts
+export type PlatformName = 'Instagram' | 'Bluesky' // ← add here
+
+// content-library.helpers.ts
+export function platformFromSlug(slug: string): PlatformName | null {
+  if (slug === 'bluesky') return 'Bluesky'  // ← add to platformFromSlug
+}
+export function toApiPlatform(platform: PlatformName): string {
+  if (platform === 'Bluesky') return 'bluesky'  // ← add to toApiPlatform
+}
+// also add to normalizePlatform() (private)
+```
+
+### Content Planner (`features/content-planner/`)
+
+| File | What to update |
+|---|---|
+| `types/index.ts` | Add display name to `ScheduledPost['platform']` union and `platformColors` map |
+| `hooks/use-content-planner.ts` | Add to `normalizePlatformDisplay()` |
+
+```typescript
+// types/index.ts
+export type ScheduledPost = {
+  platform: 'Instagram' | 'Bluesky'  // ← add here
+}
+export const platformColors = {
+  Bluesky: 'border-l-sky-400',  // ← add here
+}
+
+// use-content-planner.ts
+function normalizePlatformDisplay(platform: string): ScheduledPost['platform'] {
+  if (p === 'bluesky') return 'Bluesky'  // ← add here
+}
+```
+
+> **Platform options in the planner are dynamic** — they come from `useIntegrationsCatalog()` filtered to `app.connected`. No hardcoding needed per-provider.
+
+### Image Generator (`features/image-generator/`)
+
+No changes needed — already uses slug-based dynamic loading from the integrations catalog.
+
+---
+
 ## Frontend Integration Architecture
 
 The integrations settings page (`apps/web/src/features/settings/integrations/`) handles connecting, listing, and managing all provider accounts. Adding frontend support for a new provider requires touching specific files in a predictable pattern.
@@ -744,6 +821,44 @@ export async function connectYourProvider(params) {
 
 Unauthenticated endpoints (like the catalog) use plain `fetch()`.
 
+### Query Invalidation After Connect / Disconnect
+
+After any mutation (connect, disconnect, set-primary), **two query keys must be invalidated** to keep the UI in sync without requiring a page refresh:
+
+| Query key | What it drives |
+|---|---|
+| `['integrations', 'catalog', userId]` | The top provider card (Connect button → Connected) |
+| `['<provider>', 'connections', userId]` | The Connected Accounts section (add/remove cards) |
+
+**After connecting** (in `index.tsx` handler):
+```typescript
+refetchCatalog()
+void queryClient.invalidateQueries({ queryKey: ['integrations', 'catalog', userId] })
+void queryClient.invalidateQueries({ queryKey: ['yourprovider', 'connections', userId] })
+```
+
+**After disconnecting / set-primary** (in `use-<provider>-connection-actions.ts`):
+```typescript
+await refetch()  // immediate refetch of the connection list
+void queryClient.invalidateQueries({ queryKey: ['yourprovider', 'connections', userId] })
+void queryClient.invalidateQueries({ queryKey: ['integrations', 'catalog', userId] })
+```
+
+Missing either invalidation causes the user to see stale state (card still says "Connected" after disconnect, or new connection doesn't appear in the list after connecting).
+
+### Code Organisation for Connection Actions
+
+Keep each provider's mutation logic in a dedicated `use-<provider>-connection-actions.ts` hook, not inside the component. The hook should:
+- Hold `actingConnectionId` state for per-row loading
+- Call `useQueryClient()` and `useAuthStore()` internally (no need to pass them as props)
+- Invalidate both query keys after every mutation
+
+```
+use-instagram-connection-actions.ts   ← Instagram mutations
+use-bluesky-connection-actions.ts     ← Bluesky mutations
+use-<provider>-connection-actions.ts  ← new provider mutations
+```
+
 ### Frontend Checklist for a New Provider
 
 1. **Seed DB** — add row to `apps/api/prisma/data/integration-providers.json` with correct `slug`
@@ -753,4 +868,6 @@ Unauthenticated endpoints (like the catalog) use plain `fetch()`.
 5. **API function** — create `api/connect-<provider>.ts` or `api/get-<provider>-auth-url.ts`
 6. **Dialog** (Pattern B only) — create `<provider>-connect-dialog.tsx`
 7. **OAuth callback** (Pattern A only) — create `hooks/use-<provider>-oauth-callback.ts`
-8. **Connected accounts** — create connection card/row components + wire into `connected-accounts.tsx`
+8. **Connection actions hook** — create `use-<provider>-connection-actions.ts` with `useQueryClient` + dual invalidation
+9. **Connected accounts** — create connection card/row components + wire into `connected-accounts.tsx`
+10. **Follower/profile stats** (optional) — if provider exposes a follower count API, extract into `hooks/use-<provider>-follower-stats.ts` (never inline queries inside a component body)
