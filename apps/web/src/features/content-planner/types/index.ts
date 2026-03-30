@@ -2,7 +2,7 @@ export type ScheduledPost = {
   id: string
   title: string
   time: string
-  platform: 'Instagram' | 'TikTok' | 'LinkedIn' | 'Twitter' | 'Facebook' | 'Bluesky'
+  platform: 'Instagram' | 'TikTok' | 'LinkedIn' | 'Twitter' | 'Facebook' | 'Bluesky' | 'Mastodon'
   date: Date
   type: 'image' | 'video'
   caption?: string
@@ -19,4 +19,5 @@ export const platformColors: Record<ScheduledPost['platform'], string> = {
   Twitter: 'border-l-sky-500',
   Facebook: 'border-l-indigo-500',
   Bluesky: 'border-l-sky-400',
+  Mastodon: 'border-l-purple-500',
 }

@@ -7,12 +7,15 @@ import { AppList } from './app-list'
 import { ConnectedAccounts } from './connected-accounts'
 import { InstagramOauthStatusAlert } from './instagram-oauth-status-alert'
 import { BlueskyConnectDialog } from './bluesky-connect-dialog'
+import { MastodonConnectDialog } from './mastodon-connect-dialog'
 import { getInstagramAuthUrl } from './api/get-instagram-auth-url'
 import { connectBluesky } from './api/connect-bluesky'
+import { getMastodonAuthUrl } from './api/get-mastodon-auth-url'
 import { useIntegrationsCatalog } from './hooks/use-integrations-catalog'
 import { useInstagramConnections } from './hooks/use-instagram-connections'
 import { useIntegrationsFilter } from './hooks/use-integrations-filter'
 import { useInstagramOauthCallback } from './hooks/use-instagram-oauth-callback'
+import { useMastodonOauthCallback } from './hooks/use-mastodon-oauth-callback'
 import { IntegrationsHeader } from './integrations-header'
 import { IntegrationsToolbar } from './integrations-toolbar'
 import { type App } from './types'
@@ -21,6 +24,7 @@ import { useAuthStore } from '@/stores/auth-store'
 export function SettingsIntegrations() {
   const [connectingSlug, setConnectingSlug] = useState<string | null>(null)
   const [blueskyDialogOpen, setBlueskyDialogOpen] = useState(false)
+  const [mastodonDialogOpen, setMastodonDialogOpen] = useState(false)
   const queryClient = useQueryClient()
   const { auth } = useAuthStore()
   const userId = auth.user?.userId
@@ -39,6 +43,15 @@ export function SettingsIntegrations() {
       void queryClient.invalidateQueries({ queryKey: ['integrations', 'catalog', userId] })
       void queryClient.invalidateQueries({ queryKey: ['instagram', 'connections', userId] })
       void queryClient.invalidateQueries({ queryKey: ['instagram', 'followers-stats', userId] })
+    },
+  })
+
+  useMastodonOauthCallback({
+    onSuccess: () => {
+      if (!userId) return
+      refetchCatalog()
+      void queryClient.invalidateQueries({ queryKey: ['integrations', 'catalog', userId] })
+      void queryClient.invalidateQueries({ queryKey: ['mastodon', 'connections', userId] })
     },
   })
 
@@ -71,6 +84,11 @@ export function SettingsIntegrations() {
       return
     }
 
+    if (app.slug === 'mastodon') {
+      setMastodonDialogOpen(true)
+      return
+    }
+
     if (app.slug !== 'instagram') {
       toast.info(`${app.name} connect flow is not implemented yet.`)
       return
@@ -83,6 +101,19 @@ export function SettingsIntegrations() {
       window.location.href = authUrl
     } catch {
       toast.error('Unable to start Instagram connection flow.')
+      setConnectingSlug(null)
+    }
+  }
+
+  const handleMastodonConnect = async (instanceUrl: string) => {
+    try {
+      setConnectingSlug('mastodon')
+      const redirectTo = `${window.location.pathname}${window.location.search}`
+      if (!userId) throw new Error('User session required')
+      const authUrl = await getMastodonAuthUrl(userId, instanceUrl, redirectTo)
+      window.location.href = authUrl
+    } catch {
+      toast.error('Unable to start Mastodon connection flow.')
       setConnectingSlug(null)
     }
   }
@@ -127,6 +158,13 @@ export function SettingsIntegrations() {
         onOpenChange={setBlueskyDialogOpen}
         onConnect={handleBlueskyConnect}
         isConnecting={connectingSlug === 'bluesky'}
+      />
+
+      <MastodonConnectDialog
+        open={mastodonDialogOpen}
+        onOpenChange={setMastodonDialogOpen}
+        onConnect={handleMastodonConnect}
+        isConnecting={connectingSlug === 'mastodon'}
       />
 
       {isLoading ? (

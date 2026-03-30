@@ -229,6 +229,81 @@ model BlueskyInsightSnapshot {
   @@map("bluesky_insight_snapshots")
 }
 
+// ─── Mastodon ────────────────────────────────────────────────────────────────
+
+enum MastodonConnectionStatus {
+  CONNECTED
+  DISCONNECTED
+  TOKEN_EXPIRED
+  REFRESH_FAILED
+}
+
+enum MastodonMediaType {
+  TEXT
+  IMAGE
+  VIDEO
+}
+
+enum MastodonPostStatus {
+  DRAFT
+  POSTED
+  FAILED
+}
+
+model MastodonConnection {
+  id                  String                   @id @default(uuid())
+  userId              String
+  mastodonAccountId   String                   // provider's account ID (numeric string)
+  instanceUrl         String                   // e.g. mastodon.social
+  encryptedToken      String                   // access token (encrypted)
+  username            String?
+  displayName         String?
+  followersCount      Int?
+  isPrimary           Boolean                  @default(false)
+  status              MastodonConnectionStatus @default(CONNECTED)
+  connectedAt         DateTime                 @default(now())
+  updatedAt           DateTime                 @updatedAt
+
+  posts            MastodonPost[]
+  insightSnapshots MastodonInsightSnapshot[]
+
+  @@unique([userId, mastodonAccountId, instanceUrl])
+  @@index([userId, status])
+  @@map("mastodon_connections")
+}
+
+model MastodonPost {
+  id               String             @id @default(uuid())
+  connectionId     String
+  connection       MastodonConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+  mastodonStatusId String?            // provider status ID
+  mastodonUrl      String?            // permalink
+  caption          String
+  mediaUrls        Json
+  mediaType        MastodonMediaType
+  status           MastodonPostStatus @default(DRAFT)
+  postedAt         DateTime?
+  errorMessage     String?
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+
+  @@index([connectionId, status])
+  @@map("mastodon_posts")
+}
+
+model MastodonInsightSnapshot {
+  id           String             @id @default(uuid())
+  connectionId String
+  connection   MastodonConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+  mediaId      String?            // null for account-level
+  scope        String             // 'post' | 'account' | '7days' | 'monthly'
+  payload      Json
+  fetchedAt    DateTime           @default(now())
+
+  @@index([connectionId, scope, fetchedAt])
+  @@map("mastodon_insight_snapshots")
+}
+
 model MediaAsset {
   id          String      @id @default(cuid())
   userId      String

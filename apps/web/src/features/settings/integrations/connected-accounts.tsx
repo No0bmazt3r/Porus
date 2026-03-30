@@ -6,10 +6,12 @@ import { getApiBaseUrl } from './api/get-integrations-catalog'
 import { useInstagramConnections } from './hooks/use-instagram-connections'
 import { useInstagramFollowerStats } from './hooks/use-instagram-follower-stats'
 import { useBlueskyConnections } from './hooks/use-bluesky-connections'
+import { useMastodonConnections } from './hooks/use-mastodon-connections'
 import { useIntegrationsCatalog } from './hooks/use-integrations-catalog'
 import { useAuthStore } from '@/stores/auth-store'
 import { useInstagramConnectionActions } from './use-instagram-connection-actions'
 import { useBlueskyConnectionActions } from './use-bluesky-connection-actions'
+import { useMastodonConnectionActions } from './use-mastodon-connection-actions'
 import { cn } from '@/lib/utils'
 import {
   ConnectedAccountsViewToggle,
@@ -17,6 +19,8 @@ import {
 } from './connected-accounts-view-toggle'
 import { InstagramConnectionRow } from './instagram-connection-row'
 import { BlueskyConnectionRow } from './bluesky-connection-row'
+import { MastodonConnectionCard } from './mastodon-connection-card'
+import { MastodonConnectionRow } from './mastodon-connection-row'
 import { ConnectedProviderRow } from './connected-provider-row'
 import { InstagramConnectionCard } from './instagram-connection-card'
 import { BlueskyConnectionCard } from './bluesky-connection-card'
@@ -25,6 +29,7 @@ import { ConnectedAccountsTable } from './connected-accounts-table'
 
 const instagramIconUrl = `${getApiBaseUrl()}/assets/integrations/instagram.svg`
 const blueskyIconUrl = `${getApiBaseUrl()}/assets/integrations/bluesky.svg`
+const mastodonIconUrl = `${getApiBaseUrl()}/assets/integrations/mastodon.svg`
 const VIEW_MODE_STORAGE_KEY = 'settings.integrations.connectedAccountsViewMode'
 const DEFAULT_VIEW_MODE: ConnectedAccountsViewMode = 'grid'
 
@@ -45,6 +50,7 @@ export function ConnectedAccounts() {
   const [viewMode, setViewMode] = useState<ConnectedAccountsViewMode>(getInitialViewMode)
   const { connections, isLoading, isFetching, isError, refetch } = useInstagramConnections()
   const { connections: blueskyConnections, isLoading: isBlueskyLoading, isFetching: isBlueskyFetching, refetch: refetchBluesky } = useBlueskyConnections()
+  const { connections: mastodonConnections, isLoading: isMastodonLoading, isFetching: isMastodonFetching, refetch: refetchMastodon } = useMastodonConnections()
   const { apps, isLoading: isCatalogLoading } = useIntegrationsCatalog()
   const { auth } = useAuthStore()
   const userId = auth.user?.userId
@@ -64,18 +70,24 @@ export function ConnectedAccounts() {
     makePrimaryConnection: makeBlueskyPrimaryConnection,
   } = useBlueskyConnectionActions(refetchBluesky)
 
+  const {
+    actingConnectionId: mastodonActingConnectionId,
+    disconnectConnection: disconnectMastodonConnection,
+    makePrimaryConnection: makeMastodonPrimaryConnection,
+  } = useMastodonConnectionActions(refetchMastodon)
+
   const connectedApps = useMemo(() => apps.filter((app) => app.connected), [apps])
   const followerStatsQuery = useInstagramFollowerStats(userId, connections)
 
   const providerApps = useMemo(() => {
     // Exclude providers that have dedicated connection components
     return connectedApps.filter(
-      (app) => app.slug !== 'instagram' && app.slug !== 'bluesky'
+      (app) => app.slug !== 'instagram' && app.slug !== 'bluesky' && app.slug !== 'mastodon'
     )
   }, [connectedApps])
 
   const hasConnectedAccounts =
-    connections.length > 0 || blueskyConnections.length > 0 || providerApps.length > 0
+    connections.length > 0 || blueskyConnections.length > 0 || mastodonConnections.length > 0 || providerApps.length > 0
 
   useEffect(() => {
     try {
@@ -85,7 +97,7 @@ export function ConnectedAccounts() {
     }
   }, [viewMode])
 
-  if (isLoading || isBlueskyLoading || isCatalogLoading) {
+  if (isLoading || isBlueskyLoading || isMastodonLoading || isCatalogLoading) {
     return (
       <div className='space-y-3'>
         <Skeleton className='h-16 w-full rounded-lg' />
@@ -115,7 +127,7 @@ export function ConnectedAccounts() {
         <ConnectedAccountsViewToggle viewMode={viewMode} setViewMode={setViewMode} />
 
         <div className='flex items-center gap-2'>
-          {connections.length > 0 || blueskyConnections.length > 0 ? (
+          {connections.length > 0 || blueskyConnections.length > 0 || mastodonConnections.length > 0 ? (
             <Button
               size='sm'
               variant='outline'
@@ -186,6 +198,18 @@ export function ConnectedAccounts() {
             />
           ))}
 
+          {mastodonConnections.map((connection) => (
+            <MastodonConnectionRow
+              key={connection.id}
+              connection={connection}
+              mastodonIconUrl={mastodonIconUrl}
+              isBusy={mastodonActingConnectionId === connection.id}
+              isFetching={isMastodonFetching}
+              onDisconnect={disconnectMastodonConnection}
+              onSetPrimary={makeMastodonPrimaryConnection}
+            />
+          ))}
+
           {providerApps.map((app) => (
             <ConnectedProviderRow key={app.slug ?? app.name} app={app} />
           ))}
@@ -222,6 +246,18 @@ export function ConnectedAccounts() {
               isFetching={isBlueskyFetching}
               onDisconnect={disconnectBlueskyConnection}
               onSetPrimary={makeBlueskyPrimaryConnection}
+            />
+          ))}
+
+          {mastodonConnections.map((connection) => (
+            <MastodonConnectionCard
+              key={connection.id}
+              connection={connection}
+              mastodonIconUrl={mastodonIconUrl}
+              isBusy={mastodonActingConnectionId === connection.id}
+              isFetching={isMastodonFetching}
+              onDisconnect={disconnectMastodonConnection}
+              onSetPrimary={makeMastodonPrimaryConnection}
             />
           ))}
 

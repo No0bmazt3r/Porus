@@ -29,4 +29,15 @@ export class IntegrationRepository {
 
     return count > 0
   }
+
+  async hasMastodonConnection(userId: string) {
+    const count = await prisma.mastodonConnection.count({
+      where: {
+        userId,
+        status: 'CONNECTED',
+      },
+    })
+
+    return count > 0
+  }
 }

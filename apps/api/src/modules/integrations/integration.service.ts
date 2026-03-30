@@ -14,9 +14,10 @@ export class IntegrationService {
 
   async getCatalog(userId?: string): Promise<IntegrationsCatalogResponse> {
     const providers = await this.repository.listActiveCatalog()
-    const [hasInstagramConnection, hasBlueskyConnection] = await Promise.all([
+    const [hasInstagramConnection, hasBlueskyConnection, hasMastodonConnection] = await Promise.all([
       userId ? this.repository.hasInstagramConnection(userId) : Promise.resolve(false),
       userId ? this.repository.hasBlueskyConnection(userId) : Promise.resolve(false),
+      userId ? this.repository.hasMastodonConnection(userId) : Promise.resolve(false),
     ])
 
     const data = await Promise.all(
@@ -44,6 +45,19 @@ export class IntegrationService {
             isActive: provider.isActive,
             sortOrder: provider.sortOrder,
             connected: hasBlueskyConnection,
+          }
+        }
+
+        if (provider.slug === 'mastodon') {
+          return {
+            slug: provider.slug,
+            name: provider.name,
+            description: provider.description,
+            category: provider.category,
+            iconUrl: `${apiPublicUrl}/assets/integrations/${provider.iconKey}.svg`,
+            isActive: provider.isActive,
+            sortOrder: provider.sortOrder,
+            connected: hasMastodonConnection,
           }
         }
 
