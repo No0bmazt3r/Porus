@@ -15,10 +15,12 @@ import { InstagramRepository } from '../modules/instagram/instagram.repository.j
 import { createInstagramBackgroundJobs } from '../modules/instagram/instagram.module.js'
 import { createBlueskyBackgroundJobs } from '../modules/bluesky/bluesky.module.js'
 import { createMastodonBackgroundJobs } from '../modules/mastodon/mastodon.module.js'
+import { createRedditBackgroundJobs } from '../modules/reddit/reddit.module.js'
 import { PublishWorker } from '../workers/publish.worker.js'
 import { InstagramPublishStrategy } from '../workers/strategies/instagram.strategy.js'
 import { BlueskyPublishStrategy } from '../workers/strategies/bluesky.strategy.js'
 import { MastodonPublishStrategy } from '../workers/strategies/mastodon.strategy.js'
+import { RedditPublishStrategy } from '../workers/strategies/reddit.strategy.js'
 import { PublishStrategyRegistry } from '../workers/strategies/strategy.registry.js'
 import { env } from '../shared/env.js'
 import { prisma } from '../shared/prisma.js'
@@ -38,6 +40,7 @@ export function startWorkerProcess() {
   strategies.register('instagram', new InstagramPublishStrategy())
   strategies.register('bluesky', new BlueskyPublishStrategy())
   strategies.register('mastodon', new MastodonPublishStrategy())
+  strategies.register('reddit', new RedditPublishStrategy())
 
   const worker = new PublishWorker(
     new ScheduledPostProcessor(
@@ -65,6 +68,7 @@ export function startCronProcess() {
   strategies.register('instagram', new InstagramPublishStrategy())
   strategies.register('bluesky', new BlueskyPublishStrategy())
   strategies.register('mastodon', new MastodonPublishStrategy())
+  strategies.register('reddit', new RedditPublishStrategy())
 
   const scheduledPostProcessor = new ScheduledPostProcessor(
     strategies,
@@ -88,6 +92,7 @@ export function startCronProcess() {
     ...createInstagramBackgroundJobs(),
     ...createBlueskyBackgroundJobs(),
     ...createMastodonBackgroundJobs(),
+    ...createRedditBackgroundJobs(),
     statusSyncJob,
     quotaCheckJob,
     analyticsRefreshJob,

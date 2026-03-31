@@ -47,6 +47,7 @@ export type AnalyticsPlatform =
   | 'youtube'
   | 'bluesky'
   | 'mastodon'
+  | 'reddit'
 
 export interface TopPost {
   id: string

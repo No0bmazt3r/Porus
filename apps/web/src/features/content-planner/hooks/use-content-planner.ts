@@ -19,6 +19,7 @@ function normalizePlatformDisplay(platform: string): ScheduledPost['platform'] {
   if (p === 'twitter') return 'Twitter'
   if (p === 'bluesky') return 'Bluesky'
   if (p === 'mastodon') return 'Mastodon'
+  if (p === 'reddit') return 'Reddit'
   return 'Facebook'
 }
 

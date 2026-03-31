@@ -304,6 +304,85 @@ model MastodonInsightSnapshot {
   @@map("mastodon_insight_snapshots")
 }
 
+// ─── Reddit ────────────────────────────────────────────────────────────────
+
+enum RedditConnectionStatus {
+  CONNECTED
+  DISCONNECTED
+  TOKEN_EXPIRED
+  REFRESH_FAILED
+}
+
+enum RedditMediaType {
+  TEXT
+  LINK
+  IMAGE
+  VIDEO
+}
+
+enum RedditPostStatus {
+  DRAFT
+  POSTED
+  FAILED
+}
+
+model RedditConnection {
+  id                    String                @id @default(uuid())
+  userId                String
+  redditUsername        String                // Reddit username (unique account identifier)
+  encryptedToken        String                // access token (encrypted, expires in 1hr)
+  encryptedRefreshToken String                // refresh token (encrypted, permanent)
+  tokenExpiresAt        DateTime              // 1 hour from issue
+  linkKarma             Int?
+  commentKarma          Int?
+  isPrimary             Boolean               @default(false)
+  status                RedditConnectionStatus @default(CONNECTED)
+  connectedAt           DateTime              @default(now())
+  updatedAt             DateTime              @updatedAt
+
+  posts            RedditPost[]
+  insightSnapshots RedditInsightSnapshot[]
+
+  @@unique([userId, redditUsername])
+  @@index([userId, status])
+  @@index([status, tokenExpiresAt])
+  @@map("reddit_connections")
+}
+
+model RedditPost {
+  id            String           @id @default(uuid())
+  connectionId  String
+  connection    RedditConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+  redditPostId  String?          // Reddit's t3_ post ID
+  redditUrl     String?          // permalink
+  subreddit     String           // target subreddit (required)
+  title         String           // Reddit requires explicit post titles
+  caption       String?          // body text (self posts only)
+  mediaUrls     Json
+  mediaType     RedditMediaType
+  status        RedditPostStatus @default(DRAFT)
+  postedAt      DateTime?
+  errorMessage  String?
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+
+  @@index([connectionId, status])
+  @@map("reddit_posts")
+}
+
+model RedditInsightSnapshot {
+  id           String           @id @default(uuid())
+  connectionId String
+  connection   RedditConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+  mediaId      String?          // redditPostId; null for account-level
+  scope        String           // 'post' | 'account'
+  payload      Json
+  fetchedAt    DateTime         @default(now())
+
+  @@index([connectionId, scope, fetchedAt])
+  @@map("reddit_insight_snapshots")
+}
+
 model MediaAsset {
   id          String      @id @default(cuid())
   userId      String

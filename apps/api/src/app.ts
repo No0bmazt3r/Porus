@@ -5,6 +5,7 @@ import { createIntegrationModuleRouter } from './modules/integrations/integratio
 import { createInstagramModule } from './modules/instagram/instagram.module.js'
 import { createBlueskyModule } from './modules/bluesky/bluesky.module.js'
 import { createMastodonModule } from './modules/mastodon/mastodon.module.js'
+import { createRedditModule } from './modules/reddit/reddit.module.js'
 import { healthRouter } from './modules/health/health.controller.js'
 import { createMediaRouter } from './modules/media/media.controller.js'
 import { MediaRepository } from './modules/media/media.repository.js'
@@ -41,6 +42,7 @@ import { generalRateLimiter } from './shared/security/rate-limit.middleware.js'
 import { InstagramPublishStrategy } from './workers/strategies/instagram.strategy.js'
 import { BlueskyPublishStrategy } from './workers/strategies/bluesky.strategy.js'
 import { MastodonPublishStrategy } from './workers/strategies/mastodon.strategy.js'
+import { RedditPublishStrategy } from './workers/strategies/reddit.strategy.js'
 import { PublishStrategyRegistry } from './workers/strategies/strategy.registry.js'
 import { prisma } from './shared/prisma.js'
 import { createSecurityRouter } from './modules/security/security-routes.js'
@@ -68,6 +70,7 @@ export function createApp() {
   const instagramModule = createInstagramModule()
   const blueskyModule = createBlueskyModule()
   const mastodonModule = createMastodonModule()
+  const redditModule = createRedditModule()
 
   // Media domain: object storage + media metadata persistence.
   const minioClient = new MinioClient()
@@ -82,6 +85,7 @@ export function createApp() {
   strategies.register('instagram', new InstagramPublishStrategy())
   strategies.register('bluesky', new BlueskyPublishStrategy())
   strategies.register('mastodon', new MastodonPublishStrategy())
+  strategies.register('reddit', new RedditPublishStrategy())
 
   const schedulerQueue =
     env.SCHEDULER_DRIVER === 'database' ? new DatabasePublishQueue() : new PublishQueue()
@@ -166,6 +170,7 @@ export function createApp() {
   app.use(instagramModule.router)
   app.use(blueskyModule.router)
   app.use(mastodonModule.router)
+  app.use(redditModule.router)
 
   // New content pipeline modules.
   app.use('/v1/media', requireAuth, createMediaRouter(mediaService))

@@ -11,11 +11,13 @@ import { MastodonConnectDialog } from './mastodon-connect-dialog'
 import { getInstagramAuthUrl } from './api/get-instagram-auth-url'
 import { connectBluesky } from './api/connect-bluesky'
 import { getMastodonAuthUrl } from './api/get-mastodon-auth-url'
+import { getRedditAuthUrl } from './api/get-reddit-auth-url'
 import { useIntegrationsCatalog } from './hooks/use-integrations-catalog'
 import { useInstagramConnections } from './hooks/use-instagram-connections'
 import { useIntegrationsFilter } from './hooks/use-integrations-filter'
 import { useInstagramOauthCallback } from './hooks/use-instagram-oauth-callback'
 import { useMastodonOauthCallback } from './hooks/use-mastodon-oauth-callback'
+import { useRedditOauthCallback } from './hooks/use-reddit-oauth-callback'
 import { IntegrationsHeader } from './integrations-header'
 import { IntegrationsToolbar } from './integrations-toolbar'
 import { type App } from './types'
@@ -55,6 +57,15 @@ export function SettingsIntegrations() {
     },
   })
 
+  useRedditOauthCallback({
+    onSuccess: () => {
+      if (!userId) return
+      refetchCatalog()
+      void queryClient.invalidateQueries({ queryKey: ['integrations', 'catalog', userId] })
+      void queryClient.invalidateQueries({ queryKey: ['reddit', 'connections', userId] })
+    },
+  })
+
   const {
     sort,
     appType,
@@ -86,6 +97,19 @@ export function SettingsIntegrations() {
 
     if (app.slug === 'mastodon') {
       setMastodonDialogOpen(true)
+      return
+    }
+
+    if (app.slug === 'reddit') {
+      try {
+        setConnectingSlug(app.slug)
+        const redirectTo = `${window.location.pathname}${window.location.search}`
+        const authUrl = await getRedditAuthUrl(userId, redirectTo)
+        window.location.href = authUrl
+      } catch {
+        toast.error('Unable to start Reddit connection flow.')
+        setConnectingSlug(null)
+      }
       return
     }
 

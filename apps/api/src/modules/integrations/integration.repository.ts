@@ -40,4 +40,15 @@ export class IntegrationRepository {
 
     return count > 0
   }
+
+  async hasRedditConnection(userId: string) {
+    const count = await prisma.redditConnection.count({
+      where: {
+        userId,
+        status: 'CONNECTED',
+      },
+    })
+
+    return count > 0
+  }
 }
