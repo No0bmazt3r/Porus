@@ -19,6 +19,12 @@ const platformStyles: Record<ContentItem['platforms'][number], string> = {
     'bg-sky-50 text-sky-600 border-sky-200 dark:bg-sky-950 dark:text-sky-400 dark:border-sky-800',
   Facebook:
     'bg-indigo-50 text-indigo-600 border-indigo-200 dark:bg-indigo-950 dark:text-indigo-400 dark:border-indigo-800',
+  Bluesky:
+    'bg-sky-50 text-sky-500 border-sky-200 dark:bg-sky-950 dark:text-sky-400 dark:border-sky-800',
+  Mastodon:
+    'bg-purple-50 text-purple-600 border-purple-200 dark:bg-purple-950 dark:text-purple-400 dark:border-purple-800',
+  Reddit:
+    'bg-orange-50 text-orange-600 border-orange-200 dark:bg-orange-950 dark:text-orange-400 dark:border-orange-800',
 }
 
 function PlatformBadge({ platform }: PlatformBadgeProps) {
