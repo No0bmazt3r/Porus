@@ -3,6 +3,9 @@ import cors from 'cors'
 import { resolve } from 'node:path'
 import { createIntegrationModuleRouter } from './modules/integrations/integration.module.js'
 import { createInstagramModule } from './modules/instagram/instagram.module.js'
+import { createBlueskyModule } from './modules/bluesky/bluesky.module.js'
+import { createMastodonModule } from './modules/mastodon/mastodon.module.js'
+import { createRedditModule } from './modules/reddit/reddit.module.js'
 import { healthRouter } from './modules/health/health.controller.js'
 import { createMediaRouter } from './modules/media/media.controller.js'
 import { MediaRepository } from './modules/media/media.repository.js'
@@ -12,7 +15,6 @@ import { createCaptionModuleRouter } from './modules/captions/caption.module.js'
 import { createLibraryRouter } from './modules/library/library.controller.js'
 import { LibraryRepository } from './modules/library/library.repository.js'
 import { LibraryService } from './modules/library/library.service.js'
-import { PublishQueue } from './modules/scheduler/publish.queue.js'
 import { DatabasePublishQueue } from './modules/scheduler/database.publish-queue.js'
 import { SchedulerRepository } from './modules/scheduler/scheduler.repository.js'
 import { SchedulerService } from './modules/scheduler/scheduler.service.js'
@@ -37,9 +39,13 @@ import { requestContextMiddleware } from './middleware/request-context.middlewar
 import { env } from './shared/env.js'
 import { generalRateLimiter } from './shared/security/rate-limit.middleware.js'
 import { InstagramPublishStrategy } from './workers/strategies/instagram.strategy.js'
+import { BlueskyPublishStrategy } from './workers/strategies/bluesky.strategy.js'
+import { MastodonPublishStrategy } from './workers/strategies/mastodon.strategy.js'
+import { RedditPublishStrategy } from './workers/strategies/reddit.strategy.js'
 import { PublishStrategyRegistry } from './workers/strategies/strategy.registry.js'
 import { prisma } from './shared/prisma.js'
 import { createSecurityRouter } from './modules/security/security-routes.js'
+import { createCronRouter } from './modules/internal/cron.controller.js'
 import { NotificationsRepository } from './modules/notifications/notifications.repository.js'
 import { NotificationsService } from './modules/notifications/notifications.service.js'
 import { createNotificationsRouter } from './modules/notifications/notifications.controller.js'
@@ -62,6 +68,9 @@ export function createApp() {
 
   // Existing module kept intact; includes OAuth/auth + posting + insights + token refresh job.
   const instagramModule = createInstagramModule()
+  const blueskyModule = createBlueskyModule()
+  const mastodonModule = createMastodonModule()
+  const redditModule = createRedditModule()
 
   // Media domain: object storage + media metadata persistence.
   const minioClient = new MinioClient()
@@ -74,9 +83,11 @@ export function createApp() {
 
   const strategies = new PublishStrategyRegistry()
   strategies.register('instagram', new InstagramPublishStrategy())
+  strategies.register('bluesky', new BlueskyPublishStrategy())
+  strategies.register('mastodon', new MastodonPublishStrategy())
+  strategies.register('reddit', new RedditPublishStrategy())
 
-  const schedulerQueue =
-    env.SCHEDULER_DRIVER === 'database' ? new DatabasePublishQueue() : new PublishQueue()
+  const schedulerQueue = new DatabasePublishQueue()
   const analyticsService = new AnalyticsService(prisma, instagramModule.analyticsService)
 
   // Scheduler domain: delayed jobs + schedule lifecycle.
@@ -156,6 +167,9 @@ export function createApp() {
   app.use('/api', createSecurityRouter())
   app.use(createIntegrationModuleRouter())
   app.use(instagramModule.router)
+  app.use(blueskyModule.router)
+  app.use(mastodonModule.router)
+  app.use(redditModule.router)
 
   // New content pipeline modules.
   app.use('/v1/media', requireAuth, createMediaRouter(mediaService))
@@ -174,6 +188,7 @@ export function createApp() {
   app.use('/v1/chat', chatRouter)
   app.use('/v1/onboarding', onboardingRouter)
   app.use('/v1/internal/scheduler', createInternalSchedulerRouter(scheduledPostProcessor))
+  app.use('/v1/internal/cron', createCronRouter())
 
   // Image generator & credits — three focused services injected into one router
   const imageGenerationService = new ImageGenerationService()

@@ -67,7 +67,7 @@ export async function getCalendarPosts(
 export async function schedulePlannerPost(
   payload: {
     libraryItemId: string
-    platform: 'instagram'
+    platform: string
     scheduledAt: string
     captionOverride?: string
     timeZone?: string

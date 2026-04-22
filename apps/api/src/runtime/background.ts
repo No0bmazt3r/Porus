@@ -13,8 +13,13 @@ import { InstagramAnalyticsService } from '../modules/instagram/instagram-analyt
 import { InstagramClient } from '../modules/instagram/instagram.client.js'
 import { InstagramRepository } from '../modules/instagram/instagram.repository.js'
 import { createInstagramBackgroundJobs } from '../modules/instagram/instagram.module.js'
-import { PublishWorker } from '../workers/publish.worker.js'
+import { createBlueskyBackgroundJobs } from '../modules/bluesky/bluesky.module.js'
+import { createMastodonBackgroundJobs } from '../modules/mastodon/mastodon.module.js'
+import { createRedditBackgroundJobs } from '../modules/reddit/reddit.module.js'
 import { InstagramPublishStrategy } from '../workers/strategies/instagram.strategy.js'
+import { BlueskyPublishStrategy } from '../workers/strategies/bluesky.strategy.js'
+import { MastodonPublishStrategy } from '../workers/strategies/mastodon.strategy.js'
+import { RedditPublishStrategy } from '../workers/strategies/reddit.strategy.js'
 import { PublishStrategyRegistry } from '../workers/strategies/strategy.registry.js'
 import { env } from '../shared/env.js'
 import { prisma } from '../shared/prisma.js'
@@ -22,31 +27,6 @@ import { scheduleCreditsResetJob } from '../modules/image-generator/credits-rese
 
 type Stoppable = {
   stop(): void
-}
-
-export function startWorkerProcess() {
-  const mediaRepository = new MediaRepository()
-  const mediaService = new MediaService(new MinioClient(), mediaRepository)
-  const libraryRepository = new LibraryRepository()
-  const schedulerRepository = new SchedulerRepository()
-  const strategies = new PublishStrategyRegistry()
-
-  strategies.register('instagram', new InstagramPublishStrategy())
-
-  const worker = new PublishWorker(
-    new ScheduledPostProcessor(
-      strategies,
-      schedulerRepository,
-      libraryRepository,
-      mediaService
-    )
-  )
-
-  return {
-    async stop() {
-      await worker.close()
-    },
-  }
 }
 
 export function startCronProcess() {
@@ -57,6 +37,9 @@ export function startCronProcess() {
   const strategies = new PublishStrategyRegistry()
 
   strategies.register('instagram', new InstagramPublishStrategy())
+  strategies.register('bluesky', new BlueskyPublishStrategy())
+  strategies.register('mastodon', new MastodonPublishStrategy())
+  strategies.register('reddit', new RedditPublishStrategy())
 
   const scheduledPostProcessor = new ScheduledPostProcessor(
     strategies,
@@ -76,25 +59,25 @@ export function startCronProcess() {
 
   const creditsResetJob = scheduleCreditsResetJob()
 
+  const processDuePostsJob = cron.schedule('*/1 * * * *', async () => {
+    const result = await scheduledPostProcessor.processDuePosts(env.SCHEDULER_PROCESS_BATCH_SIZE)
+
+    if (result.processed > 0) {
+      console.info('[scheduler] processed due posts', result)
+    }
+  })
+
   const jobs: Stoppable[] = [
     ...createInstagramBackgroundJobs(),
+    ...createBlueskyBackgroundJobs(),
+    ...createMastodonBackgroundJobs(),
+    ...createRedditBackgroundJobs(),
     statusSyncJob,
     quotaCheckJob,
     analyticsRefreshJob,
     creditsResetJob,
+    processDuePostsJob,
   ]
-
-  if (env.SCHEDULER_DRIVER === 'database') {
-    const processDuePostsJob = cron.schedule('*/1 * * * *', async () => {
-      const result = await scheduledPostProcessor.processDuePosts(env.SCHEDULER_PROCESS_BATCH_SIZE)
-
-      if (result.processed > 0) {
-        console.info('[scheduler] processed due posts', result)
-      }
-    })
-
-    jobs.push(processDuePostsJob)
-  }
 
   return {
     stop() {

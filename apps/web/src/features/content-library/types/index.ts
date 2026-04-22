@@ -4,6 +4,9 @@ export type PlatformName =
   | 'LinkedIn'
   | 'Twitter'
   | 'Facebook'
+  | 'Bluesky'
+  | 'Mastodon'
+  | 'Reddit'
 
 export type LibraryItemStatus = 'Draft' | 'Scheduled' | 'Posted' | 'Failed'
 

@@ -28,6 +28,9 @@ const PLATFORM_LABELS: Record<AnalyticsPlatform, string> = {
   twitter: 'Twitter',
   facebook: 'Facebook',
   youtube: 'YouTube',
+  bluesky: 'Bluesky',
+  mastodon: 'Mastodon',
+  reddit: 'Reddit',
 }
 
 function normalizePlatformSlug(value: string): AnalyticsPlatform | null {
@@ -38,6 +41,9 @@ function normalizePlatformSlug(value: string): AnalyticsPlatform | null {
   if (normalized === 'twitter' || normalized === 'x') return 'twitter'
   if (normalized === 'facebook') return 'facebook'
   if (normalized === 'youtube') return 'youtube'
+  if (normalized === 'bluesky') return 'bluesky'
+  if (normalized === 'mastodon') return 'mastodon'
+  if (normalized === 'reddit') return 'reddit'
   return null
 }
 

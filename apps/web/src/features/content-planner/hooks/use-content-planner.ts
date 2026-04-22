@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { format } from 'date-fns'
 import { useAuthStore } from '@/stores/auth-store'
+import { useIntegrationsCatalog } from '@/features/settings/integrations/hooks/use-integrations-catalog'
 import { listLibraryItems, listMediaAssets } from '@/features/content-library/api/content-library.api'
 import {
   cancelPlannerPost,
@@ -9,6 +10,18 @@ import {
   schedulePlannerPost,
 } from '../api/content-planner.api'
 import { type ScheduledPost } from '../types'
+
+function normalizePlatformDisplay(platform: string): ScheduledPost['platform'] {
+  const p = platform.trim().toLowerCase()
+  if (p === 'instagram') return 'Instagram'
+  if (p === 'tiktok') return 'TikTok'
+  if (p === 'linkedin') return 'LinkedIn'
+  if (p === 'twitter') return 'Twitter'
+  if (p === 'bluesky') return 'Bluesky'
+  if (p === 'mastodon') return 'Mastodon'
+  if (p === 'reddit') return 'Reddit'
+  return 'Facebook'
+}
 
 function titleFromFilename(filename: string): string {
   const withoutExt = filename.replace(/\.[^/.]+$/, '')
@@ -44,7 +57,7 @@ function toPlannerPost(
       meta?.title ||
       `Post ${post.id.slice(0, 8)}`,
     time: format(date, 'hh:mm a'),
-    platform: post.platform.toLowerCase() === 'instagram' ? 'Instagram' : 'Facebook',
+    platform: normalizePlatformDisplay(post.platform),
     date,
     type: meta?.type ?? 'image',
     caption: post.captionOverride ?? meta?.caption ?? '',
@@ -107,6 +120,17 @@ export function useContentPlanner() {
   const { auth } = useAuthStore()
   const userId = auth.user?.userId
   const plan: 'free' | 'pro' | 'enterprise' = 'free'
+
+  const { apps: catalogApps } = useIntegrationsCatalog()
+  const platformOptions = useMemo<string[]>(() => {
+    const connected = catalogApps
+      .filter((app) => app.connected && app.slug)
+      .map((app) => {
+        const s = app.slug!
+        return s.charAt(0).toUpperCase() + s.slice(1)
+      })
+    return connected.length > 0 ? connected : ['Instagram']
+  }, [catalogApps])
 
   const calendarQuery = useQuery({
     queryKey: [
@@ -189,17 +213,13 @@ export function useContentPlanner() {
       const scheduledAt = combineDateAndTime(payload.date, payload.timeLabel)
       const normalizedPlatform = payload.platform?.toLowerCase() ?? 'instagram'
 
-      if (normalizedPlatform !== 'instagram') {
-        throw new Error('Only Instagram scheduling is currently supported.')
-      }
-
       if (!userId) {
         throw new Error('User session required')
       }
 
       return schedulePlannerPost({
         libraryItemId: payload.libraryItemId,
-        platform: 'instagram',
+        platform: normalizedPlatform,
         scheduledAt: scheduledAt.toISOString(),
         captionOverride: payload.captionOverride?.trim() || undefined,
         timeZone: browserTimeZone,
@@ -266,7 +286,7 @@ export function useContentPlanner() {
     posts,
     failedPosts,
     draftItems: libraryQuery.data?.draftItems ?? [],
-    platformOptions: ['Instagram'],
+    platformOptions,
     isLoading: calendarQuery.isLoading,
     isScheduling: scheduleMutation.isPending,
     isCancelling: cancelMutation.isPending,

@@ -1,0 +1,14 @@
+{
+  "rewrites": [{ "source": "/(.*)", "destination": "/api/index" }],
+  "crons": [
+    { "path": "/v1/internal/scheduler/process-due", "schedule": "* * * * *" },
+    { "path": "/v1/internal/cron/status-sync", "schedule": "*/5 * * * *" },
+    { "path": "/v1/internal/cron/quota-check", "schedule": "0 * * * *" },
+    { "path": "/v1/internal/cron/analytics-refresh", "schedule": "0 */6 * * *" },
+    { "path": "/v1/internal/cron/instagram-token-refresh", "schedule": "0 3 * * *" },
+    { "path": "/v1/internal/cron/mastodon-token-refresh", "schedule": "0 3 * * *" },
+    { "path": "/v1/internal/cron/bluesky-token-refresh", "schedule": "0 4 * * *" },
+    { "path": "/v1/internal/cron/reddit-token-refresh", "schedule": "*/30 * * * *" },
+    { "path": "/v1/internal/cron/credits-reset", "schedule": "0 0 1 * *" }
+  ]
+}
