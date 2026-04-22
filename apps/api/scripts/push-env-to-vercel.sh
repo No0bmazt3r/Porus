@@ -1,11 +1,14 @@
 #!/bin/bash
 # Run from apps/api: bash scripts/push-env-to-vercel.sh
-# Reads .env.production and pushes each var to the Vercel production environment.
-# Skips DATABASE_URL and PORT — those are managed by Neon / Vercel automatically.
+# Reads .env.production and pushes every var to the Vercel production environment.
+# Skips PORT — managed by Vercel automatically.
 
 set -e
 
-SKIP_VARS=("DATABASE_URL" "DATABASE_URL_UNPOOLED" "PORT")
+SKIP_VARS=("PORT")
+
+echo "🚀 Pushing API env vars to Vercel production..."
+echo ""
 
 while IFS= read -r line; do
   # Skip blank lines and comment-only lines
@@ -28,9 +31,9 @@ while IFS= read -r line; do
   for skip_var in "${SKIP_VARS[@]}"; do
     [[ "$key" == "$skip_var" ]] && skip=true && break
   done
-  $skip && echo "⏭  Skipping $key (managed)" && continue
+  $skip && echo "⏭  Skipping $key (managed by Vercel)" && continue
 
-  echo "➕ Adding $key..."
+  echo "➕ Setting $key..."
   printf '%s' "$value" | vercel env add "$key" production --force 2>&1 | tail -1
 done < .env.production
 
