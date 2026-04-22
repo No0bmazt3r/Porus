@@ -1,6 +1,5 @@
 import type { ILibraryRepository } from '../../interfaces/library.interfaces.js'
 import type { IPublishQueue, ISchedulerRepository } from '../../interfaces/scheduler.interfaces.js'
-import { env } from '../../shared/env.js'
 
 const INSTAGRAM_MAX_SCHEDULE_MS = 75 * 24 * 60 * 60 * 1000
 
@@ -111,14 +110,9 @@ export class SchedulerService {
       throw new Error('Post not found')
     }
 
-    const liveQueueStatus =
-      env.SCHEDULER_DRIVER === 'queue' && post.jobId
-        ? await this.queue.getStatus(post.jobId)
-        : null
-
     return {
       ...post,
-      liveQueueStatus,
+      liveQueueStatus: null,
     }
   }
 

@@ -1,12 +1,12 @@
-name: Deploy Backend to Railway
+name: Deploy Backend to Vercel
 
 on:
   workflow_dispatch:
 
 env:
-  RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
-  RAILWAY_API_SERVICE_ID: ${{ secrets.RAILWAY_API_SERVICE_ID }}
-  RAILWAY_CRON_SERVICE_ID: ${{ secrets.RAILWAY_CRON_SERVICE_ID }}
+  VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+  VERCEL_PROJECT_ID: ${{ secrets.VERCEL_API_PROJECT_ID }}
+  VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
 jobs:
@@ -24,12 +24,6 @@ jobs:
           node-version: 24
           cache: pnpm
 
-      - name: Validate required secrets
-        run: |
-          test -n "$RAILWAY_TOKEN" || (echo "Missing secret: RAILWAY_TOKEN" && exit 1)
-          test -n "$RAILWAY_API_SERVICE_ID" || (echo "Missing secret: RAILWAY_API_SERVICE_ID" && exit 1)
-          test -n "$RAILWAY_CRON_SERVICE_ID" || (echo "Missing secret: RAILWAY_CRON_SERVICE_ID" && exit 1)
-
       - name: Install dependencies
         run: pnpm install --filter @porus/api...
 
@@ -39,14 +33,21 @@ jobs:
       - name: Lint API
         run: pnpm --filter @porus/api lint
 
+      - name: Run database migrations
+        run: pnpm --filter @porus/api exec prisma migrate deploy
+        env:
+          DATABASE_URL: ${{ secrets.NEON_DATABASE_DIRECT_URL }}
+
+      - name: Install Vercel CLI
+        run: npm install -g vercel@latest
+
+      - name: Pull Vercel env vars
+        run: vercel pull --yes --environment=production --token=$VERCEL_TOKEN
+        working-directory: apps/api
+
       - name: Build API
         run: pnpm --filter @porus/api build
 
-      - name: Install Railway CLI
-        run: npm install -g @railway/cli
-
-      - name: Deploy API service
-        run: railway up --service $RAILWAY_API_SERVICE_ID
-
-      - name: Deploy cron service
-        run: railway up --service $RAILWAY_CRON_SERVICE_ID
+      - name: Deploy to Vercel
+        run: vercel deploy --prod --token=$VERCEL_TOKEN
+        working-directory: apps/api

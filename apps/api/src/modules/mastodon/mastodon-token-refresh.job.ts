@@ -1,5 +1,11 @@
 import cron from 'node-cron'
 import { MastodonTokenRefreshService } from './mastodon-token-refresh.service.js'
+import { MastodonRepository } from './mastodon.repository.js'
+
+export async function runMastodonTokenRefreshJob() {
+  const service = new MastodonTokenRefreshService(new MastodonRepository())
+  return service.refreshExpiringTokens()
+}
 
 export function scheduleMastodonTokenRefreshJob(service: MastodonTokenRefreshService) {
   return cron.schedule('0 3 * * *', async () => {

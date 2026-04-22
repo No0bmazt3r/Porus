@@ -15,7 +15,6 @@ import { createCaptionModuleRouter } from './modules/captions/caption.module.js'
 import { createLibraryRouter } from './modules/library/library.controller.js'
 import { LibraryRepository } from './modules/library/library.repository.js'
 import { LibraryService } from './modules/library/library.service.js'
-import { PublishQueue } from './modules/scheduler/publish.queue.js'
 import { DatabasePublishQueue } from './modules/scheduler/database.publish-queue.js'
 import { SchedulerRepository } from './modules/scheduler/scheduler.repository.js'
 import { SchedulerService } from './modules/scheduler/scheduler.service.js'
@@ -46,6 +45,7 @@ import { RedditPublishStrategy } from './workers/strategies/reddit.strategy.js'
 import { PublishStrategyRegistry } from './workers/strategies/strategy.registry.js'
 import { prisma } from './shared/prisma.js'
 import { createSecurityRouter } from './modules/security/security-routes.js'
+import { createCronRouter } from './modules/internal/cron.controller.js'
 import { NotificationsRepository } from './modules/notifications/notifications.repository.js'
 import { NotificationsService } from './modules/notifications/notifications.service.js'
 import { createNotificationsRouter } from './modules/notifications/notifications.controller.js'
@@ -87,8 +87,7 @@ export function createApp() {
   strategies.register('mastodon', new MastodonPublishStrategy())
   strategies.register('reddit', new RedditPublishStrategy())
 
-  const schedulerQueue =
-    env.SCHEDULER_DRIVER === 'database' ? new DatabasePublishQueue() : new PublishQueue()
+  const schedulerQueue = new DatabasePublishQueue()
   const analyticsService = new AnalyticsService(prisma, instagramModule.analyticsService)
 
   // Scheduler domain: delayed jobs + schedule lifecycle.
@@ -189,6 +188,7 @@ export function createApp() {
   app.use('/v1/chat', chatRouter)
   app.use('/v1/onboarding', onboardingRouter)
   app.use('/v1/internal/scheduler', createInternalSchedulerRouter(scheduledPostProcessor))
+  app.use('/v1/internal/cron', createCronRouter())
 
   // Image generator & credits — three focused services injected into one router
   const imageGenerationService = new ImageGenerationService()
