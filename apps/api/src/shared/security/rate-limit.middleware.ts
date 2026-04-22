@@ -1,10 +1,10 @@
-import rateLimit, { type RateLimitRequestHandler } from 'express-rate-limit'
+import { rateLimit, type Options, type RateLimitRequestHandler } from 'express-rate-limit'
 
 function createLimiter(
   windowMinutes: number,
   maxRequests: number,
   message: string,
-  options: Partial<Parameters<typeof rateLimit>[0]> = {}
+  options: Partial<Options> = {}
 ): RateLimitRequestHandler {
   return rateLimit({
     windowMs: windowMinutes * 60 * 1000,
