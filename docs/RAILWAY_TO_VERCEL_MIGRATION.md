@@ -1,5 +1,7 @@
 # Railway → Vercel Migration Guide
 
+> **Migration complete.** This document is kept as historical reference. One deviation from the plan below: cron jobs are handled entirely by **cron-job.org** (sending `x-scheduler-token` header), not Vercel-native crons. The `vercel.json` `crons` array is intentionally empty. See `docs/CRON_JOB_ORG_SETUP.md` for the current job configuration.
+
 ## Current State
 
 | Layer | Where | Status |
@@ -498,8 +500,8 @@ git commit -m "remove production env file from tracking"
 - [ ] `apps/api/api/index.ts` created
 - [ ] `run*Job()` functions extracted from each job file
 - [ ] `createCronRouter()` created and mounted in `app.ts`
-- [ ] `apps/api/vercel.json` created with rewrites and crons
-- [ ] Cron auth updated to accept Vercel `Authorization: Bearer` header
+- [x] `apps/api/vercel.json` created with rewrites only (crons handled by cron-job.org, not Vercel-native)
+- [x] Cron auth accepts both `Authorization: Bearer <CRON_SECRET>` and `x-scheduler-token` (cron-job.org uses the latter)
 - [ ] Static file serving guarded for production
 - [ ] `deploy-api.yml` rewritten for Vercel
 - [ ] GitHub Secrets updated (`VERCEL_API_PROJECT_ID`, `NEON_DATABASE_DIRECT_URL`)

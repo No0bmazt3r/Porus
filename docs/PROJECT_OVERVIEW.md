@@ -433,10 +433,10 @@ All three services have health checks and persistent named volumes.
 | Component | Platform |
 |---|---|
 | Frontend | Vercel (preview per branch, production on main) |
-| API | Railway (or any Docker host) |
-| Database | Railway PostgreSQL |
+| API | Vercel (Fluid Compute, `SCHEDULER_DRIVER=database`) |
+| Database | Neon Postgres (via Vercel Marketplace) |
 | Object Storage | Cloudflare R2 |
-| Redis | Railway Redis |
+| Cron jobs | cron-job.org (all 9 jobs, `x-scheduler-token` auth) |
 
 Vercel preview URLs are automatically allowed via `ALLOW_VERCEL_PREVIEW_ORIGINS=true` + `VERCEL_PREVIEW_SUFFIX=.vercel.app`.
 
