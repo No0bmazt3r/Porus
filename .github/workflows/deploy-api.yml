@@ -38,6 +38,11 @@ jobs:
         env:
           DATABASE_URL: ${{ secrets.NEON_DATABASE_DIRECT_URL }}
 
+      - name: Seed database
+        run: pnpm --filter @porus/api db:seed
+        env:
+          DATABASE_URL: ${{ secrets.NEON_DATABASE_DIRECT_URL }}
+
       - name: Install Vercel CLI
         run: npm install -g vercel@latest
 
