@@ -33,13 +33,19 @@ jobs:
       - name: Lint API
         run: pnpm --filter @porus/api lint
 
-      - name: Run database migrations
+      - name: Wake up Neon database
         run: |
-          for i in {1..5}; do
-            pnpm --filter @porus/api exec prisma migrate deploy && break
-            echo "Attempt $i failed (Neon likely waking up), retrying in 15s..."
-            sleep 15
+          echo "Waiting for Neon to wake from auto-suspend..."
+          for i in {1..24}; do
+            psql "$DATABASE_URL" -c "SELECT 1" 2>/dev/null && echo "Database ready after $i attempt(s)" && break
+            echo "Attempt $i: not ready, waiting 5s..."
+            sleep 5
           done
+        env:
+          DATABASE_URL: ${{ secrets.NEON_DATABASE_DIRECT_URL }}
+
+      - name: Run database migrations
+        run: pnpm --filter @porus/api exec prisma migrate deploy
         env:
           DATABASE_URL: ${{ secrets.NEON_DATABASE_DIRECT_URL }}
 
