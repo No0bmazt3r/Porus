@@ -33,14 +33,19 @@ jobs:
       - name: Lint API
         run: pnpm --filter @porus/api lint
 
-      - name: Wake up Neon database
+      - name: Wake up Neon and clear stale locks
         run: |
-          echo "Waiting for Neon to wake from auto-suspend..."
+          echo "Waiting for Neon to be ready..."
           for i in {1..24}; do
-            psql "$DATABASE_URL" -c "SELECT 1" 2>/dev/null && echo "Database ready after $i attempt(s)" && break
+            if psql "$DATABASE_URL" -c "SELECT pg_terminate_backend(pid) FROM pg_locks JOIN pg_stat_activity USING(pid) WHERE locktype='advisory' AND pid <> pg_backend_pid();" 2>/dev/null; then
+              echo "Database ready after $i attempt(s)"
+              exit 0
+            fi
             echo "Attempt $i: not ready, waiting 5s..."
             sleep 5
           done
+          echo "ERROR: Database did not become ready in time"
+          exit 1
         env:
           DATABASE_URL: ${{ secrets.NEON_DATABASE_DIRECT_URL }}
 
