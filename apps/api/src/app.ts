@@ -160,7 +160,7 @@ export function createApp() {
     })
   )
   app.use(generalRateLimiter)
-  app.use('/assets', express.static(resolve(process.cwd(), 'public')))
+  app.use(express.static(resolve(process.cwd(), 'public')))
 
   // Existing API modules.
   app.use(healthRouter)
