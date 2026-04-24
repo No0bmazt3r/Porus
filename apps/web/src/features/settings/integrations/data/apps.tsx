@@ -10,7 +10,6 @@ import {
   IconReddit,
   IconBluesky,
   IconMastodon,
-  IconSnapchat,
   IconTumblr,
 } from '@/assets/brand-icons'
 import { type App } from '../types/index'
@@ -91,13 +90,6 @@ export const apps: App[] = [
     logo: <IconMastodon />,
     connected: false,
     desc: 'Connect to the fediverse via Mastodon to publish content and track engagement metrics like boosts, favorites, and follower growth.',
-    category: 'Social Media',
-  },
-  {
-    name: 'Snapchat',
-    logo: <IconSnapchat />,
-    connected: false,
-    desc: 'Use the Snapchat Ads API to programmatically publish story content and retrieve reach, view, and swipe-up analytics.',
     category: 'Social Media',
   },
   {

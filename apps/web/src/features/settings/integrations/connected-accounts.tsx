@@ -8,12 +8,20 @@ import { useInstagramFollowerStats } from './hooks/use-instagram-follower-stats'
 import { useBlueskyConnections } from './hooks/use-bluesky-connections'
 import { useMastodonConnections } from './hooks/use-mastodon-connections'
 import { useRedditConnections } from './hooks/use-reddit-connections'
+import { useTumblrConnections } from './hooks/use-tumblr-connections'
+import { usePinterestConnections } from './hooks/use-pinterest-connections'
+import { useYoutubeConnections } from './hooks/use-youtube-connections'
+import { useFacebookConnections } from './hooks/use-facebook-connections'
 import { useIntegrationsCatalog } from './hooks/use-integrations-catalog'
 import { useAuthStore } from '@/stores/auth-store'
 import { useInstagramConnectionActions } from './use-instagram-connection-actions'
 import { useBlueskyConnectionActions } from './use-bluesky-connection-actions'
 import { useMastodonConnectionActions } from './use-mastodon-connection-actions'
 import { useRedditConnectionActions } from './use-reddit-connection-actions'
+import { useTumblrConnectionActions } from './use-tumblr-connection-actions'
+import { usePinterestConnectionActions } from './use-pinterest-connection-actions'
+import { useYoutubeConnectionActions } from './use-youtube-connection-actions'
+import { useFacebookConnectionActions } from './use-facebook-connection-actions'
 import { cn } from '@/lib/utils'
 import {
   ConnectedAccountsViewToggle,
@@ -25,6 +33,14 @@ import { MastodonConnectionCard } from './mastodon-connection-card'
 import { MastodonConnectionRow } from './mastodon-connection-row'
 import { RedditConnectionCard } from './reddit-connection-card'
 import { RedditConnectionRow } from './reddit-connection-row'
+import { TumblrConnectionCard } from './tumblr-connection-card'
+import { TumblrConnectionRow } from './tumblr-connection-row'
+import { PinterestConnectionCard } from './pinterest-connection-card'
+import { PinterestConnectionRow } from './pinterest-connection-row'
+import { YoutubeConnectionCard } from './youtube-connection-card'
+import { YoutubeConnectionRow } from './youtube-connection-row'
+import { FacebookConnectionCard } from './facebook-connection-card'
+import { FacebookConnectionRow } from './facebook-connection-row'
 import { ConnectedProviderRow } from './connected-provider-row'
 import { InstagramConnectionCard } from './instagram-connection-card'
 import { BlueskyConnectionCard } from './bluesky-connection-card'
@@ -35,6 +51,10 @@ const instagramIconUrl = `${getApiBaseUrl()}/assets/integrations/instagram.svg`
 const blueskyIconUrl = `${getApiBaseUrl()}/assets/integrations/bluesky.svg`
 const mastodonIconUrl = `${getApiBaseUrl()}/assets/integrations/mastodon.svg`
 const redditIconUrl = `${getApiBaseUrl()}/assets/integrations/reddit.svg`
+const tumblrIconUrl = `${getApiBaseUrl()}/assets/integrations/tumblr.svg`
+const pinterestIconUrl = `${getApiBaseUrl()}/assets/integrations/pinterest.svg`
+const youtubeIconUrl = `${getApiBaseUrl()}/assets/integrations/youtube.svg`
+const facebookIconUrl = `${getApiBaseUrl()}/assets/integrations/facebook.svg`
 const VIEW_MODE_STORAGE_KEY = 'settings.integrations.connectedAccountsViewMode'
 const DEFAULT_VIEW_MODE: ConnectedAccountsViewMode = 'grid'
 
@@ -57,6 +77,10 @@ export function ConnectedAccounts() {
   const { connections: blueskyConnections, isLoading: isBlueskyLoading, isFetching: isBlueskyFetching, refetch: refetchBluesky } = useBlueskyConnections()
   const { connections: mastodonConnections, isLoading: isMastodonLoading, isFetching: isMastodonFetching, refetch: refetchMastodon } = useMastodonConnections()
   const { connections: redditConnections, isLoading: isRedditLoading, isFetching: isRedditFetching, refetch: refetchReddit } = useRedditConnections()
+  const { connections: tumblrConnections, isLoading: isTumblrLoading, isFetching: isTumblrFetching, refetch: refetchTumblr } = useTumblrConnections()
+  const { connections: pinterestConnections, isLoading: isPinterestLoading, isFetching: isPinterestFetching, refetch: refetchPinterest } = usePinterestConnections()
+  const { connections: youtubeConnections, isLoading: isYoutubeLoading, isFetching: isYoutubeFetching, refetch: refetchYoutube } = useYoutubeConnections()
+  const { connections: facebookConnections, isLoading: isFacebookLoading, isFetching: isFacebookFetching, refetch: refetchFacebook } = useFacebookConnections()
   const { apps, isLoading: isCatalogLoading } = useIntegrationsCatalog()
   const { auth } = useAuthStore()
   const userId = auth.user?.userId
@@ -88,18 +112,58 @@ export function ConnectedAccounts() {
     makePrimaryConnection: makeRedditPrimaryConnection,
   } = useRedditConnectionActions(refetchReddit)
 
+  const {
+    actingConnectionId: tumblrActingConnectionId,
+    disconnectConnection: disconnectTumblrConnection,
+    makePrimaryConnection: makeTumblrPrimaryConnection,
+  } = useTumblrConnectionActions(refetchTumblr)
+
+  const {
+    actingConnectionId: pinterestActingConnectionId,
+    disconnectConnection: disconnectPinterestConnection,
+    makePrimaryConnection: makePinterestPrimaryConnection,
+  } = usePinterestConnectionActions(refetchPinterest)
+
+  const {
+    actingConnectionId: youtubeActingConnectionId,
+    disconnectConnection: disconnectYoutubeConnection,
+    makePrimaryConnection: makeYoutubePrimaryConnection,
+  } = useYoutubeConnectionActions(refetchYoutube)
+
+  const {
+    actingConnectionId: facebookActingConnectionId,
+    disconnectConnection: disconnectFacebookConnection,
+    makePrimaryConnection: makeFacebookPrimaryConnection,
+  } = useFacebookConnectionActions(refetchFacebook)
+
   const connectedApps = useMemo(() => apps.filter((app) => app.connected), [apps])
   const followerStatsQuery = useInstagramFollowerStats(userId, connections)
 
   const providerApps = useMemo(() => {
     // Exclude providers that have dedicated connection components
-    return connectedApps.filter(
-      (app) => app.slug !== 'instagram' && app.slug !== 'bluesky' && app.slug !== 'mastodon' && app.slug !== 'reddit'
-    )
+    const dedicated = new Set([
+      'instagram',
+      'bluesky',
+      'mastodon',
+      'reddit',
+      'tumblr',
+      'pinterest',
+      'youtube',
+      'facebook',
+    ])
+    return connectedApps.filter((app) => !app.slug || !dedicated.has(app.slug))
   }, [connectedApps])
 
   const hasConnectedAccounts =
-    connections.length > 0 || blueskyConnections.length > 0 || mastodonConnections.length > 0 || redditConnections.length > 0 || providerApps.length > 0
+    connections.length > 0 ||
+    blueskyConnections.length > 0 ||
+    mastodonConnections.length > 0 ||
+    redditConnections.length > 0 ||
+    tumblrConnections.length > 0 ||
+    pinterestConnections.length > 0 ||
+    youtubeConnections.length > 0 ||
+    facebookConnections.length > 0 ||
+    providerApps.length > 0
 
   useEffect(() => {
     try {
@@ -109,7 +173,17 @@ export function ConnectedAccounts() {
     }
   }, [viewMode])
 
-  if (isLoading || isBlueskyLoading || isMastodonLoading || isRedditLoading || isCatalogLoading) {
+  if (
+    isLoading ||
+    isBlueskyLoading ||
+    isMastodonLoading ||
+    isRedditLoading ||
+    isTumblrLoading ||
+    isPinterestLoading ||
+    isYoutubeLoading ||
+    isFacebookLoading ||
+    isCatalogLoading
+  ) {
     return (
       <div className='space-y-3'>
         <Skeleton className='h-16 w-full rounded-lg' />
@@ -139,7 +213,14 @@ export function ConnectedAccounts() {
         <ConnectedAccountsViewToggle viewMode={viewMode} setViewMode={setViewMode} />
 
         <div className='flex items-center gap-2'>
-          {connections.length > 0 || blueskyConnections.length > 0 || mastodonConnections.length > 0 || redditConnections.length > 0 ? (
+          {connections.length > 0 ||
+          blueskyConnections.length > 0 ||
+          mastodonConnections.length > 0 ||
+          redditConnections.length > 0 ||
+          tumblrConnections.length > 0 ||
+          pinterestConnections.length > 0 ||
+          youtubeConnections.length > 0 ||
+          facebookConnections.length > 0 ? (
             <Button
               size='sm'
               variant='outline'
@@ -234,6 +315,54 @@ export function ConnectedAccounts() {
             />
           ))}
 
+          {tumblrConnections.map((connection) => (
+            <TumblrConnectionRow
+              key={connection.id}
+              connection={connection}
+              iconUrl={tumblrIconUrl}
+              isBusy={tumblrActingConnectionId === connection.id}
+              isFetching={isTumblrFetching}
+              onDisconnect={disconnectTumblrConnection}
+              onSetPrimary={makeTumblrPrimaryConnection}
+            />
+          ))}
+
+          {pinterestConnections.map((connection) => (
+            <PinterestConnectionRow
+              key={connection.id}
+              connection={connection}
+              iconUrl={pinterestIconUrl}
+              isBusy={pinterestActingConnectionId === connection.id}
+              isFetching={isPinterestFetching}
+              onDisconnect={disconnectPinterestConnection}
+              onSetPrimary={makePinterestPrimaryConnection}
+            />
+          ))}
+
+          {youtubeConnections.map((connection) => (
+            <YoutubeConnectionRow
+              key={connection.id}
+              connection={connection}
+              iconUrl={youtubeIconUrl}
+              isBusy={youtubeActingConnectionId === connection.id}
+              isFetching={isYoutubeFetching}
+              onDisconnect={disconnectYoutubeConnection}
+              onSetPrimary={makeYoutubePrimaryConnection}
+            />
+          ))}
+
+          {facebookConnections.map((connection) => (
+            <FacebookConnectionRow
+              key={connection.id}
+              connection={connection}
+              iconUrl={facebookIconUrl}
+              isBusy={facebookActingConnectionId === connection.id}
+              isFetching={isFacebookFetching}
+              onDisconnect={disconnectFacebookConnection}
+              onSetPrimary={makeFacebookPrimaryConnection}
+            />
+          ))}
+
           {providerApps.map((app) => (
             <ConnectedProviderRow key={app.slug ?? app.name} app={app} />
           ))}
@@ -294,6 +423,54 @@ export function ConnectedAccounts() {
               isFetching={isRedditFetching}
               onDisconnect={disconnectRedditConnection}
               onSetPrimary={makeRedditPrimaryConnection}
+            />
+          ))}
+
+          {tumblrConnections.map((connection) => (
+            <TumblrConnectionCard
+              key={connection.id}
+              connection={connection}
+              iconUrl={tumblrIconUrl}
+              isBusy={tumblrActingConnectionId === connection.id}
+              isFetching={isTumblrFetching}
+              onDisconnect={disconnectTumblrConnection}
+              onSetPrimary={makeTumblrPrimaryConnection}
+            />
+          ))}
+
+          {pinterestConnections.map((connection) => (
+            <PinterestConnectionCard
+              key={connection.id}
+              connection={connection}
+              iconUrl={pinterestIconUrl}
+              isBusy={pinterestActingConnectionId === connection.id}
+              isFetching={isPinterestFetching}
+              onDisconnect={disconnectPinterestConnection}
+              onSetPrimary={makePinterestPrimaryConnection}
+            />
+          ))}
+
+          {youtubeConnections.map((connection) => (
+            <YoutubeConnectionCard
+              key={connection.id}
+              connection={connection}
+              iconUrl={youtubeIconUrl}
+              isBusy={youtubeActingConnectionId === connection.id}
+              isFetching={isYoutubeFetching}
+              onDisconnect={disconnectYoutubeConnection}
+              onSetPrimary={makeYoutubePrimaryConnection}
+            />
+          ))}
+
+          {facebookConnections.map((connection) => (
+            <FacebookConnectionCard
+              key={connection.id}
+              connection={connection}
+              iconUrl={facebookIconUrl}
+              isBusy={facebookActingConnectionId === connection.id}
+              isFetching={isFacebookFetching}
+              onDisconnect={disconnectFacebookConnection}
+              onSetPrimary={makeFacebookPrimaryConnection}
             />
           ))}
 

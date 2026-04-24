@@ -383,6 +383,340 @@ model RedditInsightSnapshot {
   @@map("reddit_insight_snapshots")
 }
 
+// ============================================================================
+// Tumblr
+// ============================================================================
+
+enum TumblrConnectionStatus {
+  CONNECTED
+  DISCONNECTED
+  TOKEN_EXPIRED
+  REFRESH_FAILED
+}
+
+enum TumblrMediaType {
+  TEXT
+  IMAGE
+  LINK
+  QUOTE
+  VIDEO
+}
+
+enum TumblrPostStatus {
+  DRAFT
+  POSTED
+  FAILED
+}
+
+model TumblrConnection {
+  id                    String                @id @default(uuid())
+  userId                String
+  tumblrUserName        String                // Tumblr primary blog username
+  encryptedToken        String                // access token (encrypted)
+  encryptedRefreshToken String?               // refresh token (encrypted) — present for OAuth2
+  tokenExpiresAt        DateTime?             // nullable for OAuth1-style long-lived tokens
+  blogNames             Json?                 // array of { name, title, primary } for blogs the user owns
+  primaryBlogName       String?               // selected default blog to publish to
+  isPrimary             Boolean               @default(false)
+  status                TumblrConnectionStatus @default(CONNECTED)
+  connectedAt           DateTime              @default(now())
+  updatedAt             DateTime              @updatedAt
+
+  posts            TumblrPost[]
+  insightSnapshots TumblrInsightSnapshot[]
+
+  @@unique([userId, tumblrUserName])
+  @@index([userId, status])
+  @@index([status, tokenExpiresAt])
+  @@map("tumblr_connections")
+}
+
+model TumblrPost {
+  id            String           @id @default(uuid())
+  connectionId  String
+  connection    TumblrConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+  tumblrPostId  String?          // Tumblr's numeric post ID
+  tumblrUrl     String?          // permalink
+  blogName      String           // target blog (required)
+  title         String?          // optional title for text/link posts
+  caption       String?          // body text / caption
+  mediaUrls     Json
+  mediaType     TumblrMediaType
+  tags          Json?            // array of strings
+  status        TumblrPostStatus @default(DRAFT)
+  postedAt      DateTime?
+  errorMessage  String?
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+
+  @@index([connectionId, status])
+  @@map("tumblr_posts")
+}
+
+model TumblrInsightSnapshot {
+  id           String           @id @default(uuid())
+  connectionId String
+  connection   TumblrConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+  mediaId      String?          // tumblrPostId; null for account-level
+  scope        String
+  payload      Json
+  fetchedAt    DateTime         @default(now())
+
+  @@index([connectionId, scope, fetchedAt])
+  @@map("tumblr_insight_snapshots")
+}
+
+// ============================================================================
+// Pinterest
+// ============================================================================
+
+enum PinterestConnectionStatus {
+  CONNECTED
+  DISCONNECTED
+  TOKEN_EXPIRED
+  REFRESH_FAILED
+}
+
+enum PinterestMediaType {
+  IMAGE
+  VIDEO
+}
+
+enum PinterestPostStatus {
+  DRAFT
+  POSTED
+  FAILED
+}
+
+model PinterestConnection {
+  id                    String                    @id @default(uuid())
+  userId                String
+  pinterestUserId       String                    // Pinterest user id (unique account identifier)
+  pinterestUsername     String?
+  encryptedToken        String                    // access token (encrypted, 30d)
+  encryptedRefreshToken String                    // refresh token (encrypted, 1y)
+  tokenExpiresAt        DateTime                  // 30 days from issue
+  followersCount        Int?
+  isPrimary             Boolean                   @default(false)
+  status                PinterestConnectionStatus @default(CONNECTED)
+  connectedAt           DateTime                  @default(now())
+  updatedAt             DateTime                  @updatedAt
+
+  posts            PinterestPost[]
+  insightSnapshots PinterestInsightSnapshot[]
+
+  @@unique([userId, pinterestUserId])
+  @@index([userId, status])
+  @@index([status, tokenExpiresAt])
+  @@map("pinterest_connections")
+}
+
+model PinterestPost {
+  id            String              @id @default(uuid())
+  connectionId  String
+  connection    PinterestConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+  pinId         String?             // Pinterest Pin id
+  pinUrl        String?             // permalink
+  boardId       String              // target board (required)
+  title         String?
+  caption       String?              // pin description
+  mediaUrls     Json
+  mediaType     PinterestMediaType
+  link          String?              // destination URL
+  status        PinterestPostStatus  @default(DRAFT)
+  postedAt      DateTime?
+  errorMessage  String?
+  createdAt     DateTime             @default(now())
+  updatedAt     DateTime             @updatedAt
+
+  @@index([connectionId, status])
+  @@map("pinterest_posts")
+}
+
+model PinterestInsightSnapshot {
+  id           String              @id @default(uuid())
+  connectionId String
+  connection   PinterestConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+  mediaId      String?             // pinId; null for account-level
+  scope        String
+  payload      Json
+  fetchedAt    DateTime            @default(now())
+
+  @@index([connectionId, scope, fetchedAt])
+  @@map("pinterest_insight_snapshots")
+}
+
+// ============================================================================
+// YouTube
+// ============================================================================
+
+enum YoutubeConnectionStatus {
+  CONNECTED
+  DISCONNECTED
+  TOKEN_EXPIRED
+  REFRESH_FAILED
+}
+
+enum YoutubePostStatus {
+  DRAFT
+  UPLOADING
+  POSTED
+  FAILED
+}
+
+model YoutubeConnection {
+  id                    String                  @id @default(uuid())
+  userId                String
+  youtubeChannelId      String                  // channel ID (unique per connection)
+  channelTitle          String?
+  channelHandle         String?                 // @handle
+  encryptedToken        String                  // access token (encrypted, ~1hr)
+  encryptedRefreshToken String                  // refresh token (encrypted, long-lived)
+  tokenExpiresAt        DateTime
+  subscriberCount       Int?
+  viewCount             BigInt?
+  videoCount            Int?
+  isPrimary             Boolean                 @default(false)
+  status                YoutubeConnectionStatus @default(CONNECTED)
+  connectedAt           DateTime                @default(now())
+  updatedAt             DateTime                @updatedAt
+
+  posts            YoutubePost[]
+  insightSnapshots YoutubeInsightSnapshot[]
+
+  @@unique([userId, youtubeChannelId])
+  @@index([userId, status])
+  @@index([status, tokenExpiresAt])
+  @@map("youtube_connections")
+}
+
+model YoutubePost {
+  id            String            @id @default(uuid())
+  connectionId  String
+  connection    YoutubeConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+  videoId       String?           // YouTube video ID
+  videoUrl      String?
+  title         String
+  caption       String?           // description
+  mediaUrls     Json
+  tags          Json?
+  privacyStatus String?           // 'public' | 'unlisted' | 'private'
+  status        YoutubePostStatus @default(DRAFT)
+  postedAt      DateTime?
+  errorMessage  String?
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+
+  @@index([connectionId, status])
+  @@map("youtube_posts")
+}
+
+model YoutubeInsightSnapshot {
+  id           String            @id @default(uuid())
+  connectionId String
+  connection   YoutubeConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+  mediaId      String?           // videoId; null for channel-level
+  scope        String
+  payload      Json
+  fetchedAt    DateTime          @default(now())
+
+  @@index([connectionId, scope, fetchedAt])
+  @@map("youtube_insight_snapshots")
+}
+
+// Daily quota ledger — YouTube Data API caps at 10,000 units/day per project.
+// Upload = ~100 units; other reads are 1–5 units each. Track to pre-empt quota exhaustion.
+model YoutubeQuotaLedger {
+  id           String   @id @default(uuid())
+  dateKey      String   @unique // YYYY-MM-DD in UTC
+  unitsUsed    Int      @default(0)
+  updatedAt    DateTime @updatedAt
+
+  @@map("youtube_quota_ledger")
+}
+
+// ============================================================================
+// Facebook (Pages)
+// ============================================================================
+
+enum FacebookConnectionStatus {
+  CONNECTED
+  DISCONNECTED
+  TOKEN_EXPIRED
+  REFRESH_FAILED
+}
+
+enum FacebookMediaType {
+  TEXT
+  IMAGE
+  VIDEO
+  LINK
+  CAROUSEL
+}
+
+enum FacebookPostStatus {
+  DRAFT
+  POSTED
+  FAILED
+}
+
+model FacebookConnection {
+  id                    String                   @id @default(uuid())
+  userId                String
+  pageId                String                   // Facebook Page id
+  pageName              String?
+  encryptedToken        String                   // Page access token (encrypted, long-lived)
+  encryptedUserToken    String?                  // User access token (used to refresh Page tokens)
+  tokenExpiresAt        DateTime?
+  userTokenExpiresAt    DateTime?
+  followersCount        Int?
+  isPrimary             Boolean                  @default(false)
+  status                FacebookConnectionStatus @default(CONNECTED)
+  connectedAt           DateTime                 @default(now())
+  updatedAt             DateTime                 @updatedAt
+
+  posts            FacebookPost[]
+  insightSnapshots FacebookInsightSnapshot[]
+
+  @@unique([userId, pageId])
+  @@index([userId, status])
+  @@index([status, tokenExpiresAt])
+  @@map("facebook_connections")
+}
+
+model FacebookPost {
+  id            String             @id @default(uuid())
+  connectionId  String
+  connection    FacebookConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+  facebookPostId String?           // Graph API post id
+  facebookUrl   String?
+  caption       String
+  mediaUrls     Json
+  mediaType     FacebookMediaType
+  link          String?
+  status        FacebookPostStatus @default(DRAFT)
+  postedAt      DateTime?
+  errorMessage  String?
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+
+  @@index([connectionId, status])
+  @@map("facebook_posts")
+}
+
+model FacebookInsightSnapshot {
+  id           String             @id @default(uuid())
+  connectionId String
+  connection   FacebookConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+  mediaId      String?            // facebookPostId; null for page-level
+  scope        String
+  payload      Json
+  fetchedAt    DateTime           @default(now())
+
+  @@index([connectionId, scope, fetchedAt])
+  @@map("facebook_insight_snapshots")
+}
+
 model MediaAsset {
   id          String      @id @default(cuid())
   userId      String

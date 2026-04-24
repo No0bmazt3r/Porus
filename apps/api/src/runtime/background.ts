@@ -16,10 +16,18 @@ import { createInstagramBackgroundJobs } from '../modules/instagram/instagram.mo
 import { createBlueskyBackgroundJobs } from '../modules/bluesky/bluesky.module.js'
 import { createMastodonBackgroundJobs } from '../modules/mastodon/mastodon.module.js'
 import { createRedditBackgroundJobs } from '../modules/reddit/reddit.module.js'
+import { createTumblrBackgroundJobs } from '../modules/tumblr/tumblr.module.js'
+import { createPinterestBackgroundJobs } from '../modules/pinterest/pinterest.module.js'
+import { createYoutubeBackgroundJobs } from '../modules/youtube/youtube.module.js'
+import { createFacebookBackgroundJobs } from '../modules/facebook/facebook.module.js'
 import { InstagramPublishStrategy } from '../workers/strategies/instagram.strategy.js'
 import { BlueskyPublishStrategy } from '../workers/strategies/bluesky.strategy.js'
 import { MastodonPublishStrategy } from '../workers/strategies/mastodon.strategy.js'
 import { RedditPublishStrategy } from '../workers/strategies/reddit.strategy.js'
+import { TumblrPublishStrategy } from '../workers/strategies/tumblr.strategy.js'
+import { PinterestPublishStrategy } from '../workers/strategies/pinterest.strategy.js'
+import { YoutubePublishStrategy } from '../workers/strategies/youtube.strategy.js'
+import { FacebookPublishStrategy } from '../workers/strategies/facebook.strategy.js'
 import { PublishStrategyRegistry } from '../workers/strategies/strategy.registry.js'
 import { env } from '../shared/env.js'
 import { prisma } from '../shared/prisma.js'
@@ -40,6 +48,10 @@ export function startCronProcess() {
   strategies.register('bluesky', new BlueskyPublishStrategy())
   strategies.register('mastodon', new MastodonPublishStrategy())
   strategies.register('reddit', new RedditPublishStrategy())
+  strategies.register('tumblr', new TumblrPublishStrategy())
+  strategies.register('pinterest', new PinterestPublishStrategy())
+  strategies.register('youtube', new YoutubePublishStrategy())
+  strategies.register('facebook', new FacebookPublishStrategy())
 
   const scheduledPostProcessor = new ScheduledPostProcessor(
     strategies,
@@ -72,6 +84,10 @@ export function startCronProcess() {
     ...createBlueskyBackgroundJobs(),
     ...createMastodonBackgroundJobs(),
     ...createRedditBackgroundJobs(),
+    ...createTumblrBackgroundJobs(),
+    ...createPinterestBackgroundJobs(),
+    ...createYoutubeBackgroundJobs(),
+    ...createFacebookBackgroundJobs(),
     statusSyncJob,
     quotaCheckJob,
     analyticsRefreshJob,

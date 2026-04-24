@@ -22,6 +22,10 @@ export function toApiPlatform(platform: PlatformName): string {
   if (platform === 'Bluesky') return 'bluesky'
   if (platform === 'Mastodon') return 'mastodon'
   if (platform === 'Reddit') return 'reddit'
+  if (platform === 'Tumblr') return 'tumblr'
+  if (platform === 'Pinterest') return 'pinterest'
+  if (platform === 'YouTube') return 'youtube'
+  if (platform === 'Threads') return 'threads'
   return 'facebook'
 }
 
@@ -29,11 +33,15 @@ export function platformFromSlug(slug: string): PlatformName | null {
   if (slug === 'instagram') return 'Instagram'
   if (slug === 'tiktok') return 'TikTok'
   if (slug === 'linkedin') return 'LinkedIn'
-  if (slug === 'twitter') return 'Twitter'
+  if (slug === 'twitter' || slug === 'x-twitter') return 'Twitter'
   if (slug === 'facebook') return 'Facebook'
   if (slug === 'bluesky') return 'Bluesky'
   if (slug === 'mastodon') return 'Mastodon'
   if (slug === 'reddit') return 'Reddit'
+  if (slug === 'tumblr') return 'Tumblr'
+  if (slug === 'pinterest') return 'Pinterest'
+  if (slug === 'youtube') return 'YouTube'
+  if (slug === 'threads') return 'Threads'
   return null
 }
 
@@ -79,10 +87,14 @@ function normalizePlatform(platform: string): PlatformName {
   if (normalized === 'instagram') return 'Instagram'
   if (normalized === 'tiktok') return 'TikTok'
   if (normalized === 'linkedin') return 'LinkedIn'
-  if (normalized === 'twitter') return 'Twitter'
+  if (normalized === 'twitter' || normalized === 'x-twitter') return 'Twitter'
   if (normalized === 'bluesky') return 'Bluesky'
   if (normalized === 'mastodon') return 'Mastodon'
   if (normalized === 'reddit') return 'Reddit'
+  if (normalized === 'tumblr') return 'Tumblr'
+  if (normalized === 'pinterest') return 'Pinterest'
+  if (normalized === 'youtube') return 'YouTube'
+  if (normalized === 'threads') return 'Threads'
   return 'Facebook'
 }
 

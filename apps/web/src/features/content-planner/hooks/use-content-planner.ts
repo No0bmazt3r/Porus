@@ -16,10 +16,14 @@ function normalizePlatformDisplay(platform: string): ScheduledPost['platform'] {
   if (p === 'instagram') return 'Instagram'
   if (p === 'tiktok') return 'TikTok'
   if (p === 'linkedin') return 'LinkedIn'
-  if (p === 'twitter') return 'Twitter'
+  if (p === 'twitter' || p === 'x-twitter') return 'Twitter'
   if (p === 'bluesky') return 'Bluesky'
   if (p === 'mastodon') return 'Mastodon'
   if (p === 'reddit') return 'Reddit'
+  if (p === 'tumblr') return 'Tumblr'
+  if (p === 'pinterest') return 'Pinterest'
+  if (p === 'youtube') return 'YouTube'
+  if (p === 'threads') return 'Threads'
   return 'Facebook'
 }
 

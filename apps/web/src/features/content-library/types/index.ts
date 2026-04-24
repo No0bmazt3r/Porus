@@ -7,6 +7,10 @@ export type PlatformName =
   | 'Bluesky'
   | 'Mastodon'
   | 'Reddit'
+  | 'Tumblr'
+  | 'Pinterest'
+  | 'YouTube'
+  | 'Threads'
 
 export type LibraryItemStatus = 'Draft' | 'Scheduled' | 'Posted' | 'Failed'
 

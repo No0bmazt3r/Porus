@@ -99,15 +99,6 @@
     "isActive": true
   },
   {
-    "slug": "snapchat",
-    "name": "Snapchat",
-    "description": "Use the Snapchat Ads API to programmatically publish story content and retrieve reach, view, and swipe-up analytics.",
-    "category": "Social Media",
-    "iconKey": "snapchat",
-    "sortOrder": 120,
-    "isActive": true
-  },
-  {
     "slug": "tumblr",
     "name": "Tumblr",
     "description": "Link your Tumblr blog to schedule posts with rich media and track engagement through notes, reblogs, and likes.",

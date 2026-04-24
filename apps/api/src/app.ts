@@ -6,6 +6,10 @@ import { createInstagramModule } from './modules/instagram/instagram.module.js'
 import { createBlueskyModule } from './modules/bluesky/bluesky.module.js'
 import { createMastodonModule } from './modules/mastodon/mastodon.module.js'
 import { createRedditModule } from './modules/reddit/reddit.module.js'
+import { createTumblrModule } from './modules/tumblr/tumblr.module.js'
+import { createPinterestModule } from './modules/pinterest/pinterest.module.js'
+import { createYoutubeModule } from './modules/youtube/youtube.module.js'
+import { createFacebookModule } from './modules/facebook/facebook.module.js'
 import { healthRouter } from './modules/health/health.controller.js'
 import { createMediaRouter } from './modules/media/media.controller.js'
 import { MediaRepository } from './modules/media/media.repository.js'
@@ -42,6 +46,10 @@ import { InstagramPublishStrategy } from './workers/strategies/instagram.strateg
 import { BlueskyPublishStrategy } from './workers/strategies/bluesky.strategy.js'
 import { MastodonPublishStrategy } from './workers/strategies/mastodon.strategy.js'
 import { RedditPublishStrategy } from './workers/strategies/reddit.strategy.js'
+import { TumblrPublishStrategy } from './workers/strategies/tumblr.strategy.js'
+import { PinterestPublishStrategy } from './workers/strategies/pinterest.strategy.js'
+import { YoutubePublishStrategy } from './workers/strategies/youtube.strategy.js'
+import { FacebookPublishStrategy } from './workers/strategies/facebook.strategy.js'
 import { PublishStrategyRegistry } from './workers/strategies/strategy.registry.js'
 import { prisma } from './shared/prisma.js'
 import { createSecurityRouter } from './modules/security/security-routes.js'
@@ -71,6 +79,10 @@ export function createApp() {
   const blueskyModule = createBlueskyModule()
   const mastodonModule = createMastodonModule()
   const redditModule = createRedditModule()
+  const tumblrModule = createTumblrModule()
+  const pinterestModule = createPinterestModule()
+  const youtubeModule = createYoutubeModule()
+  const facebookModule = createFacebookModule()
 
   // Media domain: object storage + media metadata persistence.
   const minioClient = new MinioClient()
@@ -86,6 +98,10 @@ export function createApp() {
   strategies.register('bluesky', new BlueskyPublishStrategy())
   strategies.register('mastodon', new MastodonPublishStrategy())
   strategies.register('reddit', new RedditPublishStrategy())
+  strategies.register('tumblr', new TumblrPublishStrategy())
+  strategies.register('pinterest', new PinterestPublishStrategy())
+  strategies.register('youtube', new YoutubePublishStrategy())
+  strategies.register('facebook', new FacebookPublishStrategy())
 
   const schedulerQueue = new DatabasePublishQueue()
   const analyticsService = new AnalyticsService(prisma, instagramModule.analyticsService)
@@ -170,6 +186,10 @@ export function createApp() {
   app.use(blueskyModule.router)
   app.use(mastodonModule.router)
   app.use(redditModule.router)
+  app.use(tumblrModule.router)
+  app.use(pinterestModule.router)
+  app.use(youtubeModule.router)
+  app.use(facebookModule.router)
 
   // New content pipeline modules.
   app.use('/v1/media', requireAuth, createMediaRouter(mediaService))

@@ -96,6 +96,37 @@ const envSchema = z.object({
   REDDIT_APP_SECRET: z.string().min(1),
   REDDIT_REDIRECT_URI: z.string().url().default('http://localhost:4000/v1/integrations/reddit/callback'),
   REDDIT_USER_AGENT: z.string().min(1).default('web:com.porus:v1.0.0 (by /u/porus_app)'),
+
+  // TODO: CONFIGURE TUMBLR — register an OAuth app at https://www.tumblr.com/oauth/apps
+  // Callback URL: http://localhost:4000/v1/integrations/tumblr/callback
+  TUMBLR_APP_ID: z.string().default(''),
+  TUMBLR_APP_SECRET: z.string().default(''),
+  TUMBLR_REDIRECT_URI: z.string().url().default('http://localhost:4000/v1/integrations/tumblr/callback'),
+
+  // TODO: CONFIGURE PINTEREST — create app at https://developers.pinterest.com
+  // Callback URL: http://localhost:4000/v1/integrations/pinterest/callback
+  // Required scopes: pins:read, pins:write, boards:read, boards:write, user_accounts:read
+  PINTEREST_APP_ID: z.string().default(''),
+  PINTEREST_APP_SECRET: z.string().default(''),
+  PINTEREST_REDIRECT_URI: z.string().url().default('http://localhost:4000/v1/integrations/pinterest/callback'),
+
+  // TODO: CONFIGURE YOUTUBE — create OAuth 2.0 client at https://console.cloud.google.com
+  // Enable the YouTube Data API v3; callback URL registered against the client
+  // Callback URL: http://localhost:4000/v1/integrations/youtube/callback
+  // Required scopes: https://www.googleapis.com/auth/youtube.upload, https://www.googleapis.com/auth/youtube.readonly
+  YOUTUBE_APP_ID: z.string().default(''),
+  YOUTUBE_APP_SECRET: z.string().default(''),
+  YOUTUBE_REDIRECT_URI: z.string().url().default('http://localhost:4000/v1/integrations/youtube/callback'),
+
+  // TODO: CONFIGURE FACEBOOK — create Meta app at https://developers.facebook.com
+  // Add Facebook Login + Pages API products; callback URL registered
+  // Callback URL: http://localhost:4000/v1/integrations/facebook/callback
+  // Required permissions: pages_manage_posts, pages_read_engagement, pages_show_list, read_insights
+  FACEBOOK_APP_ID: z.string().default(''),
+  FACEBOOK_APP_SECRET: z.string().default(''),
+  FACEBOOK_REDIRECT_URI: z.string().url().default('http://localhost:4000/v1/integrations/facebook/callback'),
+  FACEBOOK_GRAPH_API_VERSION: z.string().default('v21.0'),
+  FACEBOOK_GRAPH_API_BASE: z.string().url().default('https://graph.facebook.com/v21.0'),
   IMAGE_GEN_BASE_URL: z.string().url().default('https://router.huggingface.co'),
   IMAGE_GEN_TIMEOUT_MS: z.coerce.number().int().positive().default(120000),
   HF_API_TOKEN: z.string().min(1).optional(),
