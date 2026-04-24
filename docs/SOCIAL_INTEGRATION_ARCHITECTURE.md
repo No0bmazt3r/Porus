@@ -14,6 +14,8 @@ Each social media provider is implemented as a **self-contained module** under `
 
 Instagram is the reference implementation. Every new provider should follow the same structure.
 
+**Currently implemented providers:** `instagram`, `bluesky`, `mastodon`, `reddit`. All four are registered in `apps/api/src/runtime/background.ts` (strategy + background jobs) and exposed in the frontend integrations settings page.
+
 ---
 
 ## Directory Structure (Reference: Instagram)
@@ -77,8 +79,12 @@ apps/api/src/modules/instagram/
 ├── instagram.types.ts                         # Zod schemas + TypeScript types
 ├── instagram.error.ts                         # Error parsing/normalization
 ├── instagram-api.constants.ts                 # Base URLs, API version constants
-└── instagram-access.ts                        # Helper: resolves connection + decrypts token
+├── instagram-access.ts                        # Helper: resolves connection + decrypts token
+├── instagram-insights-helpers.ts              # Shared transforms for insights payloads
+└── instagram-oauth-debug.store.ts             # Dev-only OAuth debug trace buffer
 ```
+
+> Provider-specific media types are allowed: e.g. Reddit ships an extra `reddit-link-post.service.ts` for link submissions — a media type unique to Reddit. Add similar files for your provider if it supports post types outside the image/video/carousel set.
 
 ---
 
@@ -564,16 +570,33 @@ When adding a new provider, these files outside the integrations settings page m
 | `components/performance-chart.tsx` | Check if it references `AnalyticsPlatform` — update if needed |
 
 ```typescript
-// analytics.api.ts
-export type AnalyticsPlatform = 'all' | 'instagram' | 'bluesky' // ← add here
+// analytics.api.ts — current live union
+export type AnalyticsPlatform =
+  | 'all'
+  | 'instagram'
+  | 'tiktok'
+  | 'linkedin'
+  | 'twitter'
+  | 'facebook'
+  | 'youtube'
+  | 'bluesky'
+  | 'mastodon'
+  | 'reddit'
+  // ← add new provider slug here
 
 // top-posts.tsx
 const PLATFORM_LABELS: Record<AnalyticsPlatform, string> = {
-  bluesky: 'Bluesky',  // ← add here
+  bluesky: 'Bluesky',
+  mastodon: 'Mastodon',
+  reddit: 'Reddit',
+  // ← add new provider label here
 }
 
 function normalizePlatformSlug(value: string): AnalyticsPlatform | null {
-  if (normalized === 'bluesky') return 'bluesky'  // ← add here
+  if (normalized === 'bluesky') return 'bluesky'
+  if (normalized === 'mastodon') return 'mastodon'
+  if (normalized === 'reddit') return 'reddit'
+  // ← add new provider slug here
 }
 ```
 
@@ -585,15 +608,30 @@ function normalizePlatformSlug(value: string): AnalyticsPlatform | null {
 | `hooks/content-library.helpers.ts` | Add to `toApiPlatform()`, `platformFromSlug()`, `normalizePlatform()` |
 
 ```typescript
-// types/index.ts
-export type PlatformName = 'Instagram' | 'Bluesky' // ← add here
+// types/index.ts — current live union
+export type PlatformName =
+  | 'Instagram'
+  | 'TikTok'
+  | 'LinkedIn'
+  | 'Twitter'
+  | 'Facebook'
+  | 'Bluesky'
+  | 'Mastodon'
+  | 'Reddit'
+  // ← add new provider display name here
 
 // content-library.helpers.ts
 export function platformFromSlug(slug: string): PlatformName | null {
-  if (slug === 'bluesky') return 'Bluesky'  // ← add to platformFromSlug
+  if (slug === 'bluesky') return 'Bluesky'
+  if (slug === 'mastodon') return 'Mastodon'
+  if (slug === 'reddit') return 'Reddit'
+  // ← add new provider slug here
 }
 export function toApiPlatform(platform: PlatformName): string {
-  if (platform === 'Bluesky') return 'bluesky'  // ← add to toApiPlatform
+  if (platform === 'Bluesky') return 'bluesky'
+  if (platform === 'Mastodon') return 'mastodon'
+  if (platform === 'Reddit') return 'reddit'
+  // ← add new provider here
 }
 // also add to normalizePlatform() (private)
 ```
@@ -712,8 +750,12 @@ And add `hasYourProviderConnection(userId)` to `IntegrationRepository`.
 `app-list.tsx` controls which providers show "Connect" vs "Coming soon":
 
 ```typescript
-const isConnectAvailable = app.slug === 'instagram' || app.slug === 'bluesky'
-//                                                      ↑ add new provider slug here
+const isConnectAvailable =
+  app.slug === 'instagram' ||
+  app.slug === 'bluesky' ||
+  app.slug === 'mastodon' ||
+  app.slug === 'reddit'
+//  ↑ add new provider slug here
 ```
 
 ### Two Connect Flow Patterns

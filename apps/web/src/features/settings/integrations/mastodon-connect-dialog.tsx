@@ -46,9 +46,20 @@ export function MastodonConnectDialog({
         <DialogHeader>
           <DialogTitle>Connect Mastodon</DialogTitle>
           <DialogDescription>
-            Enter your Mastodon instance URL to continue. For example,{' '}
-            <span className='font-medium'>mastodon.social</span> or{' '}
-            <span className='font-medium'>fosstodon.org</span>.
+            Enter your Mastodon instance — the server your account lives on. If your handle is{' '}
+            <span className='font-medium'>@you@mastodon.social</span>, your instance is{' '}
+            <span className='font-medium'>mastodon.social</span>. You can also find it in the URL
+            bar when you're logged in, or in your app's server settings. Don't have an account
+            yet?{' '}
+            <a
+              href='https://joinmastodon.org/servers'
+              target='_blank'
+              rel='noreferrer noopener'
+              className='font-medium underline underline-offset-2 hover:text-foreground'
+            >
+              Pick a server
+            </a>
+            .
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit}>
