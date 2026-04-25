@@ -18,6 +18,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Guard against nested pnpm lockfiles
+        working-directory: .
+        run: |
+          nested=$(find apps packages -name pnpm-lock.yaml -not -path '*/node_modules/*' 2>/dev/null || true)
+          if [ -n "$nested" ]; then
+            echo "ERROR: nested pnpm-lock.yaml found — workspace must use a single root lockfile:"
+            echo "$nested"
+            exit 1
+          fi
+
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
 

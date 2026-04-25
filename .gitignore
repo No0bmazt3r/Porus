@@ -96,3 +96,7 @@ ehthumbs.db
 .yarnrc
 .yarn-integrity
 .DS_Store
+
+# Database dumps (never commit)
+*.dump
+*.sql.gz

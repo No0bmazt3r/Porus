@@ -26,10 +26,17 @@ function resolveBearerToken(req: Request): string | null {
   return token.length > 0 ? token : null
 }
 
-function resolvePlan(req: Request): AuthUser['plan'] {
-  const rawPlan = req.header('x-user-plan')?.toLowerCase()
-  if (rawPlan === 'pro' || rawPlan === 'enterprise') {
-    return rawPlan
+// Plan must come from a trusted source (Clerk JWT publicMetadata via a JWT
+// template, or a server-side DB lookup). Reading it from a request header
+// would let any client spoof entitlement. Until the trusted source is wired,
+// every request defaults to 'free'.
+function resolvePlan(payload: { publicMetadata?: unknown }): AuthUser['plan'] {
+  const meta = payload.publicMetadata
+  if (meta && typeof meta === 'object' && 'plan' in meta) {
+    const claim = (meta as { plan?: unknown }).plan
+    if (claim === 'pro' || claim === 'enterprise') {
+      return claim
+    }
   }
 
   return 'free'
@@ -67,7 +74,7 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
     ;(req as ClerkAuthedRequest).auth = authContext
     res.locals.user = {
       id: payload.sub,
-      plan: resolvePlan(req),
+      plan: resolvePlan(payload as { publicMetadata?: unknown }),
     } satisfies AuthUser
 
     next()
