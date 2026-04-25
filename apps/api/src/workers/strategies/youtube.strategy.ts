@@ -1,14 +1,8 @@
 import type { IPublishStrategy, PublishContext } from '../../interfaces/publish.interfaces.js'
-import { YoutubeClient } from '../../modules/youtube/youtube.client.js'
-import { YoutubeRepository } from '../../modules/youtube/youtube.repository.js'
-import { YoutubeService } from '../../modules/youtube/youtube.service.js'
+import type { YoutubeService } from '../../modules/youtube/youtube.service.js'
 
 export class YoutubePublishStrategy implements IPublishStrategy {
-  private readonly service: YoutubeService
-
-  constructor() {
-    this.service = new YoutubeService(new YoutubeRepository(), new YoutubeClient())
-  }
+  constructor(private readonly service: YoutubeService) {}
 
   async publish(context: PublishContext): Promise<string> {
     if (!context.mimeType.startsWith('video/')) {

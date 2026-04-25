@@ -1,14 +1,8 @@
 import type { IPublishStrategy, PublishContext } from '../../interfaces/publish.interfaces.js'
-import { RedditClient } from '../../modules/reddit/reddit.client.js'
-import { RedditRepository } from '../../modules/reddit/reddit.repository.js'
-import { RedditService } from '../../modules/reddit/reddit.service.js'
+import type { RedditService } from '../../modules/reddit/reddit.service.js'
 
 export class RedditPublishStrategy implements IPublishStrategy {
-  private readonly service: RedditService
-
-  constructor() {
-    this.service = new RedditService(new RedditRepository(), new RedditClient())
-  }
+  constructor(private readonly service: RedditService) {}
 
   async publish(context: PublishContext): Promise<string> {
     // Reddit requires a subreddit and title — use platform-specific metadata if available

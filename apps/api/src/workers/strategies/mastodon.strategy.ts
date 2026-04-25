@@ -1,14 +1,8 @@
 import type { IPublishStrategy, PublishContext } from '../../interfaces/publish.interfaces.js'
-import { MastodonClient } from '../../modules/mastodon/mastodon.client.js'
-import { MastodonRepository } from '../../modules/mastodon/mastodon.repository.js'
-import { MastodonService } from '../../modules/mastodon/mastodon.service.js'
+import type { MastodonService } from '../../modules/mastodon/mastodon.service.js'
 
 export class MastodonPublishStrategy implements IPublishStrategy {
-  private readonly service: MastodonService
-
-  constructor() {
-    this.service = new MastodonService(new MastodonRepository(), new MastodonClient())
-  }
+  constructor(private readonly service: MastodonService) {}
 
   async publish(context: PublishContext): Promise<string> {
     const isImage = context.mimeType.startsWith('image/')

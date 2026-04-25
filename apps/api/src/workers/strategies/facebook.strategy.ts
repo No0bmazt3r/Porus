@@ -1,14 +1,8 @@
 import type { IPublishStrategy, PublishContext } from '../../interfaces/publish.interfaces.js'
-import { FacebookClient } from '../../modules/facebook/facebook.client.js'
-import { FacebookRepository } from '../../modules/facebook/facebook.repository.js'
-import { FacebookService } from '../../modules/facebook/facebook.service.js'
+import type { FacebookService } from '../../modules/facebook/facebook.service.js'
 
 export class FacebookPublishStrategy implements IPublishStrategy {
-  private readonly service: FacebookService
-
-  constructor() {
-    this.service = new FacebookService(new FacebookRepository(), new FacebookClient())
-  }
+  constructor(private readonly service: FacebookService) {}
 
   async publish(context: PublishContext): Promise<string> {
     const isImage = context.mimeType.startsWith('image/')

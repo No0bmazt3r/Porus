@@ -1,14 +1,8 @@
 import type { IPublishStrategy, PublishContext } from '../../interfaces/publish.interfaces.js'
-import { BlueskyClient } from '../../modules/bluesky/bluesky.client.js'
-import { BlueskyRepository } from '../../modules/bluesky/bluesky.repository.js'
-import { BlueskyService } from '../../modules/bluesky/bluesky.service.js'
+import type { BlueskyService } from '../../modules/bluesky/bluesky.service.js'
 
 export class BlueskyPublishStrategy implements IPublishStrategy {
-  private readonly service: BlueskyService
-
-  constructor() {
-    this.service = new BlueskyService(new BlueskyRepository(), new BlueskyClient())
-  }
+  constructor(private readonly service: BlueskyService) {}
 
   async publish(context: PublishContext): Promise<string> {
     const isImage = context.mimeType.startsWith('image/')

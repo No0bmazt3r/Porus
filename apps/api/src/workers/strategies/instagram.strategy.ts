@@ -1,14 +1,8 @@
 import type { IPublishStrategy, PublishContext } from '../../interfaces/publish.interfaces.js'
-import { InstagramClient } from '../../modules/instagram/instagram.client.js'
-import { InstagramRepository } from '../../modules/instagram/instagram.repository.js'
-import { InstagramService } from '../../modules/instagram/instagram.service.js'
+import type { InstagramService } from '../../modules/instagram/instagram.service.js'
 
 export class InstagramPublishStrategy implements IPublishStrategy {
-  private readonly service: InstagramService
-
-  constructor() {
-    this.service = new InstagramService(new InstagramRepository(), new InstagramClient())
-  }
+  constructor(private readonly service: InstagramService) {}
 
   async publish(context: PublishContext): Promise<string> {
     if (context.mediaUrls && context.mediaUrls.length > 1) {

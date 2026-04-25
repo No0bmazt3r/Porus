@@ -1,26 +1,21 @@
 import { createMastodonRouter } from './mastodon.controller.js'
-import { MastodonAnalyticsService } from './mastodon-analytics.service.js'
-import { MastodonClient } from './mastodon.client.js'
-import { MastodonRepository } from './mastodon.repository.js'
-import { MastodonService } from './mastodon.service.js'
-import { MastodonTokenRefreshService } from './mastodon-token-refresh.service.js'
+import type { MastodonAnalyticsService } from './mastodon-analytics.service.js'
+import type { MastodonService } from './mastodon.service.js'
+import type { MastodonTokenRefreshService } from './mastodon-token-refresh.service.js'
 import { scheduleMastodonTokenRefreshJob } from './mastodon-token-refresh.job.js'
 
-export function createMastodonModule() {
-  const repository = new MastodonRepository()
-  const client = new MastodonClient()
-  const service = new MastodonService(repository, client)
-  const analyticsService = new MastodonAnalyticsService(repository, client)
-
+export function createMastodonModule(deps: {
+  service: MastodonService
+  analyticsService: MastodonAnalyticsService
+}) {
   return {
-    router: createMastodonRouter(service),
-    analyticsService,
+    router: createMastodonRouter(deps.service),
+    analyticsService: deps.analyticsService,
   }
 }
 
-export function createMastodonBackgroundJobs() {
-  const repository = new MastodonRepository()
-  const tokenRefreshService = new MastodonTokenRefreshService(repository)
-
-  return [scheduleMastodonTokenRefreshJob(tokenRefreshService)]
+export function createMastodonBackgroundJobs(deps: {
+  tokenRefreshService: MastodonTokenRefreshService
+}) {
+  return [scheduleMastodonTokenRefreshJob(deps.tokenRefreshService)]
 }

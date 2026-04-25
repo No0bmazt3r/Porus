@@ -1,16 +1,12 @@
 import type { IPublishStrategy, PublishContext } from '../../interfaces/publish.interfaces.js'
-import { TumblrClient } from '../../modules/tumblr/tumblr.client.js'
-import { TumblrRepository } from '../../modules/tumblr/tumblr.repository.js'
-import { TumblrService } from '../../modules/tumblr/tumblr.service.js'
+import type { TumblrRepository } from '../../modules/tumblr/tumblr.repository.js'
+import type { TumblrService } from '../../modules/tumblr/tumblr.service.js'
 
 export class TumblrPublishStrategy implements IPublishStrategy {
-  private readonly service: TumblrService
-  private readonly repository: TumblrRepository
-
-  constructor() {
-    this.repository = new TumblrRepository()
-    this.service = new TumblrService(this.repository, new TumblrClient())
-  }
+  constructor(
+    private readonly service: TumblrService,
+    private readonly repository: TumblrRepository
+  ) {}
 
   async publish(context: PublishContext): Promise<string> {
     const primary = await this.repository.getPrimaryConnection(context.userId)

@@ -7,14 +7,26 @@ Full plan and rationale: `/home/sharvin/.claude/plans/alright-so-scan-this-starr
 
 ## Phase 0 — Stop the bleeding (this week)
 
-- [ ] Rotate exposed secrets: DB creds, `INSTAGRAM_APP_SECRET`, `TOKEN_ENCRYPTION_KEY`, `MINIO_ACCESS_KEY` / `MINIO_SECRET_KEY`
-- [ ] Update Railway + Vercel env vars with rotated values
-- [ ] Decide explicitly: rotate `TOKEN_ENCRYPTION_KEY` now (only safe with no real connections) OR defer to Phase 5 with key-id rotation
-- [ ] Remove `porus_backup.dump` from working tree AND git history; add `*.dump` to `.gitignore`
-- [ ] Delete `apps/web/pnpm-lock.yaml`; reinstall from root; commit single lockfile
-- [ ] Add CI guard that fails on any nested `pnpm-lock.yaml`
-- [ ] Replace `x-user-plan` header read in `apps/api/src/middleware/auth.ts:29-36` with Clerk JWT public-metadata claim or DB lookup; default to lowest plan
-- [ ] Add `.env.example` for `apps/api/` and `apps/web/` derived from `apps/api/src/shared/env.ts`
+Rotate (still pending — even with no users, these protect the app itself, not just user data):
+- [ ] `DATABASE_URL` — reset Neon role password, update Railway
+- [ ] `INSTAGRAM_APP_SECRET` — reset in Meta App Dashboard, update Railway
+- [ ] `MINIO_ACCESS_KEY` / `MINIO_SECRET_KEY` — re-issue R2/MinIO tokens, update Railway
+- [ ] `CLERK_SECRET_KEY` + `CLERK_WEBHOOK_SECRET` — roll in Clerk dashboard, update Railway
+- [ ] After both deploys are green with new keys, revoke the old credentials in each provider
+
+Deferred:
+- [x] `TOKEN_ENCRYPTION_KEY` rotation — **deferred to Phase 5**. No real connected accounts exist, so nothing is encrypted with the current key. Rotate it as part of Phase 5's multi-key implementation so future rotations don't break existing connections.
+
+Done:
+- [x] Replace `x-user-plan` header read in `apps/api/src/middleware/auth.ts` with Clerk JWT publicMetadata claim; default to `'free'`
+- [x] Add `*.dump` and `*.sql.gz` to `.gitignore`
+- [x] `git rm --cached porus_backup.dump` (history rewrite skipped — file was 0 bytes, not worth the disruption)
+- [x] Delete `apps/web/pnpm-lock.yaml`; single root lockfile only
+- [x] Add lockfile-drift guard step to both deploy workflows
+- [x] `.env.example` for `apps/api` covers all keys in `shared/env.ts` (added `AI_SUGGESTIONS_*`); `apps/web` covers all `VITE_*` vars used in src
+
+Verify:
+- [ ] Trigger both GitHub workflows; confirm "Guard against nested pnpm lockfiles" step passes and deploys go green
 
 ## Phase 1 — Foundations (weeks 1-2)
 
