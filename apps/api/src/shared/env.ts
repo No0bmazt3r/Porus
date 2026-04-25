@@ -70,14 +70,10 @@ const envSchema = z.object({
   TOKEN_ENCRYPTION_KEY: z.string().regex(/^[a-fA-F0-9]{64}$/),
   INSTAGRAM_GRAPH_API_VERSION: z.string().default('v25.0'),
   INSTAGRAM_GRAPH_API_BASE: z.string().url().default('https://graph.facebook.com/v25.0'),
-  GEMINI_API_KEY: z.string().min(1).optional(),
-  GEMINI_MODEL: z.string().min(1).default('gemini-2.0-flash'),
   GEMINI_INSIGHTS_API_KEY: z.string().min(1).optional(),
   GEMINI_INSIGHTS_MODEL: z.string().min(1).default('gemini-2.0-flash'),
   AI_INSIGHTS_FREE_TTL_MINUTES: z.coerce.number().int().min(0).default(0),
   AI_INSIGHTS_PAID_UPDATE_HOURS: z.coerce.number().int().min(1).default(1),
-  AI_SUGGESTIONS_API_KEY: z.string().min(1).optional(),
-  AI_SUGGESTIONS_API_URL: z.string().url().optional(),
   ANALYTICS_REFRESH_HOURS: z.coerce.number().int().min(1).max(24).default(6),
   ANALYTICS_SNAPSHOT_TTL_HOURS: z.coerce.number().int().min(1).max(24).default(6),
   ANALYTICS_ENGAGEMENT_FALLBACK_PERCENT: z.coerce.number().min(0).max(100).default(1),
@@ -127,9 +123,6 @@ const envSchema = z.object({
   FACEBOOK_REDIRECT_URI: z.string().url().default('http://localhost:4000/v1/integrations/facebook/callback'),
   FACEBOOK_GRAPH_API_VERSION: z.string().default('v21.0'),
   FACEBOOK_GRAPH_API_BASE: z.string().url().default('https://graph.facebook.com/v21.0'),
-  IMAGE_GEN_BASE_URL: z.string().url().default('https://router.huggingface.co'),
-  IMAGE_GEN_TIMEOUT_MS: z.coerce.number().int().positive().default(120000),
-  HF_API_TOKEN: z.string().min(1).optional(),
 })
 
 const parsed = envSchema.safeParse(process.env)

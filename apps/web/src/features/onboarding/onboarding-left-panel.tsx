@@ -1,10 +1,10 @@
-import { BarChart2, CalendarDays, Brain } from 'lucide-react'
+import { BarChart2, CalendarDays, Plug } from 'lucide-react'
 import { Logo } from '@/assets/logo'
 import dashboardDark from '../auth/sign-in/assets/dashboard-dark.png'
 import dashboardLight from '../auth/sign-in/assets/dashboard-light.png'
 
 const FEATURES = [
-  { icon: Brain, label: 'AI consultant trained on your brand' },
+  { icon: Plug, label: 'Connect Instagram, YouTube, Reddit and more' },
   { icon: CalendarDays, label: 'Smart scheduling for every platform' },
   { icon: BarChart2, label: 'Analytics and content insights' },
 ]
@@ -41,10 +41,10 @@ export function OnboardingLeftPanel() {
             Welcome aboard
           </p>
           <h2 className='mt-4 text-5xl font-bold leading-tight text-white'>
-            Your AI-powered<br />brand strategist
+            Plan once.<br />Post everywhere.
           </h2>
           <p className='mt-5 max-w-sm text-base leading-relaxed text-zinc-400'>
-            Tell us about your business and our AI will personalise every insight, caption, and strategy for you.
+            Connect your accounts, schedule your content, and watch the analytics roll in — all from one workspace.
           </p>
           <div className='mt-10 space-y-4'>
             {FEATURES.map(({ icon: Icon, label }) => (

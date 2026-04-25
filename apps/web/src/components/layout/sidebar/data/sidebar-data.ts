@@ -34,13 +34,9 @@ import {
   PaletteIcon,
 } from 'lucide-react'
 import { AccountSettingsIcon } from '@/assets/ai-icons/account-settings-icon'
-import { AIConsultantIcon } from '@/assets/ai-icons/ai-consultant-icon'
-import { AIStudioIcon } from '@/assets/ai-icons/ai-studio-icon'
 import { BillingIcon } from '@/assets/ai-icons/billing-icon'
 import { ContentLibraryIcon } from '@/assets/ai-icons/content-library-icon'
 import { ContentPlannerIcon } from '@/assets/ai-icons/content-planner-icon'
-import { ImageGeneratorIcon } from '@/assets/ai-icons/image-generator-icon'
-import { VideoGeneratorIcon } from '@/assets/ai-icons/video-generator-icon'
 import { Logo } from '@/assets/logo'
 import { type SidebarData } from '../types'
 
@@ -80,28 +76,6 @@ export const sidebarData: SidebarData = {
           title: 'Dashboard',
           url: '/',
           icon: LayoutDashboard,
-        },
-        // Dropdown menu with sub-items
-        {
-          title: 'Porus Nexus',
-          icon: AIStudioIcon,
-          items: [
-            {
-              title: 'Porus Pulse',
-              url: '/ai-consultant',
-              icon: AIConsultantIcon,
-            },
-            {
-              title: 'Porus Canvas',
-              url: '/image-generator',
-              icon: ImageGeneratorIcon,
-            },
-            {
-              title: 'Porus Motion',
-              url: '/video-generator',
-              icon: VideoGeneratorIcon,
-            },
-          ],
         },
         {
           title: 'Content Planner',

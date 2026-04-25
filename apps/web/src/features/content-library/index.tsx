@@ -31,10 +31,8 @@ export function ContentLibrary() {
     toggleSelect,
     prepareUpload,
     submitUploadWithMetadata,
-    generateCaptionForPendingFile,
     deleteSelected,
     isUploading,
-    isGeneratingCaption,
     isDeleting,
     isLoading,
     filtered,
@@ -133,11 +131,8 @@ export function ContentLibrary() {
         }
         defaultCaption=''
         onConfirm={submitUploadWithMetadata}
-        onGenerateCaption={generateCaptionForPendingFile}
-        captionSourceFile={pendingFiles[0] ?? null}
         platformOptions={connectedPlatformOptions}
         isSubmitting={isUploading}
-        isGeneratingCaption={isGeneratingCaption}
       />
     </>
   )

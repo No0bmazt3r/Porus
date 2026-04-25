@@ -18,8 +18,6 @@ model User {
   isOnboarded     Boolean  @default(false)
   companyName     String?
   companyLogoKey  String?
-  companyBrief    String?
-  companyBriefKey String?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -798,53 +796,6 @@ model AnalyticsInsightSnapshot {
   @@map("analytics_insight_snapshots")
 }
 
-model GeneratedImage {
-  id          String   @id @default(cuid())
-  userId      String
-  prompt      String
-  provider    String
-  model       String
-  style       String?
-  ratio       String
-  quality     String
-  width       Int
-  height      Int
-  storageKey  String   @unique
-  creditsUsed Int
-  isFavorited Boolean  @default(false)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-
-  @@index([userId, createdAt(sort: Desc)])
-  @@map("generated_images")
-}
-
-model UserCredits {
-  id          String   @id @default(cuid())
-  userId      String   @unique
-  balance     Int      @default(0)
-  totalEarned Int      @default(0)
-  totalSpent  Int      @default(0)
-  lastResetAt DateTime @default(now())
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-
-  @@map("user_credits")
-}
-
-model GenerationPromptHistory {
-  id        String   @id @default(cuid())
-  userId    String
-  prompt    String
-  provider  String
-  model     String
-  status    String
-  createdAt DateTime @default(now())
-
-  @@index([userId, createdAt(sort: Desc)])
-  @@map("generation_prompt_history")
-}
-
 enum NotificationType {
   POST_PUBLISHED
   POST_FAILED
@@ -867,26 +818,3 @@ model Notification {
   @@map("notifications")
 }
 
-model Chat {
-  id        String        @id @default(cuid())
-  userId    String
-  title     String
-  createdAt DateTime      @default(now())
-  updatedAt DateTime      @updatedAt
-  messages  ChatMessage[]
-
-  @@index([userId])
-  @@map("chats")
-}
-
-model ChatMessage {
-  id        String   @id @default(cuid())
-  chatId    String
-  chat      Chat     @relation(fields: [chatId], references: [id], onDelete: Cascade)
-  role      String   // 'user' or 'assistant'
-  content   String
-  createdAt DateTime @default(now())
-
-  @@index([chatId])
-  @@map("chat_messages")
-}

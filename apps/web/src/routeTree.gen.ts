@@ -11,13 +11,10 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
-import { Route as AuthenticatedVideoGeneratorRouteImport } from './routes/_authenticated/video-generator'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
 import { Route as AuthenticatedNotificationsRouteImport } from './routes/_authenticated/notifications'
-import { Route as AuthenticatedImageGeneratorRouteImport } from './routes/_authenticated/image-generator'
 import { Route as AuthenticatedContentPlannerRouteImport } from './routes/_authenticated/content-planner'
 import { Route as AuthenticatedContentLibraryRouteImport } from './routes/_authenticated/content-library'
-import { Route as AuthenticatedAiConsultantRouteImport } from './routes/_authenticated/ai-consultant'
 import { Route as errors503RouteImport } from './routes/(errors)/503'
 import { Route as errors500RouteImport } from './routes/(errors)/500'
 import { Route as errors404RouteImport } from './routes/(errors)/404'
@@ -49,12 +46,6 @@ const AuthenticatedIndexRoute = AuthenticatedIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedVideoGeneratorRoute =
-  AuthenticatedVideoGeneratorRouteImport.update({
-    id: '/video-generator',
-    path: '/video-generator',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
 const AuthenticatedOnboardingRoute = AuthenticatedOnboardingRouteImport.update({
   id: '/onboarding',
   path: '/onboarding',
@@ -64,12 +55,6 @@ const AuthenticatedNotificationsRoute =
   AuthenticatedNotificationsRouteImport.update({
     id: '/notifications',
     path: '/notifications',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedImageGeneratorRoute =
-  AuthenticatedImageGeneratorRouteImport.update({
-    id: '/image-generator',
-    path: '/image-generator',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedContentPlannerRoute =
@@ -82,12 +67,6 @@ const AuthenticatedContentLibraryRoute =
   AuthenticatedContentLibraryRouteImport.update({
     id: '/content-library',
     path: '/content-library',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedAiConsultantRoute =
-  AuthenticatedAiConsultantRouteImport.update({
-    id: '/ai-consultant',
-    path: '/ai-consultant',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const errors503Route = errors503RouteImport.update({
@@ -218,13 +197,10 @@ export interface FileRoutesByFullPath {
   '/404': typeof errors404Route
   '/500': typeof errors500Route
   '/503': typeof errors503Route
-  '/ai-consultant': typeof AuthenticatedAiConsultantRoute
   '/content-library': typeof AuthenticatedContentLibraryRoute
   '/content-planner': typeof AuthenticatedContentPlannerRoute
-  '/image-generator': typeof AuthenticatedImageGeneratorRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
-  '/video-generator': typeof AuthenticatedVideoGeneratorRoute
   '/sign-in/$': typeof authSignInSplatRoute
   '/sign-up/$': typeof authSignUpSplatRoute
   '/errors/$error': typeof AuthenticatedErrorsErrorRoute
@@ -247,13 +223,10 @@ export interface FileRoutesByTo {
   '/404': typeof errors404Route
   '/500': typeof errors500Route
   '/503': typeof errors503Route
-  '/ai-consultant': typeof AuthenticatedAiConsultantRoute
   '/content-library': typeof AuthenticatedContentLibraryRoute
   '/content-planner': typeof AuthenticatedContentPlannerRoute
-  '/image-generator': typeof AuthenticatedImageGeneratorRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
-  '/video-generator': typeof AuthenticatedVideoGeneratorRoute
   '/': typeof AuthenticatedIndexRoute
   '/sign-in/$': typeof authSignInSplatRoute
   '/sign-up/$': typeof authSignUpSplatRoute
@@ -280,13 +253,10 @@ export interface FileRoutesById {
   '/(errors)/404': typeof errors404Route
   '/(errors)/500': typeof errors500Route
   '/(errors)/503': typeof errors503Route
-  '/_authenticated/ai-consultant': typeof AuthenticatedAiConsultantRoute
   '/_authenticated/content-library': typeof AuthenticatedContentLibraryRoute
   '/_authenticated/content-planner': typeof AuthenticatedContentPlannerRoute
-  '/_authenticated/image-generator': typeof AuthenticatedImageGeneratorRoute
   '/_authenticated/notifications': typeof AuthenticatedNotificationsRoute
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
-  '/_authenticated/video-generator': typeof AuthenticatedVideoGeneratorRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
   '/(auth)/sign-in/$': typeof authSignInSplatRoute
   '/(auth)/sign-up/$': typeof authSignUpSplatRoute
@@ -314,13 +284,10 @@ export interface FileRouteTypes {
     | '/404'
     | '/500'
     | '/503'
-    | '/ai-consultant'
     | '/content-library'
     | '/content-planner'
-    | '/image-generator'
     | '/notifications'
     | '/onboarding'
-    | '/video-generator'
     | '/sign-in/$'
     | '/sign-up/$'
     | '/errors/$error'
@@ -343,13 +310,10 @@ export interface FileRouteTypes {
     | '/404'
     | '/500'
     | '/503'
-    | '/ai-consultant'
     | '/content-library'
     | '/content-planner'
-    | '/image-generator'
     | '/notifications'
     | '/onboarding'
-    | '/video-generator'
     | '/'
     | '/sign-in/$'
     | '/sign-up/$'
@@ -375,13 +339,10 @@ export interface FileRouteTypes {
     | '/(errors)/404'
     | '/(errors)/500'
     | '/(errors)/503'
-    | '/_authenticated/ai-consultant'
     | '/_authenticated/content-library'
     | '/_authenticated/content-planner'
-    | '/_authenticated/image-generator'
     | '/_authenticated/notifications'
     | '/_authenticated/onboarding'
-    | '/_authenticated/video-generator'
     | '/_authenticated/'
     | '/(auth)/sign-in/$'
     | '/(auth)/sign-up/$'
@@ -425,13 +386,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/video-generator': {
-      id: '/_authenticated/video-generator'
-      path: '/video-generator'
-      fullPath: '/video-generator'
-      preLoaderRoute: typeof AuthenticatedVideoGeneratorRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
     '/_authenticated/onboarding': {
       id: '/_authenticated/onboarding'
       path: '/onboarding'
@@ -446,13 +400,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedNotificationsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/image-generator': {
-      id: '/_authenticated/image-generator'
-      path: '/image-generator'
-      fullPath: '/image-generator'
-      preLoaderRoute: typeof AuthenticatedImageGeneratorRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
     '/_authenticated/content-planner': {
       id: '/_authenticated/content-planner'
       path: '/content-planner'
@@ -465,13 +412,6 @@ declare module '@tanstack/react-router' {
       path: '/content-library'
       fullPath: '/content-library'
       preLoaderRoute: typeof AuthenticatedContentLibraryRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/ai-consultant': {
-      id: '/_authenticated/ai-consultant'
-      path: '/ai-consultant'
-      fullPath: '/ai-consultant'
-      preLoaderRoute: typeof AuthenticatedAiConsultantRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/(errors)/503': {
@@ -650,13 +590,10 @@ const AuthenticatedSettingsRouteRouteWithChildren =
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedSettingsRouteRoute: typeof AuthenticatedSettingsRouteRouteWithChildren
-  AuthenticatedAiConsultantRoute: typeof AuthenticatedAiConsultantRoute
   AuthenticatedContentLibraryRoute: typeof AuthenticatedContentLibraryRoute
   AuthenticatedContentPlannerRoute: typeof AuthenticatedContentPlannerRoute
-  AuthenticatedImageGeneratorRoute: typeof AuthenticatedImageGeneratorRoute
   AuthenticatedNotificationsRoute: typeof AuthenticatedNotificationsRoute
   AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
-  AuthenticatedVideoGeneratorRoute: typeof AuthenticatedVideoGeneratorRoute
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
   AuthenticatedErrorsErrorRoute: typeof AuthenticatedErrorsErrorRoute
   AuthenticatedHelpCenterIndexRoute: typeof AuthenticatedHelpCenterIndexRoute
@@ -665,13 +602,10 @@ interface AuthenticatedRouteRouteChildren {
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedSettingsRouteRoute: AuthenticatedSettingsRouteRouteWithChildren,
-  AuthenticatedAiConsultantRoute: AuthenticatedAiConsultantRoute,
   AuthenticatedContentLibraryRoute: AuthenticatedContentLibraryRoute,
   AuthenticatedContentPlannerRoute: AuthenticatedContentPlannerRoute,
-  AuthenticatedImageGeneratorRoute: AuthenticatedImageGeneratorRoute,
   AuthenticatedNotificationsRoute: AuthenticatedNotificationsRoute,
   AuthenticatedOnboardingRoute: AuthenticatedOnboardingRoute,
-  AuthenticatedVideoGeneratorRoute: AuthenticatedVideoGeneratorRoute,
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,
   AuthenticatedErrorsErrorRoute: AuthenticatedErrorsErrorRoute,
   AuthenticatedHelpCenterIndexRoute: AuthenticatedHelpCenterIndexRoute,

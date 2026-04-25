@@ -8,7 +8,6 @@ import { runInstagramTokenRefreshJob } from '../instagram/instagram-token-refres
 import { runMastodonTokenRefreshJob } from '../mastodon/mastodon-token-refresh.job.js'
 import { runBlueskyTokenRefreshJob } from '../bluesky/bluesky-token-refresh.job.js'
 import { runRedditTokenRefreshJob } from '../reddit/reddit-token-refresh.job.js'
-import { runCreditsResetJob } from '../image-generator/credits-reset.job.js'
 
 function assertCronAuthorized(req: Request) {
   const cronSecret = process.env.CRON_SECRET
@@ -68,12 +67,6 @@ export function createCronRouter(): Router {
     assertCronAuthorized(req)
     const result = await runRedditTokenRefreshJob()
     res.json({ data: result })
-  }))
-
-  router.all('/credits-reset', asyncHandler(async (req, res) => {
-    assertCronAuthorized(req)
-    await runCreditsResetJob()
-    res.json({ data: { ok: true } })
   }))
 
   return router

@@ -12,7 +12,6 @@ import { createPinterestBackgroundJobs } from '../modules/pinterest/pinterest.mo
 import { createYoutubeBackgroundJobs } from '../modules/youtube/youtube.module.js'
 import { createFacebookBackgroundJobs } from '../modules/facebook/facebook.module.js'
 import { env } from '../shared/env.js'
-import { scheduleCreditsResetJob } from '../modules/image-generator/credits-reset.job.js'
 import { getContainer } from './container.js'
 
 type Stoppable = {
@@ -35,8 +34,6 @@ export function startCronProcess() {
   const quotaCheckJob = scheduleQuotaCheckJob()
   const analyticsRefreshJob = scheduleAnalyticsRefreshJob(c.analyticsService)
 
-  const creditsResetJob = scheduleCreditsResetJob()
-
   const processDuePostsJob = cron.schedule('*/1 * * * *', async () => {
     const result = await scheduledPostProcessor.processDuePosts(env.SCHEDULER_PROCESS_BATCH_SIZE)
 
@@ -57,7 +54,6 @@ export function startCronProcess() {
     statusSyncJob,
     quotaCheckJob,
     analyticsRefreshJob,
-    creditsResetJob,
     processDuePostsJob,
   ]
 

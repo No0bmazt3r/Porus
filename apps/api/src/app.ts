@@ -12,7 +12,6 @@ import { createYoutubeModule } from './modules/youtube/youtube.module.js'
 import { createFacebookModule } from './modules/facebook/facebook.module.js'
 import { healthRouter } from './modules/health/health.controller.js'
 import { createMediaRouter } from './modules/media/media.controller.js'
-import { createCaptionModuleRouter } from './modules/captions/caption.module.js'
 import { createLibraryRouter } from './modules/library/library.controller.js'
 import { DatabasePublishQueue } from './modules/scheduler/database.publish-queue.js'
 import { SchedulerService } from './modules/scheduler/scheduler.service.js'
@@ -20,16 +19,7 @@ import { createInternalSchedulerRouter } from './modules/scheduler/internal-sche
 import { ScheduledPostProcessor } from './modules/scheduler/scheduled-post.processor.js'
 import { createPlannerRouter } from './modules/planner/planner.controller.js'
 import { createAnalyticsRouter } from './modules/analytics/analytics.controller.js'
-import { chatRouter } from './modules/chat/chat.router.js'
 import { onboardingRouter } from './modules/onboarding/onboarding.controller.js'
-import {
-  createImageGeneratorRouter,
-  createCreditsRouter,
-} from './modules/image-generator/image-generator.controller.js'
-import { ImageGenerationService } from './modules/image-generator/image-generation.service.js'
-import { ImageHistoryService } from './modules/image-generator/image-history.service.js'
-import { ImageStatsService } from './modules/image-generator/image-stats.service.js'
-import { CreditsService } from './modules/image-generator/credits.service.js'
 import { requireAuth } from './middleware/auth.js'
 import { errorMiddleware } from './middleware/error.middleware.js'
 import { requestContextMiddleware } from './middleware/request-context.middleware.js'
@@ -156,33 +146,15 @@ export function createApp() {
   // New content pipeline modules.
   app.use('/v1/media', requireAuth, createMediaRouter(c.mediaService))
   app.use('/v1/library', requireAuth, createLibraryRouter(c.libraryService))
-  app.use(
-    '/v1/captions',
-    requireAuth,
-    createCaptionModuleRouter({ mediaRepository: c.mediaRepository, minioClient: c.minioClient })
-  )
   app.use('/v1/planner', requireAuth, createPlannerRouter(schedulerService))
   app.use(
     '/v1/analytics',
     requireAuth,
     createAnalyticsRouter(c.analyticsService, c.prisma)
   )
-  app.use('/v1/chat', chatRouter)
   app.use('/v1/onboarding', onboardingRouter)
   app.use('/v1/internal/scheduler', createInternalSchedulerRouter(scheduledPostProcessor))
   app.use('/v1/internal/cron', createCronRouter())
-
-  // Image generator & credits — three focused services injected into one router
-  const imageGenerationService = new ImageGenerationService()
-  const imageHistoryService = new ImageHistoryService()
-  const imageStatsService = new ImageStatsService()
-  const creditsService = new CreditsService()
-  app.use(
-    '/v1/image-generator',
-    requireAuth,
-    createImageGeneratorRouter(imageGenerationService, imageHistoryService, imageStatsService)
-  )
-  app.use('/v1/credits', requireAuth, createCreditsRouter(creditsService))
 
   app.use('/v1/notifications', requireAuth, createNotificationsRouter(c.notificationsService))
 

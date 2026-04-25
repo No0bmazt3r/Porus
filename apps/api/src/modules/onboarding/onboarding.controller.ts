@@ -14,8 +14,8 @@ export class OnboardingController {
     }
 
     try {
-      const { companyName, companyLogoKey, companyBrief, companyBriefKey } = req.body;
-      
+      const { companyName, companyLogoKey } = req.body;
+
       if (!companyName) {
         res.status(400).json({ error: "Company name is required" });
         return;
@@ -24,8 +24,6 @@ export class OnboardingController {
       const user = await onboardingService.completeOnboarding(userId, {
         companyName,
         companyLogoKey,
-        companyBrief,
-        companyBriefKey
       });
 
       res.status(200).json({ success: true, data: user });

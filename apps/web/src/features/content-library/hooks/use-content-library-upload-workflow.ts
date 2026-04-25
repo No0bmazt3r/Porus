@@ -4,11 +4,8 @@ import { toast } from 'sonner'
 import {
   confirmMediaUpload,
   createLibraryItem,
-  deleteMediaAsset,
-  generateCaptionSuggestions,
   requestMediaPresign,
   uploadFileToPresignedUrl,
-  type CaptionSuggestion,
 } from '../api/content-library.api'
 import { type PlatformName } from '../types'
 import { signatureFromFile, slugifyTitle, toApiPlatform } from './content-library.helpers'
@@ -80,16 +77,6 @@ export function useContentLibraryUploadWorkflow({
     },
   })
 
-  const captionMutation = useMutation({
-    mutationFn: async (file: File): Promise<CaptionSuggestion[]> => {
-      const stagedAssetId = await stageAssetForCaption(file)
-      const response = await generateCaptionSuggestions({
-        assetId: stagedAssetId,
-      })
-      return response.suggestions
-    },
-  })
-
   const prepareUpload = (files: File[]) => {
     if (files.length === 0) return
     setPendingFiles(files)
@@ -100,19 +87,12 @@ export function useContentLibraryUploadWorkflow({
   const handleUploadDialogOpenChange = (open: boolean) => {
     setIsUploadDialogOpen(open)
 
-    if (open || uploadMutation.isPending || captionMutation.isPending) {
+    if (open || uploadMutation.isPending) {
       return
     }
 
-    const stagedAssetIds = Object.values(stagedAssetIdsBySignature)
     setPendingFiles([])
     setStagedAssetIdsBySignature({})
-
-    if (stagedAssetIds.length > 0) {
-      void Promise.allSettled(
-        stagedAssetIds.map((assetId) => deleteMediaAsset(assetId))
-      )
-    }
   }
 
   const submitUploadWithMetadata = async (payload: {
@@ -126,19 +106,6 @@ export function useContentLibraryUploadWorkflow({
       caption: payload.caption,
       platforms: payload.platforms,
     })
-  }
-
-  const generateCaptionForPendingFile = async (file: File) => {
-    try {
-      const suggestions = await captionMutation.mutateAsync(file)
-      if (suggestions.length > 0) {
-        toast.success('AI captions generated. Pick one below.')
-      }
-      return suggestions
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Failed to generate captions')
-      return []
-    }
   }
 
   async function resolveAssetIdForUpload(
@@ -175,39 +142,12 @@ export function useContentLibraryUploadWorkflow({
     return presign.assetId
   }
 
-  async function stageAssetForCaption(file: File): Promise<string> {
-    const fileSignature = signatureFromFile(file)
-    const stagedAssetId = stagedAssetIdsBySignature[fileSignature]
-
-    if (stagedAssetId) {
-      return stagedAssetId
-    }
-
-    const presign = await requestMediaPresign({
-      filename: file.name,
-      mimeType: file.type,
-      size: file.size,
-    })
-
-    await uploadFileToPresignedUrl(presign.presignedUrl, file, file.type)
-    await confirmMediaUpload(presign.assetId)
-
-    setStagedAssetIdsBySignature((prev) => ({
-      ...prev,
-      [fileSignature]: presign.assetId,
-    }))
-
-    return presign.assetId
-  }
-
   return {
     pendingFiles,
     isUploadDialogOpen,
     prepareUpload,
     handleUploadDialogOpenChange,
     submitUploadWithMetadata,
-    generateCaptionForPendingFile,
     isUploading: uploadMutation.isPending,
-    isGeneratingCaption: captionMutation.isPending,
   }
 }

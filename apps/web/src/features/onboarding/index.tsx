@@ -11,9 +11,7 @@ import { OnboardingLeftPanel } from './onboarding-left-panel'
 import {
   CompanyStep,
   LogoStep,
-  BriefChoiceStep,
-  BriefUploadStep,
-  BriefHelperStep,
+  ConnectPlatformStep,
   ReviewStep,
 } from './onboarding-steps'
 import {
@@ -31,23 +29,21 @@ export function OnboardingPage() {
   const navigate = useNavigate()
 
   const [step, setStep] = useState<Step>('company')
-  const [hasBrief, setHasBrief] = useState<boolean | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [formData, setFormData] = useState<OnboardingFormData>({
     companyName: '',
     logo: null,
-    briefText: '',
   })
 
   const googleLogoUrl = user?.imageUrl ?? null
   const companyName = formData.companyName || user?.fullName || ''
   const dotIndex = getDotIndex(step)
-  const prevStep = getPrevStep(step, hasBrief)
+  const prevStep = getPrevStep(step)
 
   const handleNext = () => {
     if (step === 'company') setStep('logo')
-    else if (step === 'logo') setStep('brief-choice')
-    else if (step === 'brief-upload' || step === 'brief-helper') setStep('review')
+    else if (step === 'logo') setStep('connect')
+    else if (step === 'connect') setStep('review')
   }
 
   const handleComplete = async () => {
@@ -60,7 +56,6 @@ export function OnboardingPage() {
     try {
       await apiClient.post('/v1/onboarding', {
         companyName,
-        companyBrief: formData.briefText || `Strategic consultant for ${companyName}`,
         companyLogoKey: googleLogoUrl ?? undefined,
       })
       if (user) await user.reload()
@@ -78,21 +73,15 @@ export function OnboardingPage() {
 
   return (
     <div className='grid h-svh overflow-hidden lg:grid-cols-2'>
-
-      {/* Left — branded image panel */}
       <OnboardingLeftPanel />
 
-      {/* Right — form panel */}
       <div className='flex h-full flex-col items-center justify-center overflow-y-auto bg-background px-6 py-12 lg:px-16'>
         <div className='w-full max-w-[400px]'>
-
-          {/* Mobile-only logo */}
           <div className='mb-8 flex items-center justify-center gap-2 lg:hidden'>
             <Logo className='size-7' />
             <span className='font-semibold'>Porus Pulse</span>
           </div>
 
-          {/* Progress dots */}
           <div className='mb-8 flex items-center justify-center'>
             {Array.from({ length: DOT_COUNT }).map((_, i) => (
               <div key={i} className='flex items-center'>
@@ -107,37 +96,33 @@ export function OnboardingPage() {
                   )}
                 />
                 {i < DOT_COUNT - 1 && (
-                  <div className={cn(
-                    'mx-2 h-px w-6 transition-all duration-300',
-                    i < dotIndex ? 'bg-foreground/30' : 'bg-muted-foreground/15',
-                  )} />
+                  <div
+                    className={cn(
+                      'mx-2 h-px w-6 transition-all duration-300',
+                      i < dotIndex ? 'bg-foreground/30' : 'bg-muted-foreground/15',
+                    )}
+                  />
                 )}
               </div>
             ))}
           </div>
 
-          {/* Step header */}
           <div className='mb-6'>
             <h1 className='text-2xl font-bold tracking-tight'>{STEP_TITLES[step]}</h1>
             <p className='mt-1.5 text-sm text-muted-foreground'>{STEP_SUBTITLES[step]}</p>
           </div>
 
-          {/* Step content */}
           {step === 'company' && <CompanyStep {...stepProps} />}
           {step === 'logo' && <LogoStep {...stepProps} />}
-          {step === 'brief-choice' && (
-            <BriefChoiceStep
-              onYes={() => { setHasBrief(true); setStep('brief-upload') }}
-              onNo={() => { setHasBrief(false); setStep('brief-helper') }}
+          {step === 'connect' && <ConnectPlatformStep />}
+          {step === 'review' && (
+            <ReviewStep
+              companyName={companyName}
+              googleLogoUrl={googleLogoUrl}
+              formData={formData}
             />
           )}
-          {step === 'brief-upload' && <BriefUploadStep {...stepProps} />}
-          {step === 'brief-helper' && <BriefHelperStep {...stepProps} />}
-          {step === 'review' && (
-            <ReviewStep companyName={companyName} googleLogoUrl={googleLogoUrl} formData={formData} />
-          )}
 
-          {/* Navigation */}
           <div className='mt-6 flex items-center justify-between'>
             {prevStep ? (
               <button
@@ -147,25 +132,33 @@ export function OnboardingPage() {
                 <ChevronLeft className='size-4' />
                 Back
               </button>
-            ) : <div />}
+            ) : (
+              <div />
+            )}
 
-            {step !== 'brief-choice' && step !== 'review' && (
+            {step !== 'review' && (
               <Button onClick={handleNext} disabled={step === 'company' && !companyName.trim()}>
-                Continue
+                {step === 'connect' ? 'Skip / Continue' : 'Continue'}
                 <ChevronRight className='ml-1 size-4' />
               </Button>
             )}
 
             {step === 'review' && (
               <Button onClick={handleComplete} disabled={isSubmitting}>
-                {isSubmitting
-                  ? <><Loader2 className='mr-2 size-4 animate-spin' />Finalizing...</>
-                  : <><CheckCircle2 className='mr-1.5 size-4' />Finish Setup</>
-                }
+                {isSubmitting ? (
+                  <>
+                    <Loader2 className='mr-2 size-4 animate-spin' />
+                    Finalizing...
+                  </>
+                ) : (
+                  <>
+                    <CheckCircle2 className='mr-1.5 size-4' />
+                    Finish Setup
+                  </>
+                )}
               </Button>
             )}
           </div>
-
         </div>
       </div>
     </div>
