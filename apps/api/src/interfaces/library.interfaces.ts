@@ -1,4 +1,5 @@
 import type { LibraryItem, LibraryStatus } from '@prisma/client'
+import type { Tx } from '../shared/db/with-transaction.js'
 
 export type LibraryFilters = {
   status?: LibraryStatus
@@ -28,6 +29,6 @@ export interface ILibraryRepository {
   findById(id: string): Promise<LibraryItem | null>
   findByUserId(userId: string, filters?: LibraryFilters): Promise<LibraryItem[]>
   update(id: string, data: UpdateLibraryItemDto): Promise<LibraryItem>
-  updateStatus(id: string, status: LibraryStatus): Promise<LibraryItem>
+  updateStatus(id: string, status: LibraryStatus, tx?: Tx): Promise<LibraryItem>
   delete(id: string): Promise<void>
 }

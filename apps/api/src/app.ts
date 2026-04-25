@@ -77,7 +77,9 @@ export function createApp() {
     c.publishStrategyRegistry,
     c.schedulerRepository,
     c.libraryRepository,
-    c.mediaService
+    c.mediaService,
+    c.notificationsRepository,
+    c.prisma
   )
 
   const extraOrigins = (process.env.WEB_ORIGINS ?? '')

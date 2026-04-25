@@ -1,6 +1,7 @@
 import type { Prisma } from '@prisma/client'
 import { prisma } from '../../shared/prisma.js'
 import type { NotificationType } from '@prisma/client'
+import type { Tx } from '../../shared/db/with-transaction.js'
 
 export interface CreateNotificationDto {
   userId: string
@@ -11,8 +12,9 @@ export interface CreateNotificationDto {
 }
 
 export class NotificationsRepository {
-  async create(data: CreateNotificationDto) {
-    return prisma.notification.create({ data })
+  async create(data: CreateNotificationDto, tx?: Tx) {
+    const client = tx ?? prisma
+    return client.notification.create({ data })
   }
 
   async findByUserId(userId: string, onlyUnread = false) {

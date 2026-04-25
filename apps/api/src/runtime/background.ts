@@ -26,7 +26,9 @@ export function startCronProcess() {
     c.publishStrategyRegistry,
     c.schedulerRepository,
     c.libraryRepository,
-    c.mediaService
+    c.mediaService,
+    c.notificationsRepository,
+    c.prisma
   )
 
   const statusSyncJob = scheduleStatusSyncJob()

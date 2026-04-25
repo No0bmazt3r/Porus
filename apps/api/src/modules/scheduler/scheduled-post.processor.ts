@@ -1,15 +1,19 @@
+import type { PrismaClient } from '@prisma/client'
 import type { ILibraryRepository } from '../../interfaces/library.interfaces.js'
 import type { ISchedulerRepository, ScheduledPostWithRelations } from '../../interfaces/scheduler.interfaces.js'
 import { MediaService } from '../media/media.service.js'
 import { PublishStrategyRegistry } from '../../workers/strategies/strategy.registry.js'
 import { NotificationsRepository } from '../notifications/notifications.repository.js'
+import { withTransaction } from '../../shared/db/with-transaction.js'
 
 export class ScheduledPostProcessor {
   constructor(
     private readonly strategyRegistry: PublishStrategyRegistry,
     private readonly schedulerRepository: ISchedulerRepository,
     private readonly libraryRepository: ILibraryRepository,
-    private readonly mediaService: MediaService
+    private readonly mediaService: MediaService,
+    private readonly notificationsRepository: NotificationsRepository,
+    private readonly prisma: PrismaClient
   ) {}
 
   async processScheduledPost(
@@ -88,6 +92,8 @@ export class ScheduledPostProcessor {
     const mediaUrl = mediaItems[0].url
     const mimeType = mediaItems[0].mimeType
 
+    // Network call to platform API stays OUTSIDE the transaction —
+    // never hold a DB transaction open across an external request.
     await strategy.publish({
       userId: post.userId,
       mediaUrl,
@@ -98,39 +104,55 @@ export class ScheduledPostProcessor {
       platform: post.platform,
     })
 
-    await this.schedulerRepository.update(post.id, {
-      status: 'DONE',
-      publishedAt: new Date(),
-      errorMessage: null,
-    })
-
-    await this.libraryRepository.updateStatus(post.libraryItemId, 'POSTED')
-
     const platform = post.platform.charAt(0).toUpperCase() + post.platform.slice(1)
-    new NotificationsRepository().create({
-      userId: post.userId,
-      type: 'POST_PUBLISHED',
-      title: `Post published to ${platform}`,
-      body: `Your scheduled post has been published successfully to ${platform}.`,
-    }).catch(() => {/* non-critical */})
+
+    await withTransaction(this.prisma, async (tx) => {
+      await this.schedulerRepository.update(
+        post.id,
+        { status: 'DONE', publishedAt: new Date(), errorMessage: null },
+        tx
+      )
+      await this.libraryRepository.updateStatus(post.libraryItemId, 'POSTED', tx)
+      await this.notificationsRepository.create(
+        {
+          userId: post.userId,
+          type: 'POST_PUBLISHED',
+          title: `Post published to ${platform}`,
+          body: `Your scheduled post has been published successfully to ${platform}.`,
+        },
+        tx
+      )
+    })
   }
 
   private async markFailed(post: ScheduledPostWithRelations, error: unknown) {
     const message = error instanceof Error ? error.message : 'Unknown publish error'
-
-    await this.schedulerRepository.update(post.id, {
-      status: 'FAILED',
-      errorMessage: message,
-    })
-
-    await this.libraryRepository.updateStatus(post.libraryItemId, 'FAILED')
-
     const platform = post.platform.charAt(0).toUpperCase() + post.platform.slice(1)
-    new NotificationsRepository().create({
-      userId: post.userId,
-      type: 'POST_FAILED',
-      title: `Post failed on ${platform}`,
-      body: `Your scheduled post could not be published to ${platform}. ${message}`,
-    }).catch(() => {/* non-critical */})
+
+    try {
+      await withTransaction(this.prisma, async (tx) => {
+        await this.schedulerRepository.update(
+          post.id,
+          { status: 'FAILED', errorMessage: message },
+          tx
+        )
+        await this.libraryRepository.updateStatus(post.libraryItemId, 'FAILED', tx)
+        await this.notificationsRepository.create(
+          {
+            userId: post.userId,
+            type: 'POST_FAILED',
+            title: `Post failed on ${platform}`,
+            body: `Your scheduled post could not be published to ${platform}. ${message}`,
+          },
+          tx
+        )
+      })
+    } catch (failureRecordingError) {
+      // We surface this so it isn't silent — pino in Day 3 will replace console.
+      console.error(
+        '[scheduler] failed to record post failure',
+        { scheduledPostId: post.id, originalError: message, failureRecordingError }
+      )
+    }
   }
 }

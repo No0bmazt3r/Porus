@@ -1,4 +1,5 @@
 import type { LibraryItem, MediaAsset, ScheduledPost, ScheduleStatus } from '@prisma/client'
+import type { Tx } from '../shared/db/with-transaction.js'
 
 export type PublishJobData = {
   scheduledPostId: string
@@ -33,7 +34,7 @@ export interface ISchedulerRepository {
   findById(id: string): Promise<ScheduledPost | null>
   findByMonth(userId: string, year: number, month: number, timeZone: string): Promise<ScheduledPost[]>
   findDuePending(limit: number, now: Date): Promise<ScheduledPost[]>
-  update(id: string, data: Partial<ScheduledPost>): Promise<ScheduledPost>
+  update(id: string, data: Partial<ScheduledPost>, tx?: Tx): Promise<ScheduledPost>
   claimPending(id: string): Promise<boolean>
   findWithRelations(id: string): Promise<ScheduledPostWithRelations | null>
 }

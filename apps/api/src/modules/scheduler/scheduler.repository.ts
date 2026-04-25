@@ -5,6 +5,7 @@ import type {
   ScheduledPostWithRelations,
 } from '../../interfaces/scheduler.interfaces.js'
 import { prisma } from '../../shared/prisma.js'
+import type { Tx } from '../../shared/db/with-transaction.js'
 
 function getTimeZoneOffsetMs(date: Date, timeZone: string): number {
   const formatter = new Intl.DateTimeFormat('en-US', {
@@ -98,8 +99,9 @@ export class SchedulerRepository implements ISchedulerRepository {
     })
   }
 
-  async update(id: string, data: Partial<ScheduledPost>): Promise<ScheduledPost> {
-    return prisma.scheduledPost.update({
+  async update(id: string, data: Partial<ScheduledPost>, tx?: Tx): Promise<ScheduledPost> {
+    const client = tx ?? prisma
+    return client.scheduledPost.update({
       where: { id },
       data,
     })

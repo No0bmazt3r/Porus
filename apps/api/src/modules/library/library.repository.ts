@@ -6,6 +6,7 @@ import type {
   UpdateLibraryItemDto,
 } from '../../interfaces/library.interfaces.js'
 import { prisma } from '../../shared/prisma.js'
+import type { Tx } from '../../shared/db/with-transaction.js'
 
 export class LibraryRepository implements ILibraryRepository {
   async create(data: CreateLibraryItemDto): Promise<LibraryItem> {
@@ -34,8 +35,9 @@ export class LibraryRepository implements ILibraryRepository {
     })
   }
 
-  async updateStatus(id: string, status: LibraryStatus): Promise<LibraryItem> {
-    return prisma.libraryItem.update({
+  async updateStatus(id: string, status: LibraryStatus, tx?: Tx): Promise<LibraryItem> {
+    const client = tx ?? prisma
+    return client.libraryItem.update({
       where: { id },
       data: { status },
     })
