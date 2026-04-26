@@ -3,6 +3,9 @@ import { authRateLimiter } from '../../../shared/security/rate-limit.middleware.
 import { env } from '../../../shared/env.js'
 import { PinterestService } from '../pinterest.service.js'
 import { authUrlQuerySchema, callbackQuerySchema } from '../pinterest.types.js'
+import { logger } from '../../../shared/logger.js'
+
+const log = logger.child({ module: 'pinterest-oauth' })
 
 const webOrigin = env.WEB_ORIGIN.replace(/\/$/, '')
 
@@ -45,7 +48,7 @@ export function createPinterestAuthRouter(service: PinterestService) {
       successUrl.searchParams.set('connected', 'pinterest')
       return res.redirect(successUrl.toString())
     } catch (error) {
-      console.error('Pinterest OAuth callback error:', error)
+      log.error({ err: error }, 'callback failed')
       return res.redirect(`${webOrigin}/settings/integrations?error=pinterest_auth_failed`)
     }
   })

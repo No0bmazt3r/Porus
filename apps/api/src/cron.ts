@@ -1,6 +1,8 @@
 import http from 'http'
 import { startCronProcess } from './runtime/background.js'
+import { logger } from './shared/logger.js'
 
+const log = logger.child({ module: 'cron' })
 const runtime = startCronProcess()
 
 const startedAt = new Date().toISOString()
@@ -17,13 +19,13 @@ const healthServer = http.createServer((req, res) => {
 })
 
 healthServer.listen(HEALTH_PORT, () => {
-  console.log(`Cron health server listening on port ${HEALTH_PORT}`)
+  log.info({ port: HEALTH_PORT }, 'cron health server listening')
 })
 
-console.log('Cron scheduler running')
+log.info('cron scheduler running')
 
 function shutdown(signal: NodeJS.Signals) {
-  console.log(`Received ${signal}; shutting down cron scheduler`)
+  log.info({ signal }, 'shutting down cron scheduler')
   runtime.stop()
   healthServer.close()
   process.exit(0)

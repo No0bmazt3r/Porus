@@ -2,6 +2,9 @@ import cron from 'node-cron'
 import { InstagramTokenRefreshService } from './instagram-token-refresh.service.js'
 import { InstagramRepository } from './instagram.repository.js'
 import { InstagramClient } from './instagram.client.js'
+import { logger } from '../../shared/logger.js'
+
+const log = logger.child({ module: 'instagram-token-refresh' })
 
 export async function runInstagramTokenRefreshJob() {
   const service = new InstagramTokenRefreshService(new InstagramRepository(), new InstagramClient())
@@ -12,9 +15,9 @@ export function scheduleInstagramTokenRefreshJob(service: InstagramTokenRefreshS
   return cron.schedule('0 3 * * *', async () => {
     try {
       const result = await service.refreshExpiringTokens()
-      console.info('[instagram] token refresh job complete', result)
-    } catch (error) {
-      console.error('[instagram] token refresh job failed', error)
+      log.info(result, 'token refresh job complete')
+    } catch (err) {
+      log.error({ err }, 'token refresh job failed')
     }
   })
 }

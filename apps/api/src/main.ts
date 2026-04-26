@@ -1,13 +1,15 @@
 import { env } from './shared/env.js'
+import { logger } from './shared/logger.js'
 import { createApp } from './app.js'
 
+const log = logger.child({ module: 'main' })
 const app = createApp()
 const server = app.listen(env.PORT, () => {
-  console.log(`API server running on port ${env.PORT}`)
+  log.info({ port: env.PORT }, 'API server running')
 })
 
 function shutdown(signal: NodeJS.Signals) {
-  console.log(`Received ${signal}; shutting down API server`)
+  log.info({ signal }, 'shutting down API server')
   server.close(() => {
     process.exit(0)
   })

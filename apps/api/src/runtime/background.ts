@@ -12,7 +12,10 @@ import { createPinterestBackgroundJobs } from '../modules/pinterest/pinterest.mo
 import { createYoutubeBackgroundJobs } from '../modules/youtube/youtube.module.js'
 import { createFacebookBackgroundJobs } from '../modules/facebook/facebook.module.js'
 import { env } from '../shared/env.js'
+import { logger } from '../shared/logger.js'
 import { getContainer } from './container.js'
+
+const log = logger.child({ module: 'scheduler' })
 
 type Stoppable = {
   stop(): void
@@ -38,7 +41,7 @@ export function startCronProcess() {
     const result = await scheduledPostProcessor.processDuePosts(env.SCHEDULER_PROCESS_BATCH_SIZE)
 
     if (result.processed > 0) {
-      console.info('[scheduler] processed due posts', result)
+      log.info(result, 'processed due posts')
     }
   })
 

@@ -3,6 +3,9 @@ import { type LastOauthDebugSnapshot, setLastOauthDebug } from './instagram-oaut
 import { InstagramOauthPageProcessorService } from './instagram-oauth-page-processor.service.js'
 import { InstagramRepository } from './instagram.repository.js'
 import { type OauthState } from './instagram.types.js'
+import { logger } from '../../shared/logger.js'
+
+const log = logger.child({ module: 'instagram-oauth-callback' })
 
 type CallbackResult = {
   userId: string
@@ -39,10 +42,7 @@ export class InstagramOauthCallbackService {
   }
 
   async handleCallback(code: string, state: OauthState): Promise<CallbackResult> {
-    console.info('[instagram] handleCallback start', {
-      userId: state.userId,
-      hasRedirectTo: Boolean(state.redirectTo),
-    })
+    log.info({ userId: state.userId, hasRedirectTo: Boolean(state.redirectTo) }, 'handleCallback start')
 
     const longToken = await this.fetchLongLivedToken(code)
     const pages = await this.client.listFacebookPages(longToken.access_token)
@@ -50,14 +50,17 @@ export class InstagramOauthCallbackService {
     const pageLookups: LastOauthDebugSnapshot['pageLookups'] = []
 
     if (!userTokenExpiresAt) {
-      console.warn('[instagram] long-lived token returned without valid expires_in; refresh job will skip this connection until re-auth')
+      log.warn('long-lived token returned without valid expires_in; refresh job will skip this connection until re-auth')
     }
 
-    console.info('[instagram] pages fetched', {
-      userId: state.userId,
-      totalPages: pages.length,
-      pages: pages.map((page) => ({ id: page.id, name: page.name })),
-    })
+    log.info(
+      {
+        userId: state.userId,
+        totalPages: pages.length,
+        pages: pages.map((page) => ({ id: page.id, name: page.name })),
+      },
+      'pages fetched'
+    )
 
     const savedConnections: Array<{ igUserId: string; pageId: string; pageName: string }> = []
 
@@ -72,10 +75,10 @@ export class InstagramOauthCallbackService {
       }
     }
 
-    console.info('[instagram] handleCallback complete', {
-      userId: state.userId,
-      savedConnections: savedConnections.length,
-    })
+    log.info(
+      { userId: state.userId, savedConnections: savedConnections.length },
+      'handleCallback complete'
+    )
 
     setLastOauthDebug(state.userId, {
       userId: state.userId,

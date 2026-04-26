@@ -1,6 +1,7 @@
 import type { NextFunction, Request, Response } from 'express'
 import { createClerkClient } from '@clerk/backend'
 import { getRequestAuth } from './auth.js'
+import { logger } from '../shared/logger.js'
 
 const clerkClient = createClerkClient({
   secretKey: process.env.CLERK_SECRET_KEY,
@@ -34,7 +35,7 @@ export async function requireAdmin(req: Request, res: Response, next: NextFuncti
 
     next()
   } catch (error) {
-    console.error('Admin check failed:', error)
+    logger.error({ err: error }, 'admin check failed')
     res.status(403).json({
       error: 'Forbidden',
       message: 'You do not have permission to access this resource',

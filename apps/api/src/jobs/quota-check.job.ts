@@ -1,5 +1,8 @@
 import cron from 'node-cron'
 import { prisma } from '../shared/prisma.js'
+import { logger } from '../shared/logger.js'
+
+const log = logger.child({ module: 'media-quota-check' })
 
 export async function runQuotaCheckJob() {
   const grouped = await prisma.mediaAsset.groupBy({
@@ -34,9 +37,7 @@ export function scheduleQuotaCheckJob() {
     })
 
     if (approachingLimit.length > 0) {
-      console.info('[media] users approaching quota threshold', {
-        count: approachingLimit.length,
-      })
+      log.info({ count: approachingLimit.length }, 'users approaching quota threshold')
     }
   })
 }

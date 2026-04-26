@@ -2,6 +2,9 @@ import { encryptToken } from '../../shared/security/token-cipher.js'
 import { InstagramClient } from './instagram.client.js'
 import { type LastOauthDebugSnapshot } from './instagram-oauth-debug.store.js'
 import { InstagramRepository } from './instagram.repository.js'
+import { logger } from '../../shared/logger.js'
+
+const log = logger.child({ module: 'instagram-oauth-page-processor' })
 
 type FacebookPage = Awaited<ReturnType<InstagramClient['listFacebookPages']>>[number]
 
@@ -28,11 +31,7 @@ export class InstagramOauthPageProcessorService {
     page: FacebookPage,
     longLivedUserToken: LongLivedUserToken
   ): Promise<ProcessResult> {
-    console.info('[instagram] inspecting page', {
-      userId,
-      pageId: page.id,
-      pageName: page.name,
-    })
+    log.info({ userId, pageId: page.id, pageName: page.name }, 'inspecting page')
 
     const pageDetails = await this.client.getPageDetails(page.id, page.access_token)
     const pageLookup = {
@@ -44,11 +43,10 @@ export class InstagramOauthPageProcessorService {
     const instagramAccount = pageDetails.instagram_business_account
 
     if (!instagramAccount?.id) {
-      console.warn('[instagram] no instagram_business_account on page', {
-        userId,
-        pageId: page.id,
-        pageName: page.name,
-      })
+      log.warn(
+        { userId, pageId: page.id, pageName: page.name },
+        'no instagram_business_account on page'
+      )
 
       return {
         pageLookup,
@@ -56,12 +54,10 @@ export class InstagramOauthPageProcessorService {
       }
     }
 
-    console.info('[instagram] found instagram_business_account', {
-      userId,
-      pageId: page.id,
-      pageName: page.name,
-      igUserId: instagramAccount.id,
-    })
+    log.info(
+      { userId, pageId: page.id, pageName: page.name, igUserId: instagramAccount.id },
+      'found instagram_business_account'
+    )
 
     const profile = await this.client.getIgProfile(instagramAccount.id, page.access_token)
 
@@ -86,13 +82,16 @@ export class InstagramOauthPageProcessorService {
       pageName: page.name,
     }
 
-    console.info('[instagram] connection saved', {
-      userId,
-      pageId: page.id,
-      pageName: page.name,
-      igUserId: instagramAccount.id,
-      username: profile.username ?? null,
-    })
+    log.info(
+      {
+        userId,
+        pageId: page.id,
+        pageName: page.name,
+        igUserId: instagramAccount.id,
+        username: profile.username ?? null,
+      },
+      'connection saved'
+    )
 
     return {
       pageLookup,

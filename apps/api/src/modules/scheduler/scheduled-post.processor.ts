@@ -5,6 +5,9 @@ import { MediaService } from '../media/media.service.js'
 import { PublishStrategyRegistry } from '../../workers/strategies/strategy.registry.js'
 import { NotificationsRepository } from '../notifications/notifications.repository.js'
 import { withTransaction } from '../../shared/db/with-transaction.js'
+import { logger } from '../../shared/logger.js'
+
+const log = logger.child({ module: 'scheduler-processor' })
 
 export class ScheduledPostProcessor {
   constructor(
@@ -148,10 +151,9 @@ export class ScheduledPostProcessor {
         )
       })
     } catch (failureRecordingError) {
-      // We surface this so it isn't silent — pino in Day 3 will replace console.
-      console.error(
-        '[scheduler] failed to record post failure',
-        { scheduledPostId: post.id, originalError: message, failureRecordingError }
+      log.error(
+        { err: failureRecordingError, scheduledPostId: post.id, originalError: message },
+        'failed to record post failure'
       )
     }
   }

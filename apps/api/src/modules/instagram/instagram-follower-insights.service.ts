@@ -3,6 +3,7 @@ import { InstagramClient } from './instagram.client.js'
 import { readBreakdownMap, readMetricValues } from './instagram-insights-helpers.js'
 import { InstagramRepository } from './instagram.repository.js'
 import { resolveAccessContext } from './instagram-access.js'
+import { logger } from '../../shared/logger.js'
 
 export class InstagramFollowerInsightsService {
   constructor(
@@ -89,11 +90,11 @@ export class InstagramFollowerInsightsService {
         femaleTotal = genderData['F'] || 0
         unknownTotal = genderData['U'] || 0
       } catch (error) {
-        console.warn('[instagram] follower demographics unavailable', {
-          userId,
-          igUserId: connection.igUserId,
-          reason: parseInstagramError(error),
-        })
+        const log = logger.child({ module: 'instagram-follower-insights' })
+        log.warn(
+          { userId, igUserId: connection.igUserId, reason: parseInstagramError(error) },
+          'follower demographics unavailable'
+        )
       }
 
       const followerValues = readMetricValues(growth, 'follower_count')

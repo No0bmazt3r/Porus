@@ -3,6 +3,9 @@ import { authRateLimiter } from '../../../shared/security/rate-limit.middleware.
 import { env } from '../../../shared/env.js'
 import { MastodonService } from '../mastodon.service.js'
 import { authUrlQuerySchema, callbackQuerySchema } from '../mastodon.types.js'
+import { logger } from '../../../shared/logger.js'
+
+const log = logger.child({ module: 'mastodon-oauth' })
 
 const webOrigin = env.WEB_ORIGIN.replace(/\/$/, '')
 
@@ -63,7 +66,7 @@ export function createMastodonAuthRouter(service: MastodonService) {
 
       return res.redirect(successUrl.toString())
     } catch (error) {
-      console.error('Mastodon OAuth callback error:', error)
+      log.error({ err: error }, 'callback failed')
       return res.redirect(`${webOrigin}/settings/integrations?error=mastodon_auth_failed`)
     }
   })

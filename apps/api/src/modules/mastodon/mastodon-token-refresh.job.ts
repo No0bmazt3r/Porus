@@ -1,6 +1,9 @@
 import cron from 'node-cron'
 import { MastodonTokenRefreshService } from './mastodon-token-refresh.service.js'
 import { MastodonRepository } from './mastodon.repository.js'
+import { logger } from '../../shared/logger.js'
+
+const log = logger.child({ module: 'mastodon-token-refresh' })
 
 export async function runMastodonTokenRefreshJob() {
   const service = new MastodonTokenRefreshService(new MastodonRepository())
@@ -11,9 +14,9 @@ export function scheduleMastodonTokenRefreshJob(service: MastodonTokenRefreshSer
   return cron.schedule('0 3 * * *', async () => {
     try {
       const result = await service.refreshExpiringTokens()
-      console.info('[mastodon] token refresh job complete', result)
-    } catch (error) {
-      console.error('[mastodon] token refresh job failed', error)
+      log.info(result, 'token refresh job complete')
+    } catch (err) {
+      log.error({ err }, 'token refresh job failed')
     }
   })
 }

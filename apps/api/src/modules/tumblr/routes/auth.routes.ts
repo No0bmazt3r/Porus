@@ -3,6 +3,9 @@ import { authRateLimiter } from '../../../shared/security/rate-limit.middleware.
 import { env } from '../../../shared/env.js'
 import { TumblrService } from '../tumblr.service.js'
 import { authUrlQuerySchema, callbackQuerySchema } from '../tumblr.types.js'
+import { logger } from '../../../shared/logger.js'
+
+const log = logger.child({ module: 'tumblr-oauth' })
 
 const webOrigin = env.WEB_ORIGIN.replace(/\/$/, '')
 
@@ -51,7 +54,7 @@ export function createTumblrAuthRouter(service: TumblrService) {
       successUrl.searchParams.set('connected', 'tumblr')
       return res.redirect(successUrl.toString())
     } catch (error) {
-      console.error('Tumblr OAuth callback error:', error)
+      log.error({ err: error }, 'callback failed')
       return res.redirect(`${webOrigin}/settings/integrations?error=tumblr_auth_failed`)
     }
   })

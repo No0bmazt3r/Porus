@@ -3,6 +3,9 @@ import { authRateLimiter } from '../../../shared/security/rate-limit.middleware.
 import { env } from '../../../shared/env.js'
 import { RedditService } from '../reddit.service.js'
 import { authUrlQuerySchema, callbackQuerySchema } from '../reddit.types.js'
+import { logger } from '../../../shared/logger.js'
+
+const log = logger.child({ module: 'reddit-oauth' })
 
 const webOrigin = env.WEB_ORIGIN.replace(/\/$/, '')
 
@@ -63,7 +66,7 @@ export function createRedditAuthRouter(service: RedditService) {
 
       return res.redirect(successUrl.toString())
     } catch (error) {
-      console.error('Reddit OAuth callback error:', error)
+      log.error({ err: error }, 'callback failed')
       return res.redirect(`${webOrigin}/settings/integrations?error=reddit_auth_failed`)
     }
   })

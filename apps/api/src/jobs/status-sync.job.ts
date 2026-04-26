@@ -1,5 +1,8 @@
 import cron from 'node-cron'
 import { prisma } from '../shared/prisma.js'
+import { logger } from '../shared/logger.js'
+
+const log = logger.child({ module: 'scheduler-status-sync' })
 
 export async function runStatusSyncJob() {
   const stalePosts = await prisma.scheduledPost.findMany({
@@ -51,9 +54,7 @@ export function scheduleStatusSyncJob() {
     )
 
     if (stalePosts.length > 0) {
-      console.warn('[scheduler] status sync marked stale jobs as failed', {
-        count: stalePosts.length,
-      })
+      log.warn({ count: stalePosts.length }, 'status sync marked stale jobs as failed')
     }
   })
 }

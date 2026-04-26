@@ -128,7 +128,10 @@ const envSchema = z.object({
 const parsed = envSchema.safeParse(process.env)
 
 if (!parsed.success) {
-  console.error('Invalid environment variables', parsed.error.flatten().fieldErrors)
+  // env.ts must not import logger.ts to avoid circular init — use process.stderr directly.
+  process.stderr.write(
+    `Invalid environment variables: ${JSON.stringify(parsed.error.flatten().fieldErrors)}\n`
+  )
   throw new Error('Invalid environment configuration')
 }
 

@@ -1,5 +1,7 @@
 import express from 'express'
 import cors from 'cors'
+import pinoHttp from 'pino-http'
+import { randomUUID } from 'node:crypto'
 import { resolve } from 'node:path'
 import { createIntegrationModuleRouter } from './modules/integrations/integration.module.js'
 import { createInstagramModule } from './modules/instagram/instagram.module.js'
@@ -24,6 +26,7 @@ import { requireAuth } from './middleware/auth.js'
 import { errorMiddleware } from './middleware/error.middleware.js'
 import { requestContextMiddleware } from './middleware/request-context.middleware.js'
 import { env } from './shared/env.js'
+import { logger } from './shared/logger.js'
 import { generalRateLimiter } from './shared/security/rate-limit.middleware.js'
 import { createSecurityRouter } from './modules/security/security-routes.js'
 import { createCronRouter } from './modules/internal/cron.controller.js'
@@ -120,6 +123,30 @@ export function createApp() {
   )
 
   app.use(requestContextMiddleware)
+  app.use(
+    pinoHttp({
+      logger,
+      genReqId: (req, res) => {
+        const existing = (res.getHeader('x-request-id') as string | undefined) ?? req.headers['x-request-id']
+        return typeof existing === 'string' && existing.length > 0 ? existing : randomUUID()
+      },
+      customLogLevel: (_req, res, err) => {
+        if (err || res.statusCode >= 500) return 'error'
+        if (res.statusCode >= 400) return 'warn'
+        return 'info'
+      },
+      serializers: {
+        req: (req) => ({
+          id: req.id,
+          method: req.method,
+          url: req.url,
+        }),
+        res: (res) => ({
+          statusCode: res.statusCode,
+        }),
+      },
+    })
+  )
   app.use(
     express.json({
       verify(req, _res, buf) {

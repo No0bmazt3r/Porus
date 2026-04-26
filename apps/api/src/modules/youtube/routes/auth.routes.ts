@@ -3,6 +3,9 @@ import { authRateLimiter } from '../../../shared/security/rate-limit.middleware.
 import { env } from '../../../shared/env.js'
 import { YoutubeService } from '../youtube.service.js'
 import { authUrlQuerySchema, callbackQuerySchema } from '../youtube.types.js'
+import { logger } from '../../../shared/logger.js'
+
+const log = logger.child({ module: 'youtube-oauth' })
 
 const webOrigin = env.WEB_ORIGIN.replace(/\/$/, '')
 
@@ -46,7 +49,7 @@ export function createYoutubeAuthRouter(service: YoutubeService) {
       successUrl.searchParams.set('connected', 'youtube')
       return res.redirect(successUrl.toString())
     } catch (error) {
-      console.error('YouTube OAuth callback error:', error)
+      log.error({ err: error }, 'callback failed')
       return res.redirect(`${webOrigin}/settings/integrations?error=youtube_auth_failed`)
     }
   })

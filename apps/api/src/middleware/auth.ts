@@ -1,5 +1,6 @@
 import type { NextFunction, Request, Response } from 'express'
 import { verifyToken } from '@clerk/backend'
+import { logger } from '../shared/logger.js'
 
 export type AuthUser = {
   id: string
@@ -79,7 +80,7 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
 
     next()
   } catch (error) {
-    console.error('Auth error:', error)
+    logger.warn({ err: error }, 'auth verification failed')
     res.status(401).json({
       error: 'Unauthorized',
       message: 'You must be signed in to access this resource',

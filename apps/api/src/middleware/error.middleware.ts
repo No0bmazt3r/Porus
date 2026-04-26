@@ -1,5 +1,6 @@
 import type { NextFunction, Request, Response } from 'express'
 import { ZodError } from 'zod'
+import { logger } from '../shared/logger.js'
 
 export function errorMiddleware(
   error: unknown,
@@ -32,19 +33,10 @@ export function errorMiddleware(
       ? (error as { statusCode: number }).statusCode
       : 500
 
-  if (error instanceof Error) {
-    console.error(
-      `[${requestId ?? 'no-request-id'}] ${req.method} ${req.originalUrl} -> ${error.message}`
-    )
-    if (error.stack) {
-      console.error(error.stack)
-    }
-  } else {
-    console.error(
-      `[${requestId ?? 'no-request-id'}] ${req.method} ${req.originalUrl} -> Unknown error`,
-      error
-    )
-  }
+  logger.error(
+    { err: error, requestId, method: req.method, url: req.originalUrl, statusCode },
+    'request failed'
+  )
 
   res.status(statusCode).json({
     error: statusCode >= 500 ? 'Internal Server Error' : 'Request Error',

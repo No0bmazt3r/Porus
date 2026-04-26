@@ -7,6 +7,9 @@ import {
   callbackQuerySchema,
   lastOauthDebugQuerySchema,
 } from './schemas.js'
+import { logger } from '../../../shared/logger.js'
+
+const log = logger.child({ module: 'instagram-oauth' })
 
 const webOrigin = env.WEB_ORIGIN.replace(/\/$/, '')
 
@@ -30,10 +33,7 @@ export function createInstagramAuthRouter(service: InstagramService) {
       const query = authUrlQuerySchema.parse(req.query)
       const authUrl = service.createAuthUrl(query.userId, query.redirectTo)
 
-      console.info('[instagram] auth-url generated', {
-        userId: query.userId,
-        hasRedirectTo: Boolean(query.redirectTo),
-      })
+      log.info({ userId: query.userId, hasRedirectTo: Boolean(query.redirectTo) }, 'auth-url generated')
 
       res.status(200).json({ authUrl })
     } catch (error) {
@@ -45,22 +45,21 @@ export function createInstagramAuthRouter(service: InstagramService) {
     try {
       const query = callbackQuerySchema.parse(req.query)
 
-      console.info('[instagram] callback received', {
-        hasCode: Boolean(query.code),
-        hasState: Boolean(query.state),
-        error: query.error ?? null,
-      })
+      log.info(
+        { hasCode: Boolean(query.code), hasState: Boolean(query.state), error: query.error ?? null },
+        'callback received'
+      )
 
       if (query.error) {
         const desc = query.error_description ?? query.error
-        console.warn('[instagram] callback error redirect', { reason: desc })
+        log.warn({ reason: desc }, 'callback error redirect')
         return res.redirect(
           `${webOrigin}/settings/integrations?error=${encodeURIComponent(desc)}`
         )
       }
 
       if (!query.code || !query.state) {
-        console.warn('[instagram] callback missing params redirect')
+        log.warn('callback missing params redirect')
         return res.redirect(
           `${webOrigin}/settings/integrations?error=missing_oauth_params`
         )
@@ -69,26 +68,23 @@ export function createInstagramAuthRouter(service: InstagramService) {
       const result = await service.handleCallback(query.code, query.state)
 
       if (!result.connected) {
-        console.warn('[instagram] callback no linked account redirect', {
-          userId: result.userId,
-        })
+        log.warn({ userId: result.userId }, 'callback no linked account redirect')
         return res.redirect(
           `${webOrigin}/settings/integrations?error=no_instagram_account_found`
         )
       }
 
-      console.info('[instagram] callback success redirect', {
-        userId: result.userId,
-        connections: result.connections.length,
-        redirectTo: result.redirectTo,
-      })
+      log.info(
+        { userId: result.userId, connections: result.connections.length, redirectTo: result.redirectTo },
+        'callback success redirect'
+      )
 
       const successUrl = buildSafeRedirectUrl(result.redirectTo, webOrigin)
       successUrl.searchParams.set('connected', 'instagram')
 
       return res.redirect(successUrl.toString())
     } catch (error) {
-      console.error('Instagram OAuth callback error:', error)
+      log.error({ err: error }, 'callback failed')
       return res.redirect(`${webOrigin}/settings/integrations?error=instagram_auth_failed`)
     }
   })
