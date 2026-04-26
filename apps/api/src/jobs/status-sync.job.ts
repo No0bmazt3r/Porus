@@ -23,7 +23,7 @@ export async function runStatusSyncJob() {
   )
 
   if (stalePosts.length > 0) {
-    console.warn('[scheduler] status sync marked stale jobs as failed', { count: stalePosts.length })
+    log.warn({ count: stalePosts.length }, 'status sync marked stale jobs as failed')
   }
 
   return { marked: stalePosts.length }

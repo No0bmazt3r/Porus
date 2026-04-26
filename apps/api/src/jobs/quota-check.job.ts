@@ -17,7 +17,7 @@ export async function runQuotaCheckJob() {
   })
 
   if (approachingLimit.length > 0) {
-    console.info('[media] users approaching quota threshold', { count: approachingLimit.length })
+    log.info({ count: approachingLimit.length }, 'users approaching quota threshold')
   }
 
   return { flagged: approachingLimit.length }

@@ -5,6 +5,9 @@ import { InstagramAnalyticsService } from '../instagram/instagram-analytics.serv
 import { InstagramRepository } from '../instagram/instagram.repository.js'
 import { InstagramClient } from '../instagram/instagram.client.js'
 import { prisma } from '../../shared/prisma.js'
+import { logger } from '../../shared/logger.js'
+
+const log = logger.child({ module: 'analytics-refresh-job' })
 
 export async function runAnalyticsRefreshJob() {
   const analyticsService = new AnalyticsService(
@@ -13,7 +16,7 @@ export async function runAnalyticsRefreshJob() {
   )
   const result = await analyticsService.refreshAllConnectedUsers()
   if (result.processedUsers > 0) {
-    console.info('[analytics] refreshed dashboard snapshots', result)
+    log.info({ result }, 'refreshed dashboard snapshots')
   }
   return result
 }
@@ -30,7 +33,7 @@ export function scheduleAnalyticsRefreshJob(analyticsService: AnalyticsService) 
   return cron.schedule(refreshCronExpression(env.ANALYTICS_REFRESH_HOURS), async () => {
     const result = await analyticsService.refreshAllConnectedUsers()
     if (result.processedUsers > 0) {
-      console.info('[analytics] refreshed dashboard snapshots', result)
+      log.info({ result }, 'refreshed dashboard snapshots')
     }
   })
 }

@@ -5,6 +5,9 @@ import { AnalyticsInsightsRepository } from './analytics.insights.repository.js'
 import { AnalyticsMetricsService } from './analytics.metrics.service.js'
 import type { AnalyticsRange } from './analytics.types.js'
 import type { UserPlan } from './analytics.insights.types.js'
+import { logger } from '../../shared/logger.js'
+
+const log = logger.child({ module: 'analytics-insights-controller' })
 
 export class AnalyticsInsightsController {
   private insightsService: AnalyticsInsightsService
@@ -92,7 +95,7 @@ export class AnalyticsInsightsController {
           ttlMinutes
         )
       } catch (genError) {
-        console.warn('AI generation failed, checking for stale cache:', genError)
+        log.warn({ error: genError }, 'AI generation failed, checking for stale cache')
 
         // If generation fails, try to return whatever we have in cache, even if it was considered "expired"
         if (cachedSnapshot) {
@@ -127,7 +130,7 @@ export class AnalyticsInsightsController {
         cached: false,
       })
     } catch (error) {
-      console.error('Error fetching analytics insights:', error)
+      log.error({ error }, 'Error fetching analytics insights')
       res.status(500).json({
         error: 'Failed to generate insights',
         message: error instanceof Error ? error.message : 'Unknown error',
@@ -197,7 +200,7 @@ export class AnalyticsInsightsController {
           ttlMinutes
         )
       } catch (genError) {
-        console.warn('AI summary generation failed, checking for stale cache:', genError)
+        log.warn({ error: genError }, 'AI summary generation failed, checking for stale cache')
 
         if (cachedSnapshot) {
           const summary = this.insightsService.summarizeInsights(
@@ -225,7 +228,7 @@ export class AnalyticsInsightsController {
         cached: false,
       })
     } catch (error) {
-      console.error('Error fetching insights summary:', error)
+      log.error({ error }, 'Error fetching insights summary')
       res.status(500).json({
         error: 'Failed to generate insights summary',
         message: error instanceof Error ? error.message : 'Unknown error',

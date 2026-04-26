@@ -1,7 +1,10 @@
 import { GoogleGenerativeAI } from '@google/generative-ai'
 import { env } from '../../shared/env.js'
+import { logger } from '../../shared/logger.js'
 import type { AnalyticsOverviewMetrics } from './analytics.types.js'
 import type { AIInsights, InsightsPeriod } from './analytics.insights.types.js'
+
+const log = logger.child({ module: 'analytics-insights-service' })
 
 export class AnalyticsInsightsService {
   private genAI: GoogleGenerativeAI | null = null
@@ -117,7 +120,7 @@ Return ONLY valid JSON in this exact format (no markdown, no code blocks):
           .trim()
         parsedInsights = JSON.parse(cleanedText)
       } catch {
-        console.error('Failed to parse insights JSON:', responseText)
+        log.error({ responseText }, 'Failed to parse insights JSON')
         throw new Error('Invalid insights format from AI model')
       }
 
@@ -150,7 +153,7 @@ Return ONLY valid JSON in this exact format (no markdown, no code blocks):
       if (error instanceof Error && error.message.includes('Invalid insights format')) {
         throw error
       }
-      console.error('Error generating AI insights:', error)
+      log.error({ error }, 'Error generating AI insights')
       // Propagate original error (likely GoogleGenerativeAIFetchError)
       throw error
     }

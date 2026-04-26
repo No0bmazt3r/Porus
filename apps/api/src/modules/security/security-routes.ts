@@ -5,7 +5,10 @@ import { asyncHandler } from '../../middleware/async-handler.js'
 import { getRequestAuth, requireAuth, requireOwner } from '../../middleware/auth.js'
 import { requireAdmin } from '../../middleware/adminOnly.js'
 import { prisma } from '../../shared/prisma.js'
+import { logger } from '../../shared/logger.js'
 import type { WebhookEvent, UserJSON, DeletedObjectJSON } from '@clerk/backend'
+
+const log = logger.child({ module: 'security-routes' })
 
 type Order = {
   id: string
@@ -46,7 +49,7 @@ async function handleClerkWebhook(req: Request, res: Response) {
   const webhookSecret = process.env.CLERK_WEBHOOK_SECRET
   
   if (!webhookSecret) {
-    console.error('[Webhook Error] Missing CLERK_WEBHOOK_SECRET')
+    log.error('Missing CLERK_WEBHOOK_SECRET')
     res.status(500).json({ error: 'Server Misconfigured', message: 'Missing webhook secret' })
     return
   }
@@ -56,14 +59,14 @@ async function handleClerkWebhook(req: Request, res: Response) {
   const svixSignature = request.header('svix-signature')
 
   if (!svixId || !svixTimestamp || !svixSignature) {
-    console.error('[Webhook Error] Missing svix headers', { svixId, svixTimestamp, hasSignature: !!svixSignature })
+    log.error({ svixId, svixTimestamp, hasSignature: !!svixSignature }, 'Missing svix headers')
     res.status(400).json({ error: 'Bad Request', message: 'Missing svix headers' })
     return
   }
 
   const rawBody = request.rawBody
   if (!rawBody) {
-    console.error('[Webhook Error] No raw body available for verification')
+    log.error('No raw body available for verification')
     res.status(400).json({ error: 'Bad Request', message: 'No raw body available' })
     return
   }
@@ -79,13 +82,13 @@ async function handleClerkWebhook(req: Request, res: Response) {
     }) as WebhookEvent
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : 'Unknown error'
-    console.error('[Webhook Error] Verification failed', message)
+    log.error({ message }, 'Webhook verification failed')
     res.status(400).json({ error: 'Bad Request', message: 'Webhook verification failed' })
     return
   }
 
   const payload = event
-  console.log(`[Webhook Success] Received event: ${payload.type}`)
+  log.info({ eventType: payload.type }, 'Received webhook event')
 
   try {
     if (payload.type === 'user.created' || payload.type === 'user.updated') {
@@ -94,7 +97,7 @@ async function handleClerkWebhook(req: Request, res: Response) {
       const name = `${userData.first_name ?? ''} ${userData.last_name ?? ''}`.trim() || null
       const imageUrl = userData.image_url ?? null
 
-      console.log(`[Webhook DB] Syncing user: ${userData.id}`)
+      log.info({ userId: userData.id }, 'Syncing webhook user')
       await prisma.user.upsert({
         where: { clerkId: userData.id },
         create: {
@@ -109,28 +112,28 @@ async function handleClerkWebhook(req: Request, res: Response) {
           imageUrl,
         },
       })
-      console.log(`[Webhook DB] Successfully synced user: ${userData.id}`)
+      log.info({ userId: userData.id }, 'Successfully synced webhook user')
     }
 
     if (payload.type === 'user.deleted') {
       const deletedData = payload.data as DeletedObjectJSON
-      console.log(`[Webhook DB] Deleting user: ${deletedData.id}`)
+      log.info({ userId: deletedData.id }, 'Deleting webhook user')
       if (deletedData.id) {
         await prisma.user.deleteMany({
           where: { clerkId: deletedData.id },
         })
       }
-      console.log(`[Webhook DB] Successfully deleted user: ${deletedData.id}`)
+      log.info({ userId: deletedData.id }, 'Successfully deleted webhook user')
     }
   } catch (dbError: unknown) {
     const error = dbError instanceof Error ? dbError : new Error(String(dbError))
     const prismaError = dbError as { code?: string; meta?: unknown }
     
-    console.error('[Webhook DB Error] Database operation failed', {
+    log.error({
       error: error.message,
       code: prismaError.code,
       meta: prismaError.meta,
-    })
+    }, 'Webhook database operation failed')
     // We return 500 here because the sync failed
     res.status(500).json({ error: 'Database Error', message: 'Failed to sync user to database' })
     return

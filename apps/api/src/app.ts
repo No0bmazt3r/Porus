@@ -1,6 +1,6 @@
 import express from 'express'
 import cors from 'cors'
-import pinoHttp from 'pino-http'
+import { pinoHttp } from 'pino-http'
 import { randomUUID } from 'node:crypto'
 import { resolve } from 'node:path'
 import { createIntegrationModuleRouter } from './modules/integrations/integration.module.js'
