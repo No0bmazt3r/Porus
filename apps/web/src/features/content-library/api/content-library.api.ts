@@ -190,26 +190,6 @@ export async function createLibraryItem(
   return singleLibraryResponseSchema.parse(await response.json())
 }
 
-export async function updateLibraryItem(
-  itemId: string,
-  payload: {
-    title?: string
-    caption?: string
-    hashtags?: string[]
-    platforms?: string[]
-  }
-) {
-  const response = await fetch(`${getApiBaseUrl()}/v1/library/${encodeURIComponent(itemId)}`, {
-    method: 'PATCH',
-    headers: getAuthHeaders(),
-    body: JSON.stringify(payload),
-  })
-
-  await throwIfNotOk(response, 'Failed to update library item')
-
-  return singleLibraryResponseSchema.parse(await response.json())
-}
-
 export async function deleteLibraryItem(
   itemId: string
 ) {

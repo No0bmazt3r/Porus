@@ -39,7 +39,3 @@ export const logger = pino({
 })
 
 export type Logger = typeof logger
-
-export function childLogger(module: string): Logger {
-  return logger.child({ module })
-}

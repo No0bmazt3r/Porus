@@ -21,7 +21,7 @@ export function getPushPermissionState(): PushPermissionState {
   return Notification.permission
 }
 
-export async function ensurePushServiceWorker(): Promise<ServiceWorkerRegistration | null> {
+async function ensurePushServiceWorker(): Promise<ServiceWorkerRegistration | null> {
   if (!getServiceWorkerSupport()) {
     return null
   }

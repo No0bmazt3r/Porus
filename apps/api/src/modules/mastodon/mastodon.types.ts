@@ -13,22 +13,6 @@ export const callbackQuerySchema = z.object({
   error_description: z.string().optional(),
 })
 
-export const listConnectionsQuerySchema = z.object({
-  userId: z.string().min(1),
-})
-
-export const disconnectSchema = z.object({
-  userId: z.string().min(1),
-  mastodonAccountId: z.string().min(1),
-  instanceUrl: z.string().min(1),
-})
-
-export const setPrimarySchema = z.object({
-  userId: z.string().min(1),
-  mastodonAccountId: z.string().min(1),
-  instanceUrl: z.string().min(1),
-})
-
 export const postTextSchema = z.object({
   userId: z.string().min(1),
   mastodonAccountId: z.string().min(1).optional(),

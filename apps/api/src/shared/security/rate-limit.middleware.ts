@@ -28,12 +28,6 @@ export const catalogRateLimiter = createLimiter(
   'Too many catalog requests. Please slow down.'
 )
 
-export const captionRateLimiter = createLimiter(
-  1,
-  10,
-  'Too many caption generation requests. Please try again shortly.'
-)
-
 export const generalRateLimiter = createLimiter(
   1,
   60,

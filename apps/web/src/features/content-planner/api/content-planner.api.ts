@@ -27,14 +27,6 @@ const singlePostResponseSchema = z.object({
   data: scheduledPostSchema,
 })
 
-const postStatusResponseSchema = z.object({
-  data: scheduledPostSchema.extend({
-    liveQueueStatus: z
-      .enum(['waiting', 'delayed', 'active', 'completed', 'failed'])
-      .nullable(),
-  }),
-})
-
 export type ScheduledPostRecord = z.infer<typeof scheduledPostSchema>
 
 function getAuthHeaders() {
@@ -86,27 +78,6 @@ export async function schedulePlannerPost(
   return singlePostResponseSchema.parse(await response.json())
 }
 
-export async function reschedulePlannerPost(
-  postId: string,
-  scheduledAt: string,
-  timeZone?: string
-) {
-  const response = await fetch(`${getApiBaseUrl()}/v1/planner/${encodeURIComponent(postId)}/reschedule`, {
-    method: 'PATCH',
-    headers: getAuthHeaders(),
-    body: JSON.stringify({
-      scheduledAt,
-      ...(timeZone ? { timeZone } : {}),
-    }),
-  })
-
-  if (!response.ok) {
-    throw new Error('Failed to reschedule post')
-  }
-
-  return singlePostResponseSchema.parse(await response.json())
-}
-
 export async function cancelPlannerPost(
   postId: string
 ) {
@@ -118,18 +89,4 @@ export async function cancelPlannerPost(
   if (!response.ok) {
     throw new Error('Failed to cancel post')
   }
-}
-
-export async function getPlannerPostStatus(
-  postId: string
-) {
-  const response = await fetch(`${getApiBaseUrl()}/v1/planner/${encodeURIComponent(postId)}/status`, {
-    headers: getAuthHeaders(),
-  })
-
-  if (!response.ok) {
-    throw new Error('Failed to fetch post status')
-  }
-
-  return postStatusResponseSchema.parse(await response.json())
 }

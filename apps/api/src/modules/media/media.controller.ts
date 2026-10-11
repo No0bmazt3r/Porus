@@ -1,6 +1,6 @@
 import { Router } from 'express'
 import { z } from 'zod'
-import { getAuthUser } from '../../middleware/auth.middleware.js'
+import { getAuthUser } from '../../middleware/auth.js'
 import { asyncHandler } from '../../middleware/async-handler.js'
 import { authRateLimiter } from '../../shared/security/rate-limit.middleware.js'
 import { MediaService } from './media.service.js'
