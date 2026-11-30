@@ -100,3 +100,5 @@ ehthumbs.db
 # Database dumps (never commit)
 *.dump
 *.sql.gz
+!docs/architecture-tiers*.html
+!docs/stack.html
