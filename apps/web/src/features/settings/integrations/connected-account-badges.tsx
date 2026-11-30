@@ -16,7 +16,7 @@ export function ActivePill({ className }: ActivePillProps) {
   return (
     <span
       className={cn(
-        'inline-flex h-6 items-center gap-1 rounded-full border border-emerald-500/40 bg-emerald-100 px-2.5 text-[11px] font-semibold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300',
+        'inline-flex h-6 items-center gap-1 rounded-full border border-emerald-500/40 bg-emerald-100 px-2.5 text-xs font-semibold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300',
         className
       )}
     >
@@ -40,7 +40,7 @@ export function ConnectionStatePill({
   return (
     <span
       className={cn(
-        'inline-flex h-5 items-center justify-center rounded-full border px-2 text-[10px] font-semibold uppercase tracking-wide',
+        'inline-flex h-5 items-center justify-center rounded-full border px-2 text-xs font-semibold',
         stateStyles[state],
         className
       )}

@@ -52,7 +52,7 @@ export function LibraryItemOption({
           </div>
         )}
         {isCarousel && (
-          <div className='absolute -right-1 -top-1 flex size-4 items-center justify-center rounded-full bg-primary text-[8px] font-bold text-primary-foreground'>
+          <div className='absolute -right-1 -top-1 flex size-4 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground'>
             {item.assetIds?.length}
           </div>
         )}
@@ -60,7 +60,7 @@ export function LibraryItemOption({
       <div className='min-w-0 flex-1 overflow-hidden'>
         <p className='truncate text-sm font-medium'>{item.title}</p>
         {isCarousel && (
-          <p className='text-[10px] text-primary font-semibold uppercase'>Carousel</p>
+          <p className='text-xs text-primary font-semibold'>Carousel</p>
         )}
       </div>
       {selected && (

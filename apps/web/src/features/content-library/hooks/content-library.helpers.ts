@@ -6,12 +6,7 @@ import {
 } from '../types'
 
 const gradientClasses = [
-  'from-amber-200 to-orange-300',
-  'from-purple-200 to-pink-300',
-  'from-blue-200 to-indigo-300',
-  'from-emerald-200 to-teal-300',
-  'from-rose-200 to-red-300',
-  'from-cyan-200 to-sky-300',
+  'from-muted to-muted',
 ]
 
 export function toApiPlatform(platform: PlatformName): string {

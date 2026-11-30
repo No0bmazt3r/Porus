@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
 import { toast } from 'sonner'
-import { Heart, Users, TrendingUp, Layout } from 'lucide-react'
 import {
   Area,
   AreaChart,
@@ -34,33 +33,25 @@ const metrics = [
   {
     id: 'all',
     label: 'All',
-    icon: Layout,
-    color: 'bg-slate-600',
-    stroke: '#475569',
+    stroke: 'var(--chart-3)',
     fill: 'colorAll',
   },
   {
     id: 'engagement',
     label: 'Engagement',
-    icon: TrendingUp,
-    color: 'bg-indigo-600',
-    stroke: '#4f46e5',
+    stroke: 'var(--chart-1)',
     fill: 'colorEng',
   },
   {
     id: 'likes',
     label: 'Likes',
-    icon: Heart,
-    color: 'bg-rose-500',
-    stroke: '#f43f5e',
+    stroke: 'var(--chart-2)',
     fill: 'colorLikes',
   },
   {
     id: 'followers',
     label: 'Followers',
-    icon: Users,
-    color: 'bg-emerald-500',
-    stroke: '#10b981',
+    stroke: 'var(--chart-4)',
     fill: 'colorFollowers',
   },
 ]
@@ -160,15 +151,15 @@ export function PerformanceChart() {
       <CardHeader className='flex flex-col gap-4 space-y-0 pb-8 sm:flex-row sm:items-center sm:justify-between'>
         <div className='flex flex-wrap items-center gap-4'>
           <div className='flex items-center gap-2'>
-            <span className='text-xs font-medium tracking-wider text-muted-foreground uppercase'>
-              Platform:
+            <span className='text-xs font-medium text-muted-foreground'>
+              Platform
             </span>
             <Select value={platform} onValueChange={(value) => setPlatform(value as AnalyticsPlatform)}>
               <SelectTrigger className='h-8 w-[140px] text-xs'>
                 <SelectValue placeholder='Select platform' />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value='all'>All Platforms</SelectItem>
+                <SelectItem value='all'>All platforms</SelectItem>
                 {connectedPlatforms.map((platform) => (
                   <SelectItem key={platform} value={platform}>
                     {platform === 'tiktok'
@@ -184,8 +175,8 @@ export function PerformanceChart() {
             </Select>
           </div>
           <div className='flex items-center gap-2'>
-            <span className='text-xs font-medium tracking-wider text-muted-foreground uppercase'>
-              Range:
+            <span className='text-xs font-medium text-muted-foreground'>
+              Range
             </span>
             <Select value={range} onValueChange={(value) => setRange(value as '7days' | 'monthly')}>
               <SelectTrigger className='h-8 w-[140px] text-xs'>
@@ -202,7 +193,7 @@ export function PerformanceChart() {
       <CardContent>
         {isLoading ? (
           <div className='mb-6 rounded-lg border border-dashed p-6 text-sm text-muted-foreground'>
-            Loading performance analytics...
+            Loading performance…
           </div>
         ) : null}
 
@@ -218,15 +209,14 @@ export function PerformanceChart() {
               key={m.id}
               variant={activeMetric === m.id ? 'default' : 'outline'}
               size='sm'
+              aria-pressed={activeMetric === m.id}
               className={cn(
-                'h-9 gap-2 rounded-lg px-4 font-bold transition-all',
-                activeMetric === m.id
-                  ? m.color + ' text-white hover:opacity-90'
-                  : 'text-muted-foreground'
+                'h-8 gap-2 px-3 font-medium',
+                activeMetric !== m.id && 'text-muted-foreground'
               )}
               onClick={() => setActiveMetric(m.id)}
             >
-              <m.icon className='size-4' />
+              <span className='size-2 rounded-full' style={{ background: m.stroke }} aria-hidden />
               {m.label}
             </Button>
           ))}
@@ -244,94 +234,82 @@ export function PerformanceChart() {
             >
               <defs>
                 <linearGradient id='colorEng' x1='0' y1='0' x2='0' y2='1'>
-                  <stop offset='5%' stopColor='#4f46e5' stopOpacity={0.1} />
-                  <stop offset='95%' stopColor='#4f46e5' stopOpacity={0} />
+                  <stop offset='5%' stopColor='var(--chart-1)' stopOpacity={0.12} />
+                  <stop offset='95%' stopColor='var(--chart-1)' stopOpacity={0} />
                 </linearGradient>
                 <linearGradient id='colorLikes' x1='0' y1='0' x2='0' y2='1'>
-                  <stop offset='5%' stopColor='#f43f5e' stopOpacity={0.1} />
-                  <stop offset='95%' stopColor='#f43f5e' stopOpacity={0} />
+                  <stop offset='5%' stopColor='var(--chart-2)' stopOpacity={0.12} />
+                  <stop offset='95%' stopColor='var(--chart-2)' stopOpacity={0} />
                 </linearGradient>
                 <linearGradient id='colorFollowers' x1='0' y1='0' x2='0' y2='1'>
-                  <stop offset='5%' stopColor='#10b981' stopOpacity={0.1} />
-                  <stop offset='95%' stopColor='#10b981' stopOpacity={0} />
+                  <stop offset='5%' stopColor='var(--chart-4)' stopOpacity={0.12} />
+                  <stop offset='95%' stopColor='var(--chart-4)' stopOpacity={0} />
                 </linearGradient>
               </defs>
               <CartesianGrid
-                strokeDasharray='3 3'
-                vertical={false}
-                stroke='#f0f0f0'
+                                vertical={false}
+                stroke='var(--border)'
               />
               <XAxis
                 dataKey='name'
                 axisLine={false}
                 tickLine={false}
-                tick={{ fontSize: 12, fill: '#94a3b8' }}
+                tick={{ fontSize: 12, fill: 'var(--muted-foreground)' }}
                 dy={10}
               />
               <YAxis
                 axisLine={false}
                 tickLine={false}
-                tick={{ fontSize: 12, fill: '#94a3b8' }}
+                tick={{ fontSize: 12, fill: 'var(--muted-foreground)' }}
               />
               <Tooltip
                 contentStyle={{
-                  borderRadius: '12px',
-                  border: 'none',
-                  boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)',
+                  borderRadius: '8px',
+                  border: '1px solid var(--border)',
+                  background: 'var(--popover)',
+                  color: 'var(--popover-foreground)',
+                  fontSize: 12,
+                  boxShadow: '0 4px 12px rgb(0 0 0 / 0.08)',
                 }}
+                cursor={{ stroke: 'var(--border)' }}
               />
               {activeMetric === 'all' ? (
                 <>
                   <Area
                     type='monotone'
                     dataKey='engagement'
-                    stroke='#4f46e5'
-                    strokeWidth={3}
+                    stroke='var(--chart-1)'
+                    strokeWidth={2}
                     fillOpacity={1}
                     fill='url(#colorEng)'
                     isAnimationActive={true}
                     animationDuration={800}
-                    dot={{
-                      r: 4,
-                      fill: '#4f46e5',
-                      strokeWidth: 2,
-                      stroke: '#fff',
-                    }}
-                    activeDot={{ r: 6, strokeWidth: 0 }}
+                    dot={false}
+                    activeDot={{ r: 4, strokeWidth: 0 }}
                   />
                   <Area
                     type='monotone'
                     dataKey='likes'
-                    stroke='#f43f5e'
-                    strokeWidth={3}
+                    stroke='var(--chart-2)'
+                    strokeWidth={2}
                     fillOpacity={1}
                     fill='url(#colorLikes)'
                     isAnimationActive={true}
                     animationDuration={800}
-                    dot={{
-                      r: 4,
-                      fill: '#f43f5e',
-                      strokeWidth: 2,
-                      stroke: '#fff',
-                    }}
-                    activeDot={{ r: 6, strokeWidth: 0 }}
+                    dot={false}
+                    activeDot={{ r: 4, strokeWidth: 0 }}
                   />
                   <Area
                     type='monotone'
                     dataKey='followers'
-                    stroke='#10b981'
-                    strokeWidth={3}
+                    stroke='var(--chart-4)'
+                    strokeWidth={2}
                     fillOpacity={1}
                     fill='url(#colorFollowers)'
                     isAnimationActive={true}
                     animationDuration={800}
-                    dot={{
-                      r: 4,
-                      fill: '#10b981',
-                      strokeWidth: 2,
-                      stroke: '#fff',
-                    }}
-                    activeDot={{ r: 6, strokeWidth: 0 }}
+                    dot={false}
+                    activeDot={{ r: 4, strokeWidth: 0 }}
                   />
                 </>
               ) : (
@@ -340,18 +318,13 @@ export function PerformanceChart() {
                   type='monotone'
                   dataKey={activeMetric}
                   stroke={currentMetric.stroke}
-                  strokeWidth={3}
+                  strokeWidth={2}
                   fillOpacity={1}
                   fill={`url(#${currentMetric.fill})`}
                   isAnimationActive={true}
                   animationDuration={800}
-                  dot={{
-                    r: 4,
-                    fill: currentMetric.stroke,
-                    strokeWidth: 2,
-                    stroke: '#fff',
-                  }}
-                  activeDot={{ r: 6, strokeWidth: 0 }}
+                  dot={false}
+                  activeDot={{ r: 4, strokeWidth: 0 }}
                 />
               )}
             </AreaChart>

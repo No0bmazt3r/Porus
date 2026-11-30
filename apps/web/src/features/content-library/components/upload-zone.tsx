@@ -39,7 +39,7 @@ export function UploadZone({
         void uploadFiles(e.dataTransfer.files)
       }}
       className={cn(
-        'flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed p-8 text-center transition-all',
+        'flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed p-8 text-center transition-colors',
         dragging
           ? 'border-primary bg-primary/5'
           : 'border-border bg-card hover:border-primary/50 hover:bg-accent/30'

@@ -42,10 +42,10 @@ export function AISuggestion() {
       <Card className="border-none bg-muted/30 shadow-none">
         <CardContent className="p-6">
           <div className="flex items-center gap-2 text-muted-foreground">
-            <LineChart className="size-5" />
-            <h3 className="font-bold">AI Insights</h3>
+            <LineChart className="size-4 text-muted-foreground" />
+            <h3 className="font-semibold">AI Insights</h3>
           </div>
-          <p className="mt-4 text-[13px] leading-relaxed text-muted-foreground">
+          <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
             Unable to load insights at this time. Try again later.
           </p>
         </CardContent>
@@ -73,20 +73,20 @@ export function AISuggestion() {
     <Card className="border-none bg-muted/30 shadow-none">
       <CardContent className="p-6">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2 text-violet-600 dark:text-violet-400">
-            <LineChart className="size-5" />
-            <h3 className="font-bold">AI Suggestion of the Week</h3>
+          <div className="flex items-center gap-2">
+            <LineChart className="size-4 text-muted-foreground" />
+            <h3 className="font-semibold">Suggestion for this week</h3>
           </div>
-          <span className="text-xs font-medium text-muted-foreground">{data.confidence}% confident</span>
+          <span className="text-xs font-medium text-muted-foreground">{data.confidence}% confidence</span>
         </div>
-        <p className="mt-4 text-[13px] leading-relaxed text-muted-foreground">
+        <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
           {data.data.topRecommendation}
         </p>
 
-        <div className="mt-6 rounded-xl border border-violet-500/10 bg-background/50 p-4">
+        <div className="mt-6 rounded-xl border bg-background p-4">
           <div className="flex items-center gap-2">
-            <Lightbulb className="size-4 text-amber-500" />
-            <span className="text-xs font-bold">Quick Tip</span>
+            <Lightbulb className="size-4 text-muted-foreground" />
+            <span className="text-xs font-semibold">Pattern</span>
           </div>
           <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
             {data.data.engagementTrend}
@@ -97,8 +97,8 @@ export function AISuggestion() {
         </div>
 
         {isPaidPlan(plan) ? (
-          <Button asChild className="mt-8 w-full bg-violet-600 font-bold hover:bg-violet-700">
-            <Link to='/reports'>View Full AI Report</Link>
+          <Button asChild className="mt-6 w-full">
+            <Link to='/reports'>Open full report</Link>
           </Button>
         ) : (
           <p className="mt-6 text-xs text-muted-foreground">

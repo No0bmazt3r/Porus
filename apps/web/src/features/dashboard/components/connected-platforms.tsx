@@ -73,19 +73,20 @@ export function ConnectedPlatforms() {
             {activePlatforms.map((p) => (
               <div
                 key={p.name}
-                className='flex min-w-[280px] shrink-0 items-center gap-4 rounded-xl border bg-card p-4 shadow-sm transition-all duration-300 hover:border-primary/20 hover:shadow-md'
+                className='flex min-w-[280px] shrink-0 items-center gap-4 rounded-xl border bg-card p-4 transition-colors hover:border-foreground/20'
                 style={{ scrollSnapAlign: 'start' }}
               >
-                <div className='flex size-12 items-center justify-center rounded-xl bg-muted p-2.5 text-foreground'>
+                <div className='flex size-10 items-center justify-center rounded-lg bg-muted p-2 text-foreground'>
                   <IntegrationIcon app={p} className='size-full object-contain' />
                 </div>
                 <div className='flex flex-1 flex-col gap-1'>
-                  <span className='text-sm leading-none font-bold'>
+                  <span className='text-sm leading-none font-semibold'>
                     {p.name}
                   </span>
                   <div className='flex items-center gap-2'>
-                    <div className='text-[10px] font-bold tracking-wider text-green-600 uppercase'>
-                      ✓ Connected
+                    <div className='flex items-center gap-1.5 text-xs text-muted-foreground'>
+                      <span className='size-1.5 rounded-full bg-emerald-500' aria-hidden />
+                      Connected
                     </div>
                   </div>
                 </div>
@@ -93,7 +94,7 @@ export function ConnectedPlatforms() {
                   variant='outline'
                   size='sm'
                   asChild
-                  className='h-8 border-blue-300 bg-blue-50 px-3 text-xs font-bold text-blue-700 hover:bg-blue-100 dark:border-blue-700 dark:bg-blue-950 dark:text-blue-300 dark:hover:bg-blue-900'
+                  className='h-8 px-3 text-xs'
                 >
                   <Link to='/settings/integrations'>Manage</Link>
                 </Button>
@@ -103,7 +104,7 @@ export function ConnectedPlatforms() {
             {isLoading && analyticsDataMode.overviewLive && (
               <div className='flex w-full items-center justify-center py-4'>
                 <p className='text-sm text-muted-foreground'>
-                  Loading connected platforms...
+                  Loading connected platforms…
                 </p>
               </div>
             )}
@@ -114,7 +115,7 @@ export function ConnectedPlatforms() {
                   No platforms connected yet.{' '}
                   <Link
                     to='/settings/integrations'
-                    className='font-medium text-primary underline'
+                    className='font-medium text-primary underline-offset-4 hover:underline'
                   >
                     Connect now
                   </Link>

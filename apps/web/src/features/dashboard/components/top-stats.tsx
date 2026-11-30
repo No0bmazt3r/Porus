@@ -1,4 +1,4 @@
-import { type LucideIcon, TrendingUp } from 'lucide-react'
+import { type LucideIcon, Info } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import {
   Tooltip,
@@ -22,18 +22,17 @@ export function TopStats({ data }: TopStatsProps) {
   return (
     <div className='grid gap-4 sm:grid-cols-2 lg:grid-cols-4'>
       {data.map((stat) => (
-        <Card
-          key={stat.title}
-          className='transition-all duration-300 hover:-translate-y-1 hover:shadow-lg'
-        >
+        <Card key={stat.title} className='gap-2 shadow-none'>
           <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
             <div className='flex items-center gap-1'>
-              <CardTitle className='text-sm font-medium'>{stat.title}</CardTitle>
+              <CardTitle className='text-sm font-normal text-muted-foreground'>{stat.title}</CardTitle>
               {stat.helpText ? (
                 <TooltipProvider>
                   <Tooltip>
                     <TooltipTrigger asChild>
-                      <span className='cursor-help text-xs text-muted-foreground'>?</span>
+                      <button type='button' className='text-muted-foreground hover:text-foreground' aria-label={`About ${stat.title}`}>
+                        <Info className='size-3.5' />
+                      </button>
                     </TooltipTrigger>
                     <TooltipContent>
                       <p>{stat.helpText}</p>
@@ -42,15 +41,13 @@ export function TopStats({ data }: TopStatsProps) {
                 </TooltipProvider>
               ) : null}
             </div>
-            <stat.icon className='size-4 text-muted-foreground' />
           </CardHeader>
           <CardContent>
             <div className='flex items-baseline gap-2'>
-              <div className='text-2xl font-bold'>{stat.value}</div>
+              <div className='text-2xl font-medium tabular-nums'>{stat.value}</div>
               {stat.trend && (
-                <span className='flex items-center text-xs font-medium text-green-600'>
+                <span className='text-xs text-emerald-700 tabular-nums dark:text-emerald-400'>
                   {stat.trend}
-                  <TrendingUp className='ms-0.5 size-3' />
                 </span>
               )}
             </div>

@@ -26,7 +26,7 @@ export function AppList({ apps, onConnect, connectingSlug }: AppListProps) {
     <div className='space-y-8 overflow-auto pb-8'>
       {Object.entries(groupedApps).map(([category, categoryApps]) => (
         <div key={category} className='space-y-4'>
-          <h3 className='text-sm font-medium tracking-wider text-muted-foreground uppercase'>
+          <h3 className='text-sm font-medium text-muted-foreground'>
             {category}
           </h3>
           <ul className='grid gap-4 md:grid-cols-2 lg:grid-cols-3'>
@@ -44,7 +44,7 @@ export function AppList({ apps, onConnect, connectingSlug }: AppListProps) {
               return (
                 <li
                   key={app.name}
-                  className='rounded-lg border bg-card p-4 transition-shadow hover:shadow-md'
+                  className='rounded-lg border bg-card p-4 transition-colors hover:border-foreground/20'
                 >
                   <div className='mb-8 flex items-center justify-between'>
                     <div className='flex size-10 items-center justify-center rounded-lg bg-muted p-2'>

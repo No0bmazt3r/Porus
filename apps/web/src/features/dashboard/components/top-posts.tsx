@@ -161,7 +161,7 @@ export function TopPosts() {
   return (
     <Card className='shadow-none'>
       <CardHeader className='flex flex-row items-center justify-between gap-3'>
-        <CardTitle className='text-base font-bold'>
+        <CardTitle className='text-base font-semibold'>
           Top Posts
         </CardTitle>
         <Select
@@ -193,9 +193,9 @@ export function TopPosts() {
               return (
                 <div
                   key={post.id}
-                  className='group flex flex-col overflow-hidden rounded-xl border bg-card transition-all hover:shadow-lg'
+                  className='group flex flex-col overflow-hidden rounded-xl border bg-card transition-colors hover:border-foreground/20'
                 >
-                  <div className='relative flex aspect-square w-full items-center justify-center overflow-hidden bg-gradient-to-br from-slate-900 via-slate-800 to-slate-700 p-6 text-white'>
+                  <div className='relative flex aspect-square w-full items-center justify-center overflow-hidden bg-muted p-6 text-muted-foreground'>
                     {post.thumbnailUrl ? (
                       <img
                         src={post.thumbnailUrl}
@@ -204,23 +204,23 @@ export function TopPosts() {
                         loading='lazy'
                       />
                     ) : (
-                      <Heart className='size-12 fill-white/20 stroke-white transition-transform group-hover:scale-110' />
+                      <Heart className='size-8' strokeWidth={1.5} />
                     )}
 
                     {post.mediaCount && post.mediaCount > 1 ? (
-                      <span className='absolute top-3 left-3 inline-flex items-center gap-1 rounded-full bg-black/45 px-2 py-1 text-[10px] font-semibold text-white'>
+                      <span className='absolute top-3 left-3 inline-flex items-center gap-1 rounded-md bg-black/55 px-1.5 py-0.5 text-xs font-medium text-white tabular-nums'>
                         <Images className='size-3' />
                         {post.mediaCount}
                       </span>
                     ) : null}
 
-                    <span className='absolute right-3 bottom-3 text-[11px] font-semibold text-white/85'>
+                    <span className='absolute right-3 bottom-3 rounded-md bg-black/55 px-1.5 py-0.5 text-xs font-medium text-white'>
                       {formatRelativeDate(post.postedAt)}
                     </span>
                   </div>
                   <div className='space-y-2 p-4'>
-                    <h4 className='line-clamp-2 text-sm font-bold'>{post.title}</h4>
-                    <div className='flex items-center justify-between text-[11px] font-bold tracking-wider text-muted-foreground uppercase'>
+                    <h4 className='line-clamp-2 text-sm font-medium'>{post.title}</h4>
+                    <div className='flex items-center justify-between text-xs text-muted-foreground tabular-nums'>
                       <div className='flex items-center gap-1.5'>
                         {platformIcon ? (
                           <span className='size-3.5'>
@@ -229,13 +229,13 @@ export function TopPosts() {
                         ) : null}
                         {post.platformLabel}
                       </div>
-                      <div className='flex items-center gap-1 text-red-500'>
-                        <Heart className='size-3.5 fill-red-500' />
+                      <div className='flex items-center gap-1'>
+                        <Heart className='size-3.5' />
                         {post.likeCount.toLocaleString()}
                       </div>
                     </div>
                     <div className='flex items-center justify-between text-xs text-muted-foreground'>
-                      <div className='flex items-center gap-1 text-sky-500'>
+                      <div className='flex items-center gap-1 tabular-nums'>
                         <MessageCircle className='size-3.5' />
                         {post.commentCount.toLocaleString()}
                       </div>
@@ -248,7 +248,7 @@ export function TopPosts() {
                         href={post.permalink}
                         target='_blank'
                         rel='noreferrer'
-                        className='inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline'
+                        className='inline-flex items-center gap-1 text-xs font-medium text-primary underline-offset-4 hover:underline'
                       >
                         View post
                         <ExternalLink className='size-3' />

@@ -14,7 +14,7 @@ export function PaymentMethod() {
       </CardHeader>
       <CardContent className='space-y-3'>
         <div className='flex items-center gap-4 rounded-xl border bg-muted/50 p-4'>
-          <div className='flex size-10 items-center justify-center rounded bg-muted text-xs font-bold text-muted-foreground'>
+          <div className='flex size-10 items-center justify-center rounded bg-muted text-xs font-semibold text-muted-foreground'>
             CARD
           </div>
           <div>

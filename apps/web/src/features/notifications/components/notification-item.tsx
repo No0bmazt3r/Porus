@@ -17,7 +17,7 @@ const TYPE_META: Record<
 > = {
   POST_PUBLISHED: { icon: CheckCircle2, color: 'text-green-500' },
   POST_FAILED: { icon: XCircle, color: 'text-red-500' },
-  GENERATION_DONE: { icon: Sparkles, color: 'text-violet-500' },
+  GENERATION_DONE: { icon: Sparkles, color: 'text-muted-foreground' },
   CREDITS_LOW: { icon: AlertTriangle, color: 'text-amber-500' },
   SYSTEM: { icon: Bell, color: 'text-blue-500' },
 }
@@ -50,11 +50,11 @@ export function NotificationItem({ notification, onMarkRead, onDelete }: Notific
             {notification.title}
           </p>
           {!notification.isRead && (
-            <span className='size-2 shrink-0 rounded-full bg-violet-500' />
+            <span className='size-2 shrink-0 rounded-full bg-primary' />
           )}
         </div>
         <p className='mt-0.5 text-xs text-muted-foreground line-clamp-2'>{notification.body}</p>
-        <p className='mt-1 text-[10px] text-muted-foreground/60'>
+        <p className='mt-1 text-xs text-muted-foreground/60'>
           {formatDistanceToNow(new Date(notification.createdAt), { addSuffix: true })}
         </p>
       </div>

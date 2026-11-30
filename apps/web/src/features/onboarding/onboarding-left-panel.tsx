@@ -37,10 +37,10 @@ export function OnboardingLeftPanel() {
         </div>
 
         <div>
-          <p className='text-sm font-semibold uppercase tracking-widest text-zinc-500'>
+          <p className='text-sm font-semibold text-zinc-500'>
             Welcome aboard
           </p>
-          <h2 className='mt-4 text-5xl font-bold leading-tight text-white'>
+          <h2 className='mt-4 text-5xl font-semibold leading-tight text-white'>
             Plan once.<br />Post everywhere.
           </h2>
           <p className='mt-5 max-w-sm text-base leading-relaxed text-zinc-400'>

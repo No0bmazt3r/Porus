@@ -31,13 +31,13 @@ export function UpcomingPosts() {
           setPosts([
             {
               id: 'mock-upcoming-1',
-              title: 'Behind-the-scenes of our creative process 🎨',
+              title: 'Behind the scenes of our creative process',
               platform: 'Instagram',
               date: 'Mar 28, 2026 · 6:00 PM',
             },
             {
               id: 'mock-upcoming-2',
-              title: 'Top 3 content tips for Q2 growth 🚀',
+              title: 'Three content tips for Q2 growth',
               platform: 'Tiktok',
               date: 'Mar 29, 2026 · 9:00 AM',
             },
@@ -49,7 +49,7 @@ export function UpcomingPosts() {
             },
             {
               id: 'mock-upcoming-4',
-              title: 'Ramadan special: community-first content ✨',
+              title: 'Ramadan special: community-first content',
               platform: 'Facebook',
               date: 'Mar 31, 2026 · 7:00 PM',
             },
@@ -106,7 +106,7 @@ export function UpcomingPosts() {
     <Card className='shadow-none'>
       <CardHeader>
         <CardTitle className='text-base font-semibold'>
-          Next Scheduled Posts
+          Next scheduled posts
         </CardTitle>
       </CardHeader>
       <CardContent>
@@ -124,17 +124,17 @@ export function UpcomingPosts() {
           ) : (
             <div className='space-y-3 pb-8'>
               {posts.map((post) => {
-                const platformColor = PLATFORM_COLORS[post.platform] || 'bg-gray-500'
+                const platformColor = PLATFORM_COLORS[post.platform] || 'bg-muted-foreground'
                 return (
                   <div
                     key={post.id}
-                    className='flex items-center gap-4 rounded-lg border bg-card p-4 transition-all hover:shadow-sm'
+                    className='flex items-center gap-3 rounded-lg border bg-card px-4 py-3 transition-colors hover:border-foreground/20'
                   >
-                    <div className={cn('h-12 w-1 rounded-full', platformColor)} />
+                    <span className={cn('size-2 shrink-0 rounded-full', platformColor)} aria-hidden />
                     <div className='flex min-w-0 flex-col gap-0.5'>
-                      <h4 className='truncate text-sm font-bold'>{post.title}</h4>
-                      <p className='text-xs text-muted-foreground'>
-                        {post.date} • {post.platform}
+                      <h4 className='truncate text-sm font-medium'>{post.title}</h4>
+                      <p className='text-xs text-muted-foreground tabular-nums'>
+                        {post.date} · {post.platform}
                       </p>
                     </div>
                   </div>

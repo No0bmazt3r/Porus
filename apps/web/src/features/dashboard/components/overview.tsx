@@ -7,7 +7,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { Badge } from '@/components/ui/badge'
 import { analyticsDataMode } from '@/config/analytics-data-mode'
 import { Heart, TrendingUp, Users, Calendar } from 'lucide-react'
 import { resolveUserPlan } from '@/lib/user-plan'
@@ -72,7 +71,7 @@ export function Overview() {
         const data = await getOverviewStats(range)
         setStats(data)
       } catch {
-        toast.error('Failed to load analytics data.')
+        toast.error('Could not load analytics')
       }
     }
 
@@ -81,15 +80,15 @@ export function Overview() {
 
   const statsData = [
     {
-      title: 'Total Likes',
+      title: 'Likes',
       value: stats.totalLikes,
       description: range === '7days' ? 'Last 7 days' : 'Last 30 days',
       icon: Heart,
     },
     {
-      title: 'Engagement Rate',
+      title: 'Engagement rate',
       value: stats.engagementRate,
-      description: range === '7days' ? 'Last 7 days' : 'Last 30 days',
+      description: range === '7days' ? 'vs previous 7 days' : 'vs previous 30 days',
       icon: TrendingUp,
       trend: stats.engagementTrend,
       helpText: 'Formula: (likes + comments + views) / impressions * 100',
@@ -97,12 +96,12 @@ export function Overview() {
     {
       title: 'Followers',
       value: stats.totalFollowers ?? '0',
-      description: 'Current total',
+      description: range === '7days' ? 'gained in 7 days' : 'gained in 30 days',
       icon: Users,
       trend: stats.followersGrowth,
     },
     {
-      title: 'Scheduled Posts',
+      title: 'Scheduled posts',
       value: stats.scheduledPosts,
       description: range === '7days' ? 'Next 7 days' : 'Next 30 days',
       icon: Calendar,
@@ -113,8 +112,8 @@ export function Overview() {
     <div className='space-y-6'>
       <div className='flex items-center justify-between'>
         <div className='flex items-center gap-2'>
-          <h2 className='text-lg font-bold tracking-tight'>Overview</h2>
-          <Badge variant='outline'>Updated {formatLastUpdated(stats.lastUpdated)}</Badge>
+          <h2 className='text-lg font-semibold'>Overview</h2>
+          <span className='text-xs text-muted-foreground tabular-nums'>Updated {formatLastUpdated(stats.lastUpdated)}</span>
         </div>
         <Select
           value={range}
@@ -125,7 +124,7 @@ export function Overview() {
           </SelectTrigger>
           <SelectContent>
             <SelectItem value='7days'>Last 7 days</SelectItem>
-            <SelectItem value='monthly'>Monthly</SelectItem>
+            <SelectItem value='monthly'>Last 30 days</SelectItem>
           </SelectContent>
         </Select>
       </div>

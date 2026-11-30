@@ -36,7 +36,7 @@ export function MastodonConnectionCard({
     : connection.mastodonAccountId
 
   return (
-    <div className='relative flex flex-col rounded-xl border bg-card p-4 transition-all hover:shadow-md'>
+    <div className='relative flex flex-col rounded-xl border bg-card p-4 transition-colors hover:border-foreground/20'>
       <div className='flex items-start justify-between'>
         <div className='flex size-12 items-center justify-center rounded-xl bg-muted p-2'>
           <IntegrationIcon

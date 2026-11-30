@@ -47,7 +47,7 @@ export function PricingCard({ tier, billing }: PricingCardProps) {
 
       {/* Price */}
       <div className='mb-6 text-center'>
-        <span className='text-4xl font-bold'>{price}</span>
+        <span className='text-4xl font-semibold'>{price}</span>
         {period && (
           <span className='ml-1 text-sm text-muted-foreground'>{period}</span>
         )}
@@ -70,7 +70,7 @@ export function PricingCard({ tier, billing }: PricingCardProps) {
 
       {/* Overview */}
       <div className='mb-4'>
-        <p className='mb-2 text-xs font-semibold tracking-wider text-muted-foreground uppercase'>
+        <p className='mb-2 text-xs font-semibold text-muted-foreground'>
           Overview
         </p>
         <p className='text-sm'>{tier.overview}</p>
@@ -80,7 +80,7 @@ export function PricingCard({ tier, billing }: PricingCardProps) {
 
       {/* Highlights */}
       <div>
-        <p className='mb-3 text-xs font-semibold tracking-wider text-muted-foreground uppercase'>
+        <p className='mb-3 text-xs font-semibold text-muted-foreground'>
           Highlights
         </p>
         <ul className='space-y-2'>

@@ -25,7 +25,7 @@ export function NotificationFilters({ active, onChange, unreadCount }: Notificat
       >
         Unread
         {unreadCount > 0 && (
-          <span className='flex size-4 items-center justify-center rounded-full bg-violet-500 text-[10px] font-semibold text-white'>
+          <span className='flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-medium text-primary-foreground tabular-nums'>
             {unreadCount > 9 ? '9+' : unreadCount}
           </span>
         )}

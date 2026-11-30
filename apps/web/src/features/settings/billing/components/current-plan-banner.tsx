@@ -11,7 +11,7 @@ export function CurrentPlanBanner() {
             <Zap className='size-5 text-muted-foreground' />
           </div>
           <div>
-            <p className='text-xs font-medium tracking-widest text-muted-foreground uppercase'>
+            <p className='text-xs font-medium text-muted-foreground'>
               Current Plan
             </p>
             <p className='mt-0.5 text-xl font-semibold'>Free Tier</p>

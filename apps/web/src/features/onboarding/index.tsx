@@ -108,7 +108,7 @@ export function OnboardingPage() {
           </div>
 
           <div className='mb-6'>
-            <h1 className='text-2xl font-bold tracking-tight'>{STEP_TITLES[step]}</h1>
+            <h1 className='text-2xl font-semibold tracking-tight'>{STEP_TITLES[step]}</h1>
             <p className='mt-1.5 text-sm text-muted-foreground'>{STEP_SUBTITLES[step]}</p>
           </div>
 

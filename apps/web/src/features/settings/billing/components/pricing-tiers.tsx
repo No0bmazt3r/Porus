@@ -13,7 +13,7 @@ export function PricingTiers({ billing, onBillingChange }: PricingTiersProps) {
     <div className='space-y-8'>
       {/* Header with Billing Toggle */}
       <div className='text-center'>
-        <h2 className='text-2xl font-bold md:text-3xl'>Pricing Plans</h2>
+        <h2 className='text-2xl font-semibold md:text-3xl'>Pricing Plans</h2>
         <p className='mt-2 text-muted-foreground'>
           Choose the perfect plan for your needs.
         </p>

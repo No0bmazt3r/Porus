@@ -91,7 +91,7 @@ export function CalendarGrid({
           {dayHeaders.map((d) => (
             <div
               key={d}
-              className='py-2.5 text-center text-xs font-semibold tracking-wider text-muted-foreground uppercase'
+              className='py-2.5 text-center text-xs font-semibold text-muted-foreground'
             >
               {d}
             </div>

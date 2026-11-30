@@ -88,7 +88,7 @@ export function SidePanel({
       {/* Quick Stats */}
       <Card>
         <CardContent className='p-4'>
-          <p className='mb-3 text-xs font-semibold tracking-wider text-muted-foreground uppercase'>
+          <p className='mb-3 text-xs font-semibold text-muted-foreground'>
             This Month
           </p>
           <div className='space-y-2.5'>
@@ -111,7 +111,7 @@ export function SidePanel({
             ].map((s) => (
               <div key={s.label} className='flex items-center justify-between'>
                 <span className='text-sm text-muted-foreground'>{s.label}</span>
-                <span className={cn('text-sm font-bold', s.color)}>
+                <span className={cn('text-sm font-semibold', s.color)}>
                   {s.value}
                 </span>
               </div>
@@ -135,7 +135,7 @@ function PostCard({
   return (
     <div
       className={cn(
-        'rounded-xl border border-l-4 bg-card p-3 shadow-sm transition-shadow hover:shadow-md',
+        'rounded-xl border border-l-4 bg-card p-3 shadow-sm transition-colors hover:border-foreground/20',
         platformColors[post.platform]
       )}
     >
@@ -176,8 +176,8 @@ function PostCard({
       ) : null}
       {post.status === 'FAILED' ? (
         <div className='mt-2 rounded-md border border-destructive/20 bg-destructive/5 p-2'>
-          <p className='text-[11px] font-semibold text-destructive'>Publish failed</p>
-          <p className='max-h-20 overflow-y-auto whitespace-pre-wrap break-words text-[11px] text-muted-foreground [overflow-wrap:anywhere]'>
+          <p className='text-xs font-semibold text-destructive'>Publish failed</p>
+          <p className='max-h-20 overflow-y-auto whitespace-pre-wrap break-words text-xs text-muted-foreground [overflow-wrap:anywhere]'>
             {post.errorMessage ?? 'No failure reason was provided by the server.'}
           </p>
         </div>

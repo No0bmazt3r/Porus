@@ -21,32 +21,27 @@ import { formatDistanceToNow } from 'date-fns'
 
 const TYPE_CONFIG: Record<
   Notification['type'],
-  { icon: React.ElementType; iconColor: string; borderColor: string }
+  { icon: React.ElementType; iconColor: string }
 > = {
   POST_PUBLISHED: {
     icon: CheckCircle2,
-    iconColor: 'text-green-600 bg-green-50 dark:bg-green-950 dark:text-green-400',
-    borderColor: 'before:text-green-500',
+    iconColor: 'text-muted-foreground',
   },
   POST_FAILED: {
     icon: XCircle,
-    iconColor: 'text-red-600 bg-red-50 dark:bg-red-950 dark:text-red-400',
-    borderColor: 'before:text-red-500',
+    iconColor: 'text-destructive',
   },
   GENERATION_DONE: {
     icon: Sparkles,
-    iconColor: 'text-violet-600 bg-violet-50 dark:bg-violet-950 dark:text-violet-400',
-    borderColor: 'before:text-violet-500',
+    iconColor: 'text-muted-foreground',
   },
   CREDITS_LOW: {
     icon: AlertTriangle,
-    iconColor: 'text-orange-600 bg-orange-50 dark:bg-orange-950 dark:text-orange-400',
-    borderColor: 'before:text-orange-500',
+    iconColor: 'text-amber-700 dark:text-amber-400',
   },
   SYSTEM: {
     icon: Bell,
-    iconColor: 'text-blue-600 bg-blue-50 dark:bg-blue-950 dark:text-blue-400',
-    borderColor: 'before:text-blue-500',
+    iconColor: 'text-muted-foreground',
   },
 }
 
@@ -102,7 +97,7 @@ export function DashboardNotifications() {
     <div className='space-y-6'>
       <div className='flex items-center justify-between'>
         <div>
-          <h2 className='text-base font-bold'>All Notifications</h2>
+          <h2 className='text-base font-semibold'>All Notifications</h2>
           <p className='text-xs font-medium text-muted-foreground'>
             {notifications.length} notification{notifications.length !== 1 ? 's' : ''}
             {unreadCount > 0 && ` · ${unreadCount} unread`}
@@ -112,7 +107,7 @@ export function DashboardNotifications() {
           <Button
             variant='ghost'
             size='sm'
-            className='text-xs font-bold text-muted-foreground hover:bg-transparent hover:text-foreground'
+            className='text-xs font-semibold text-muted-foreground hover:bg-transparent hover:text-foreground'
             onClick={() => markAllRead.mutate()}
             disabled={markAllRead.isPending}
           >
@@ -123,48 +118,46 @@ export function DashboardNotifications() {
 
       <div className='space-y-3'>
         {notifications.map((notif) => {
-          const { icon: Icon, iconColor, borderColor } =
+          const { icon: Icon, iconColor } =
             TYPE_CONFIG[notif.type] ?? TYPE_CONFIG.SYSTEM
 
           return (
             <div
               key={notif.id}
               className={cn(
-                'group relative flex items-center justify-between gap-4 rounded-xl border p-5 pl-6 transition-all hover:shadow-sm',
-                'before:absolute before:top-3 before:bottom-3 before:left-0 before:w-1 before:rounded-r-full before:bg-current',
-                borderColor,
+                'group relative flex items-center justify-between gap-4 rounded-xl border p-4 transition-colors hover:border-foreground/20',
                 notif.isRead && 'opacity-70'
               )}
             >
               <div className='flex items-center gap-4'>
                 <div
                   className={cn(
-                    'flex size-10 shrink-0 items-center justify-center rounded-full',
+                    'flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted',
                     iconColor
                   )}
                 >
-                  <Icon className='size-5' />
+                  <Icon className='size-4' />
                 </div>
                 <div className='min-w-0 space-y-1'>
                   <div className='flex items-center gap-2'>
-                    <h4 className='text-[14px] leading-none font-bold'>
+                    <h4 className='text-sm leading-none font-semibold'>
                       {notif.title}
                     </h4>
                     {!notif.isRead && (
-                      <span className='size-2 rounded-full bg-violet-500 shrink-0' />
+                      <span className='size-2 rounded-full bg-primary shrink-0' />
                     )}
                   </div>
-                  <p className='text-[13px] leading-relaxed text-muted-foreground'>
+                  <p className='text-sm leading-relaxed text-muted-foreground'>
                     {notif.body}
                   </p>
-                  <p className='text-[11px] font-medium text-muted-foreground/60'>
+                  <p className='text-xs text-muted-foreground tabular-nums'>
                     {formatDistanceToNow(new Date(notif.createdAt), { addSuffix: true })}
                   </p>
                 </div>
               </div>
 
               {/* Actions */}
-              <div className='flex shrink-0 items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100'>
+              <div className='flex shrink-0 items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100'>
                 {!notif.isRead && (
                   <Button
                     size='icon'
